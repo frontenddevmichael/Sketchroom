@@ -1,0 +1,33 @@
+# Next
+
+State of the build after the first session. Nothing here is a claim of completeness.
+
+## Done and verified
+
+- Workspace, strict TypeScript, ESLint, Vitest, lefthook, `pnpm verify`, token lint.
+- `packages/tokens`: token set, reset, light/dark/ink themes, reduced motion and transparency.
+- `packages/ui`: rebuilt primitives with CSS Modules and Radix; custom icons; logo mark from the locked artwork with a test against `design/logo/mark.svg`.
+- `packages/spec`: schema, compiler, Markdown and multi-file export, fixtures and golden tests.
+- `apps/app`: shell and `/dev/kit`.
+
+## Not built yet
+
+| Prompt | What is missing | Blocker |
+| --- | --- | --- |
+| B1 | Convex schema, auth, rooms, invites, credits ledger, crons, backend tests | Needs a Convex deployment (`npx convex dev`) and OAuth/Resend credentials. No network-stable install of `convex` yet. |
+| B2 | Excalidraw spike (gate), realtime sync, presence, room chrome | Install of `@excalidraw/excalidraw` not yet attempted; the spike decides everything downstream, so it is the next action. |
+| B3 | Block palette, connectors, commit, Spec panel UI, templates | Depends on B2. Compiler half is done. |
+| B4 | AI collaborator, credits UI, Paystack | Needs owner credit costs and pack prices (`config/pricing.ts` is owner-set) plus Paystack test keys. |
+| B5 | Auth screens, dashboard, share, history, comments, settings, emails | Depends on B1 functions existing. |
+| B6 | Landing site (Astro), PixelField, fragments, legal pages | Astro is not installed yet; needs GSAP/Lenis and the landing research doc. |
+| B7 | Hardening, 20-client load test, axe everywhere, cross-browser | Depends on all of the above. |
+
+## Owner decisions still open
+
+Credit costs and pack prices, currency, free-tier limits, analytics, AI data-use wording, domain and sender address. See `docs/06-GAPS-AND-DECISIONS.md`.
+
+## Known shortcuts in this session
+
+- No Playwright config or browser install: the registry is transferring at ~16 KiB/s, so a browser download is not realistic here. Visual evidence is captured from the local browser preview instead.
+- `apps/site` is not scaffolded yet, to avoid adding Astro to an install that is already fragile. It belongs to B6.
+- `CONNECTOR_UNCOMMITTED` warning is unreachable while `srSchema` requires `rel` on connectors; either drop the warning or relax the schema when connectors can be drawn untyped in B3.

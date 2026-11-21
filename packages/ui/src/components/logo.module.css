@@ -1,0 +1,23 @@
+.root {
+  display: inline-flex;
+  align-items: center;
+  color: var(--ink);
+}
+
+.mark {
+  flex: none;
+}
+
+.wordmark {
+  height: var(--sp-6);
+}
+
+.wordmark svg {
+  height: 100%;
+  width: auto;
+  display: block;
+}
+
+.sm { height: var(--sp-6); }
+.md { height: var(--sp-8); }
+.lg { height: var(--sp-12); }

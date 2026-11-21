@@ -1,0 +1,10 @@
+.card {
+  background: var(--surface);
+  border: var(--stroke-ghost) solid var(--hair);
+  border-radius: var(--r-3);
+}
+
+.none { padding: 0; }
+.sm { padding: var(--sp-3); }
+.md { padding: var(--sp-4); }
+.lg { padding: var(--sp-6); }

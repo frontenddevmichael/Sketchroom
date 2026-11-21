@@ -1,0 +1,22 @@
+.root {
+  display: inline-flex;
+  color: currentColor;
+}
+
+.sm { width: var(--sp-4); height: var(--sp-4); }
+.md { width: var(--sp-6); height: var(--sp-6); }
+
+.mark {
+  width: 100%;
+  height: 100%;
+}
+
+.stroke {
+  stroke-dasharray: 1 200;
+  animation: draw 1.6s var(--ease-out) infinite;
+}
+
+@keyframes draw {
+  0% { stroke-dashoffset: 200; }
+  60%, 100% { stroke-dashoffset: 0; }
+}

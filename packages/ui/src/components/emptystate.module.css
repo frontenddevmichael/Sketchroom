@@ -1,0 +1,35 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-12) var(--sp-6);
+  text-align: center;
+}
+
+.compact {
+  padding: var(--sp-6);
+}
+
+.scene {
+  width: clamp(10rem, 24vw, 15rem);
+  margin-bottom: var(--sp-2);
+  color: var(--ink-2);
+}
+
+.title {
+  font-size: var(--fs-h3);
+  font-weight: var(--fw-ui);
+  letter-spacing: var(--track-h);
+  color: var(--ink);
+}
+
+.help {
+  font-size: var(--fs-body);
+  color: var(--ink-2);
+  max-width: 46ch;
+}
+
+.action {
+  margin-top: var(--sp-4);
+}

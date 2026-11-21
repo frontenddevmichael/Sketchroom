@@ -1,0 +1,63 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.list {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+}
+
+.trigger {
+  position: relative;
+  min-height: var(--target);
+  padding: 0 var(--sp-1);
+  color: var(--ink-2);
+  font-size: var(--fs-body);
+  font-weight: var(--fw-ui);
+  transition: color var(--t-fast) var(--ease-out);
+}
+
+.trigger:hover {
+  color: var(--ink);
+}
+
+.trigger[data-state="active"] {
+  color: var(--ink);
+}
+
+.line .trigger[data-state="active"]::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: var(--stroke-ghost);
+  background: var(--ink);
+}
+
+.pill {
+  display: inline-flex;
+  gap: var(--sp-1);
+  padding: var(--sp-1);
+  background: var(--tile);
+  border-radius: var(--r-pill);
+  width: fit-content;
+}
+
+.pill .trigger {
+  min-height: var(--sp-8);
+  padding: 0 var(--sp-3);
+  border-radius: var(--r-pill);
+  font-size: var(--fs-sm);
+}
+
+.pill .trigger[data-state="active"] {
+  background: var(--surface);
+  box-shadow: var(--shadow-sheet);
+}
+
+.pill .trigger[data-state="active"]::after {
+  display: none;
+}

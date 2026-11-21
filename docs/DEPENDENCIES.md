@@ -1,0 +1,48 @@
+# Dependencies
+
+Every addition needs one line here: name, pinned version (the lockfile is the pin), why, size impact. Anything not listed here does not get installed.
+
+## Runtime: app
+
+| Package | Version | Why | Size (gzip, approx.) |
+| --- | --- | --- | --- |
+| react / react-dom | 19.2.0 | UI runtime, required by the stack doc | 45 kB |
+| react-router-dom | 7.9.5 | Routes for the app shell and room URLs | 12 kB |
+| @radix-ui/react-dialog | 1.1.15 | Accessible dialog/sheet for share, restore, delete | 9 kB |
+| @radix-ui/react-tooltip | 1.2.8 | Tooltips on canvas chrome and icons | 5 kB |
+| @radix-ui/react-tabs | 1.1.13 | Spec panel and settings tabs | 3 kB |
+| @radix-ui/react-switch | 1.2.6 | Hide AI, appearance, notification toggles | 2 kB |
+| @radix-ui/react-checkbox | 1.3.3 | Task checklist and consent rows | 2 kB |
+| lucide-react | 0.553.0 | The only icon set (tree-shaken; 1.5 stroke) | ~1 kB per icon |
+| sonner | 2.0.7 | Toasts, re-skinned to our tokens | 5 kB |
+| zod | 4.1.12 | Shared structure schema for client, backend and compiler | 13 kB |
+
+## Runtime: packages
+
+| Package | Version | Why | Size |
+| --- | --- | --- | --- |
+| @fontsource-variable/geist | 5.2.8 | Self-hosted Geist, no third-party font request, OFL | 30–60 kB per subset used |
+| @fontsource-variable/geist-mono | 5.2.7 | Self-hosted Geist Mono for eyebrows, tags, counts | 20–40 kB |
+
+## Build and quality
+
+| Package | Version | Why |
+| --- | --- | --- |
+| vite | 7.2.2 | App bundler per stack doc |
+| @vitejs/plugin-react | 5.1.0 | React fast refresh and JSX transform |
+| typescript | 5.9.3 | Strict types, one version across the workspace |
+| vitest | 4.0.8 | Unit and golden tests; runs the spec compiler suite |
+| eslint / typescript-eslint | 9.39.1 / 8.46.4 | Flat lint config, no second formatter |
+| prettier | 3.6.2 | Formatting; ESLint handles correctness only |
+| lefthook | 2.0.4 | Local pre-commit gate (no remote CI yet) |
+| @types/react, @types/react-dom, @types/node | 19.2.2, 19.2.2, 24.10.1 | Types |
+| playwright-core | 1.56.1 | Drives the system Chromium for evidence screenshots and axe runs without downloading browsers |
+| axe-core | 4.11.0 | WCAG 2.2 AA checks injected into the page; used by `pnpm a11y` |
+
+## Deliberately not installed yet
+
+Excalidraw, Convex, Convex Auth/components, Astro, GSAP, Lenis, motion, jszip, react-markdown, Playwright, axe, knip. Each arrives with the prompt that needs it (B1, B2, B5, B6) and gets its line here first. Installing them now would put ~1.5 MB of unused JavaScript behind a dependency I cannot exercise today.
+
+## Explicitly rejected
+
+Tailwind, shadcn themes, tldraw, Three.js/R3F, Lottie, a second icon set, Redux, TanStack Query, Socket.IO/Firebase.

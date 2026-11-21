@@ -1,0 +1,57 @@
+@import "@fontsource-variable/geist/index.css";
+@import "@fontsource-variable/geist-mono/index.css";
+
+/* Sketchroom tokens v2. Sole source of colour, size and type values.
+   Any hex, px or font literal outside this file is a lint failure (scripts/check-tokens.mjs). */
+:root {
+  --paper: #F4F4F1;      /* page ground, warm grey */
+  --surface: #FCFCFC;    /* cards, panels */
+  --tile: #EAEAEA;       /* icon tiles, row pills, secondary surfaces */
+  --ink: #0B0B0C;
+  --ink-2: #3F3F3F;
+  --ink-3: #8A8A8A;      /* large text / eyebrows only */
+  --hair: #DEDEDA;
+  --hair-strong: #CFCFCB;
+  --guide: #CFCFCB;
+  --night: #141416;      /* dark sections and dark theme ground */
+  --night-2: #1B1B1E;
+  --fill-1: #FCFCFC; --fill-2: #F4F4F1; --fill-3: #E6E6E2; --fill-4: #D2D2CE;
+  --danger: #B42318; --focus: var(--ink);
+  --dot: rgb(11 11 12 / .08);
+  --tint: rgb(11 11 12 / .04);         /* hover wash, derived from ink */
+  --scrim: rgb(11 11 12 / .32);        /* modal overlay */
+  --on-ink: #FCFCFC;
+
+  --font-sans: "Geist Variable", "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", "Geist Mono", ui-monospace, monospace;
+  --fw-display: 400;  --fw-ui: 500;
+  --fs-hero: clamp(3rem, 7.5vw, 6rem);      /* marketing, weight 400, tracking -0.04em */
+  --fs-h2: clamp(2rem, 4.2vw, 3.5rem);
+  --fs-h3: 1.5rem; --fs-lead: 1.125rem; --fs-body: .9375rem; --fs-sm: .8125rem; --fs-tag: .6875rem;
+  --track-hero: -0.04em; --track-h: -0.025em; --track-eyebrow: .12em; /* eyebrow: mono, uppercase, 11px */
+
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-6: 24px; --sp-8: 32px; --sp-12: 48px; --sp-16: 64px; --sp-24: 96px; --sp-32: 128px;
+  --r-1: 6px; --r-2: 8px; --r-3: 12px; --r-bento: 28px; --r-pill: 999px;
+  --stroke: 1.25px; --stroke-ghost: 1px; --dash: 3 4;
+  --col: 1200px; --gutter: clamp(16px, 4vw, 48px);
+  --control-h: 40px; --target: 44px; --sidebar-w: 264px;
+
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+  --t-fast: 160ms; --t-panel: 280ms; --t-reveal: 700ms;
+  --shadow-sheet: 0 1px 2px rgb(0 0 0 / .06);
+  --shadow-float: 0 8px 24px rgb(0 0 0 / .08);          /* glass chrome only */
+  --glass-fill: rgb(252 252 252 / .72); --glass-blur: 20px; --glass-border: rgb(11 11 12 / .08);
+
+  --z-canvas: 0; --z-panel: 20; --z-modal: 40; --z-toast: 60; --z-tldraw: 100;
+}
+[data-theme="dark"], [data-surface="ink"] {
+  --paper: var(--night); --surface: var(--night-2); --tile: #232326;
+  --ink: #F4F4F1; --ink-2: #C9C9C6; --ink-3: #8F8F8C;
+  --hair: rgb(255 255 255 / .14); --hair-strong: rgb(255 255 255 / .24); --guide: rgb(255 255 255 / .18);
+  --fill-1: #1B1B1E; --fill-2: #232326; --fill-3: #2D2D31; --fill-4: #3A3A3F;
+  --dot: rgb(255 255 255 / .07); --danger: #F97066; --shadow-sheet: none; --shadow-float: 0 8px 24px rgb(0 0 0 / .4);
+  --glass-fill: rgb(20 20 22 / .62); --glass-border: rgb(255 255 255 / .14);
+  --tint: rgb(255 255 255 / .06); --on-ink: #141416; --scrim: rgb(0 0 0 / .58);
+}
+@media (prefers-reduced-motion: reduce) { :root { --t-fast: 0ms; --t-panel: 0ms; --t-reveal: 0ms; } }
+@media (prefers-reduced-transparency: reduce) { :root { --glass-fill: var(--surface); --glass-blur: 0px; } }

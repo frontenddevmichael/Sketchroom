@@ -1,0 +1,30 @@
+{
+  "name": "sketchroom",
+  "private": true,
+  "packageManager": "pnpm@12.11.2",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @sketchroom/app dev",
+    "build": "pnpm --filter @sketchroom/app build",
+    "typecheck": "pnpm -r --parallel typecheck",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "check:tokens": "node scripts/check-tokens.mjs",
+    "a11y": "node scripts/a11y.mjs",
+    "screenshots": "node scripts/screenshots.mjs",
+    "verify": "pnpm check:tokens && pnpm typecheck && pnpm lint && pnpm test"
+  },
+  "devDependencies": {
+    "@types/node": "24.10.1",
+    "axe-core": "4.11.0",
+    "eslint": "9.39.1",
+    "lefthook": "2.0.4",
+    "playwright-core": "1.56.1",
+    "prettier": "3.6.2",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.46.4",
+    "vitest": "4.0.8"
+  }
+}

@@ -1,0 +1,4 @@
+/* Fonts are imported by tokens.css so every surface gets the same type.
+   This file exists so consumers can import fonts explicitly (landing preload). */
+@import "@fontsource-variable/geist/index.css";
+@import "@fontsource-variable/geist-mono/index.css";

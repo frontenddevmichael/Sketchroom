@@ -1,0 +1,88 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  width: 100%;
+}
+
+.label {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-ui);
+  color: var(--ink-2);
+}
+
+.control {
+  width: 100%;
+  min-height: var(--control-h);
+  padding: var(--sp-2) var(--sp-3);
+  background: var(--surface);
+  border: var(--stroke-ghost) solid var(--hair-strong);
+  border-radius: var(--r-1);
+  color: var(--ink);
+  font-size: var(--fs-body);
+  transition:
+    border-color var(--t-fast) var(--ease-out),
+    background-color var(--t-fast) var(--ease-out);
+}
+
+.control::placeholder {
+  color: var(--ink-3);
+}
+
+.control:hover {
+  border-color: var(--ink-3);
+}
+
+.control:focus-visible {
+  border-color: var(--ink);
+}
+
+.textarea {
+  min-height: var(--sp-24);
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.selectWrap {
+  position: relative;
+}
+
+.select {
+  appearance: none;
+  padding-right: var(--sp-8);
+  cursor: pointer;
+}
+
+.chevron {
+  position: absolute;
+  right: var(--sp-3);
+  top: 50%;
+  translate: 0 -50%;
+  width: var(--sp-4);
+  height: var(--sp-4);
+  pointer-events: none;
+  color: var(--ink-2);
+}
+
+.invalid {
+  border-color: var(--danger);
+}
+
+.hint {
+  font-size: var(--fs-sm);
+  color: var(--ink-2);
+}
+
+.error {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  font-size: var(--fs-sm);
+  color: var(--danger);
+}
+
+.errorIcon {
+  width: var(--sp-4);
+  height: var(--sp-4);
+  flex: none;
+}

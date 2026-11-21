@@ -1,0 +1,96 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  min-height: var(--control-h);
+  border-radius: var(--r-pill);
+  border: var(--stroke-ghost) solid transparent;
+  font-family: var(--font-sans);
+  font-weight: var(--fw-ui);
+  font-size: var(--fs-body);
+  letter-spacing: var(--track-h);
+  line-height: 1;
+  white-space: nowrap;
+  transition:
+    opacity var(--t-fast) var(--ease-out),
+    background-color var(--t-fast) var(--ease-out),
+    border-color var(--t-fast) var(--ease-out);
+}
+
+.button:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+}
+
+.button:not(:disabled):hover {
+  opacity: .86;
+}
+
+.button:not(:disabled):active {
+  opacity: 1;
+  transform: translateY(var(--stroke-ghost));
+}
+
+.sm {
+  min-height: var(--sp-8);
+  padding: 0 var(--sp-3);
+  font-size: var(--fs-sm);
+}
+
+.md {
+  padding: 0 var(--sp-4);
+}
+
+.lg {
+  min-height: var(--target);
+  padding: 0 var(--sp-6);
+  font-size: var(--fs-lead);
+}
+
+.primary {
+  background: var(--ink);
+  color: var(--on-ink);
+}
+
+.secondary {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--hair-strong);
+}
+
+.ghost {
+  background: transparent;
+  color: var(--ink);
+  padding-inline: var(--sp-2);
+}
+
+.danger {
+  background: transparent;
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+.label {
+  display: inline-block;
+}
+
+.arrow {
+  width: var(--sp-4);
+  height: var(--sp-4);
+  flex: none;
+}
+
+.loadingDot {
+  width: var(--sp-2);
+  height: var(--sp-2);
+  border-radius: var(--r-pill);
+  background: currentColor;
+  animation: pulse var(--t-reveal) var(--ease-out) infinite alternate;
+  flex: none;
+}
+
+@keyframes pulse {
+  from { opacity: .25; }
+  to { opacity: 1; }
+}

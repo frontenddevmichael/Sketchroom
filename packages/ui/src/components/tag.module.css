@@ -1,0 +1,28 @@
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  padding: var(--sp-1) var(--sp-2);
+  border: var(--stroke-ghost) dotted var(--hair-strong);
+  border-radius: var(--r-1);
+  font-family: var(--font-mono);
+  font-size: var(--fs-tag);
+  letter-spacing: var(--track-eyebrow);
+  text-transform: uppercase;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.numbered {
+  font-variant-numeric: tabular-nums;
+}
+
+.status {
+  border-style: solid;
+  border-color: var(--hair);
+}
+
+.danger {
+  color: var(--danger);
+  border-color: var(--danger);
+}

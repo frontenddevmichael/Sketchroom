@@ -1,0 +1,15 @@
+.content {
+  z-index: var(--z-toast);
+  padding: var(--sp-1) var(--sp-2);
+  background: var(--ink);
+  color: var(--on-ink);
+  border-radius: var(--r-1);
+  font-family: var(--font-sans);
+  font-size: var(--fs-sm);
+  line-height: 1.4;
+  max-width: 32ch;
+}
+
+.arrow {
+  fill: var(--ink);
+}

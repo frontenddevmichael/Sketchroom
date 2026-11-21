@@ -1,0 +1,44 @@
+.tile {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-3);
+  width: var(--target);
+  height: var(--target);
+  justify-content: center;
+  background: var(--tile);
+  border: var(--stroke-ghost) solid transparent;
+  border-radius: var(--r-3);
+  color: var(--ink);
+  transition: background-color var(--t-fast) var(--ease-out);
+}
+
+.withLabel {
+  width: auto;
+  padding: 0 var(--sp-3);
+  justify-content: flex-start;
+}
+
+.tile:hover {
+  background: var(--fill-3);
+}
+
+.active {
+  background: var(--ink);
+  color: var(--on-ink);
+}
+
+.active:hover {
+  background: var(--ink);
+}
+
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+.label {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-ui);
+}

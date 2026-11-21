@@ -1,0 +1,18 @@
+{
+  "name": "@sketchroom/tokens",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./tokens.css": "./tokens.css",
+    "./base.css": "./base.css",
+    "./fonts.css": "./fonts.css"
+  },
+  "scripts": {
+    "typecheck": "echo \"tokens: no types\""
+  },
+  "devDependencies": {
+    "@fontsource-variable/geist": "5.2.8",
+    "@fontsource-variable/geist-mono": "5.2.7"
+  }
+}

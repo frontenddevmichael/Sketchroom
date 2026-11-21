@@ -1,0 +1,232 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`compile > matches the golden markdown for all three rooms > messy 1`] = `
+"# messy
+
+Compiled from the committed canvas. Only committed items are part of the plan;
+dashed items are proposals and are listed at the end without being buildable.
+
+- 5 components
+- 1 connection
+- 0 screens
+- 0 requirements
+
+## Components
+
+### Billing (Service)
+
+_No responsibility written down._
+
+### Billing (Service)
+
+Duplicate name.
+
+### Gateway (API)
+
+Terminates TLS.
+
+Outbound: Ledger
+
+### Ledger (Database)
+
+Append-only credit ledger.
+
+Inbound: Gateway
+
+### service (Service)
+
+_No responsibility written down._
+
+## Connections
+
+| From | Relationship | To |
+| --- | --- | --- |
+| Gateway | reads | Ledger |
+
+## Screens
+
+_No committed screens._
+
+## Requirements
+
+_No requirement notes._
+
+## Tasks
+
+Build in this order. Data first, then the things that read it.
+
+- [ ] T-001 Implement Ledger — Append-only credit ledger.
+- [ ] T-002 Implement Gateway — Terminates TLS. Uses: Ledger.
+- [ ] T-003 Implement Billing — No responsibility written down on the canvas.
+- [ ] T-004 Implement Billing — Duplicate name.
+- [ ] T-005 Implement service — No responsibility written down on the canvas.
+
+## Proposed, not committed
+
+_Nothing waiting for a decision._
+
+## Open questions
+
+- Element m-8 has structure data that does not match the schema.
+- service m-3 has no name.
+- 2 committed blocks are named "billing". A spec needs unique names.
+- Connector m-5 is not attached to two committed blocks.
+- "Billing" is not connected to anything.
+- "service" is not connected to anything.
+- Note m-7 is empty and was skipped.
+"
+`;
+
+exports[`compile > matches the golden markdown for all three rooms > saas 1`] = `
+"# saas
+
+Compiled from the committed canvas. Only committed items are part of the plan;
+dashed items are proposals and are listed at the end without being buildable.
+
+- 7 components
+- 7 connections
+- 2 screens
+- 2 requirements
+
+## Components
+
+### App shell (Screen)
+
+Navigation and workspace switcher.
+
+Outbound: Public API
+
+### Auth (Service)
+
+Sessions and provider callbacks.
+
+Inbound: Public API
+
+### Billing (Screen)
+
+Shows credits and packs.
+
+Outbound: Public API
+
+### Jobs (Queue)
+
+Webhook and email work.
+
+Inbound: Public API
+
+### Paystack (External)
+
+Payments and verification.
+
+Inbound: Public API
+
+### Postgres (Database)
+
+Accounts, rooms and credits.
+
+Inbound: Public API
+
+### Public API (API)
+
+REST endpoints for the web app.
+
+Inbound: App shell, Billing
+
+Outbound: Auth, Jobs, Paystack, Postgres
+
+## Connections
+
+| From | Relationship | To |
+| --- | --- | --- |
+| App shell | calls | Public API |
+| Billing | calls | Public API |
+| Public API | calls | Auth |
+| Public API | emits | Jobs |
+| Public API | calls | Paystack |
+| Public API | reads | Postgres |
+| Public API | writes | Postgres |
+
+## Screens
+
+- **App shell**: Navigation and workspace switcher.
+- **Billing**: Shows credits and packs.
+
+## Requirements
+
+- A failed charge never grants credits.
+- A user can buy credits without leaving the app.
+
+## Tasks
+
+Build in this order. Data first, then the things that read it.
+
+- [ ] T-001 Implement Postgres — Accounts, rooms and credits.
+- [ ] T-002 Implement Public API — REST endpoints for the web app. Uses: Auth, Jobs, Paystack, Postgres.
+- [ ] T-003 Implement Auth — Sessions and provider callbacks.
+- [ ] T-004 Implement Jobs — Webhook and email work.
+- [ ] T-005 Implement Paystack — Payments and verification.
+- [ ] T-006 Implement App shell — Navigation and workspace switcher. Uses: Public API.
+- [ ] T-007 Implement Billing — Shows credits and packs. Uses: Public API.
+- [ ] T-008 Satisfy: A failed charge never grants credits.
+- [ ] T-009 Satisfy: A user can buy credits without leaving the app.
+
+## Proposed, not committed
+
+These are dashed on the canvas. Do not build them.
+
+- Public API calls Reporting (connector)
+- Reporting (Service)
+"
+`;
+
+exports[`compile > matches the golden markdown for all three rooms > tiny 1`] = `
+"# tiny
+
+Compiled from the committed canvas. Only committed items are part of the plan;
+dashed items are proposals and are listed at the end without being buildable.
+
+- 2 components
+- 1 connection
+- 1 screen
+- 0 requirements
+
+## Components
+
+### API (Service)
+
+Serves the dashboard.
+
+Inbound: Dashboard
+
+### Dashboard (Screen)
+
+Shows the plan and its status.
+
+Outbound: API
+
+## Connections
+
+| From | Relationship | To |
+| --- | --- | --- |
+| Dashboard | calls | API |
+
+## Screens
+
+- **Dashboard**: Shows the plan and its status.
+
+## Requirements
+
+_No requirement notes._
+
+## Tasks
+
+Build in this order. Data first, then the things that read it.
+
+- [ ] T-001 Implement API — Serves the dashboard.
+- [ ] T-002 Implement Dashboard — Shows the plan and its status. Uses: API.
+
+## Proposed, not committed
+
+_Nothing waiting for a decision._
+"
+`;

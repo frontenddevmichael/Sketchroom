@@ -1,0 +1,25 @@
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  min-height: var(--sp-6);
+  padding: 0 var(--sp-3);
+  border-radius: var(--r-pill);
+  background: var(--tile);
+  border: var(--stroke-ghost) solid transparent;
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-ui);
+  white-space: nowrap;
+}
+
+.dashed {
+  background: transparent;
+  border: var(--stroke-ghost) dashed var(--hair-strong);
+  color: var(--ink-2);
+}
+
+.ink {
+  background: var(--ink);
+  color: var(--on-ink);
+}

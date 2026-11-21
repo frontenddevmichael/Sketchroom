@@ -1,0 +1,37 @@
+.meter {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  min-height: var(--sp-8);
+  padding: 0 var(--sp-3);
+  border: var(--stroke-ghost) solid var(--hair-strong);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+}
+
+.meter:hover {
+  border-color: var(--ink-3);
+}
+
+.low {
+  border-style: dashed;
+}
+
+.icon {
+  width: var(--sp-4);
+  height: var(--sp-4);
+  color: var(--ink-2);
+}
+
+.count {
+  font-variant-numeric: tabular-nums;
+}
+
+.unit {
+  color: var(--ink-2);
+  font-family: var(--font-sans);
+  font-size: var(--fs-sm);
+}

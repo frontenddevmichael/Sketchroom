@@ -1,0 +1,11 @@
+pre-commit:
+  parallel: false
+  commands:
+    tokens:
+      run: pnpm check:tokens
+    typecheck:
+      run: pnpm typecheck
+    lint:
+      run: pnpm lint
+    test:
+      run: pnpm test

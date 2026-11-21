@@ -1,0 +1,14 @@
+node_modules/
+dist/
+coverage/
+*.local
+.env
+.env.*
+!.env.example
+.nitro/
+.astro/
+.vite/
+*.log
+.DS_Store
+docs/evidence/**/*.tmp
+bun.lock
