@@ -1,0 +1,373 @@
+import { convexTest } from "convex-test";
+import { describe, expect, it, vi } from "vitest";
+import { api, internal } from "./_generated/api";
+import type { Id } from "./_generated/dataModel";
+import rateLimiterTest from "@convex-dev/rate-limiter/test";
+import schema from "./schema";
+
+const modules = import.meta.glob("./**/*.ts");
+
+function setup() {
+  const t = convexTest(schema, modules);
+  rateLimiterTest.register(t);
+  return t;
+}
+
+const owner = { subject: "user-owner", name: "Ada", email: "ada@example.com" };
+const editor = { subject: "user-editor", name: "Bo", email: "bo@example.com" };
+const viewer = { subject: "user-viewer", name: "Cy", email: "cy@example.com" };
+const stranger = { subject: "user-stranger", name: "Di", email: "di@example.com" };
+
+type TestConvex = ReturnType<typeof setup>;
+
+async function seedRoom(t: TestConvex) {
+  const ownerTest = t.withIdentity(owner);
+  const roomId = await ownerTest.mutation(api.rooms.create, { name: "Web app" });
+  await t.run(async (ctx) => {
+    const now = Date.now();
+    await ctx.db.insert("roomMembers", {
+      roomId,
+      userId: editor.subject,
+      role: "editor",
+      addedAt: now,
+    });
+    await ctx.db.insert("roomMembers", {
+      roomId,
+      userId: viewer.subject,
+      role: "viewer",
+      addedAt: now,
+    });
+  });
+  return roomId;
+}
+
+async function expectReject(promise: Promise<unknown>, code: string) {
+  await expect(promise).rejects.toThrow(code);
+}
+
+describe("authorization matrix", () => {
+  it("rejects signed-out callers", async () => {
+    const t = setup();
+    await expectReject(t.mutation(api.rooms.create, { name: "Nope" }), "UNAUTHENTICATED");
+    await expectReject(t.query(api.rooms.list, {}), "UNAUTHENTICATED");
+  });
+
+  it("denies non-members without revealing the room", async () => {
+    const t = setup();
+    const roomId = await seedRoom(t);
+    const outsider = t.withIdentity(stranger);
+    expect(await outsider.query(api.rooms.get, { roomId })).toBeNull();
+    expect(await outsider.query(api.members.list, { roomId })).toEqual([]);
+    await expectReject(outsider.mutation(api.rooms.rename, { roomId, name: "Mine" }), "NOT_FOUND");
+  });
+
+  it("allows viewers to read and not write, editors to read only for room settings", async () => {
+    const t = setup();
+    const roomId = await seedRoom(t);
+    const viewerTest = t.withIdentity(viewer);
+    const editorTest = t.withIdentity(editor);
+
+    expect(await viewerTest.query(api.rooms.get, { roomId })).not.toBeNull();
+    expect((await viewerTest.query(api.members.list, { roomId })).length).toBe(3);
+    await expectReject(
+      viewerTest.mutation(api.rooms.rename, { roomId, name: "Viewer edit" }),
+      "FORBIDDEN",
+    );
+    await expectReject(
+      editorTest.mutation(api.rooms.rename, { roomId, name: "Editor edit" }),
+      "FORBIDDEN",
+    );
+    await expectReject(
+      editorTest.mutation(api.invites.create, { roomId, role: "viewer" }),
+      "FORBIDDEN",
+    );
+  });
+
+  it("lets only the owner manage members and the room", async () => {
+    const t = setup();
+    const roomId = await seedRoom(t);
+    const ownerTest = t.withIdentity(owner);
+    await ownerTest.mutation(api.rooms.rename, { roomId, name: "Renamed" });
+    await ownerTest.mutation(api.members.setRole, {
+      roomId,
+      userId: viewer.subject,
+      role: "editor",
+    });
+    await ownerTest.mutation(api.members.remove, { roomId, userId: editor.subject });
+    await expectReject(
+      ownerTest.mutation(api.members.remove, { roomId, userId: owner.subject }),
+      "INVALID",
+    );
+  });
+
+  it("keeps a room visible to every member after a role change", async () => {
+    const t = setup();
+    const roomId = await seedRoom(t);
+    await t.withIdentity(owner).mutation(api.members.setRole, {
+      roomId,
+      userId: viewer.subject,
+      role: "editor",
+    });
+    const rooms = await t.withIdentity(viewer).query(api.rooms.list, {});
+    expect(rooms.map((room) => room.id)).toEqual([roomId]);
+    expect(rooms[0]?.role).toBe("editor");
+  });
+});
+
+describe("invites", () => {
+  it("accepts a hashed token once and adds the member", async () => {
+    const t = setup();
+    const roomId = await seedRoom(t);
+    const { token } = await t
+      .withIdentity(owner)
+      .mutation(api.invites.create, { roomId, role: "viewer", email: "New@Example.com" });
+
+    const acceptTest = t.withIdentity(stranger);
+    await acceptTest.mutation(api.invites.accept, { token });
+    const rooms = await acceptTest.query(api.rooms.list, {});
+    expect(rooms.map((room) => room.id)).toEqual([roomId]);
+    await expectReject(acceptTest.mutation(api.invites.accept, { token }), "CONFLICT");
+    const invites = await t.withIdentity(owner).query(api.invites.list, { roomId });
+    expect(invites[0]?.email).toBe("new@example.com");
+    expect(invites[0]?.usedAt).not.toBeNull();
+  });
+
+  it("stores no raw token and rejects expired or unknown tokens", async () => {
+    const t = setup();
+    const roomId = await seedRoom(t);
+    const { token } = await t
+      .withIdentity(owner)
+      .mutation(api.invites.create, { roomId, role: "viewer" });
+
+    const stored = await t.run(async (ctx) => await ctx.db.query("invites").collect());
+    expect(stored[0]?.tokenHash).not.toBe(token);
+
+    await t.run(async (ctx) => {
+      const invite = await ctx.db.query("invites").first();
+      if (invite) await ctx.db.patch(invite._id, { expiresAt: Date.now() - 1000 });
+    });
+    await expectReject(
+      t.withIdentity(stranger).mutation(api.invites.accept, { token }),
+      "CONFLICT",
+    );
+    await expectReject(
+      t.withIdentity(stranger).mutation(api.invites.accept, { token: "a".repeat(64) }),
+      "NOT_FOUND",
+    );
+  });
+
+  it("rate-limits invite creation per owner", async () => {
+    const t = setup();
+    const roomId = await seedRoom(t);
+    const ownerTest = t.withIdentity(owner);
+    for (let index = 0; index < 20; index += 1) {
+      await ownerTest.mutation(api.invites.create, { roomId, role: "viewer" });
+    }
+    await expect(ownerTest.mutation(api.invites.create, { roomId, role: "viewer" })).rejects.toThrow();
+  });
+});
+
+describe("credits ledger", () => {
+  it("applies a purchase once and replays are no-ops", async () => {
+    const t = setup();
+    const args = { userId: owner.subject, amount: 100, ref: "pay-1", reason: "Pack" };
+    const first = await t.mutation(internal.credits.grantPurchase, args);
+    const replay = await t.mutation(internal.credits.grantPurchase, args);
+    expect(first).toEqual({ applied: true, balance: 100 });
+    expect(replay).toEqual({ applied: false, balance: 100 });
+    expect(await t.withIdentity(owner).query(api.credits.balance, {})).toBe(100);
+    expect((await t.withIdentity(owner).query(api.credits.ledger, {})).length).toBe(1);
+  });
+
+  it("refuses to reserve more than the balance and never goes negative", async () => {
+    const t = setup();
+    await t.mutation(internal.credits.grantPurchase, {
+      userId: owner.subject,
+      amount: 10,
+      ref: "pay-2",
+      reason: "Pack",
+    });
+    await t.mutation(internal.credits.reserve, {
+      userId: owner.subject,
+      amount: 8,
+      ref: "run-1",
+      reason: "Build",
+    });
+    await expectReject(
+      t.mutation(internal.credits.reserve, {
+        userId: owner.subject,
+        amount: 5,
+        ref: "run-2",
+        reason: "Build",
+      }),
+      "INSUFFICIENT_CREDITS",
+    );
+    expect(await t.withIdentity(owner).query(api.credits.balance, {})).toBe(2);
+  });
+
+  it("treats a repeated reserve and a repeated refund as one entry", async () => {
+    const t = setup();
+    await t.mutation(internal.credits.grantPurchase, {
+      userId: owner.subject,
+      amount: 10,
+      ref: "pay-3",
+      reason: "Pack",
+    });
+    const reserve = await t.mutation(internal.credits.reserve, {
+      userId: owner.subject,
+      amount: 4,
+      ref: "run-3",
+      reason: "Build",
+    });
+    const reserveAgain = await t.mutation(internal.credits.reserve, {
+      userId: owner.subject,
+      amount: 4,
+      ref: "run-3",
+      reason: "Build",
+    });
+    expect(reserve).toEqual({ applied: true, balance: 6 });
+    expect(reserveAgain).toEqual({ applied: false, balance: 6 });
+
+    await t.mutation(internal.credits.refund, {
+      userId: owner.subject,
+      amount: 4,
+      ref: "run-3",
+      reason: "Provider failed",
+    });
+    const refundAgain = await t.mutation(internal.credits.refund, {
+      userId: owner.subject,
+      amount: 4,
+      ref: "run-3",
+      reason: "Provider failed",
+    });
+    expect(refundAgain).toEqual({ applied: false, balance: 10 });
+    await expectReject(
+      t.mutation(internal.credits.refund, {
+        userId: owner.subject,
+        amount: 4,
+        ref: "never-reserved",
+        reason: "Refund",
+      }),
+      "CONFLICT",
+    );
+  });
+
+  it("tops users up to the monthly floor once per month", async () => {
+    vi.stubEnv("MONTHLY_GRANT_CREDITS", "20");
+    const t = setup();
+    await t.mutation(internal.credits.grantPurchase, {
+      userId: owner.subject,
+      amount: 5,
+      ref: "pay-4",
+      reason: "Pack",
+    });
+    const first = await t.mutation(internal.credits.grantMonthly, {
+      userId: owner.subject,
+      period: "2026-11",
+    });
+    const second = await t.mutation(internal.credits.grantMonthly, {
+      userId: owner.subject,
+      period: "2026-11",
+    });
+    expect(first).toEqual({ granted: 15, balance: 20 });
+    expect(second).toEqual({ granted: 0, balance: 20 });
+    vi.unstubAllEnvs();
+  });
+});
+
+describe("deletion cascades", () => {
+  it("deletes the room, its elements, invites, comments and members", async () => {
+    const t = setup();
+    const roomId = await seedRoom(t);
+    await t.run(async (ctx) => {
+      await ctx.db.insert("elements", {
+        roomId,
+        elementId: "el-1",
+        version: 1,
+        versionNonce: 1,
+        isDeleted: false,
+        data: { type: "rectangle" },
+        updatedAt: Date.now(),
+      });
+      await ctx.db.insert("comments", {
+        roomId,
+        authorId: owner.subject,
+        body: "Looks right",
+        createdAt: Date.now(),
+      });
+    });
+    await t.withIdentity(owner).mutation(api.rooms.remove, { roomId });
+
+    const counts = await t.run(async (ctx) => ({
+      rooms: (await ctx.db.query("rooms").collect()).length,
+      members: (await ctx.db.query("roomMembers").collect()).length,
+      elements: (await ctx.db.query("elements").collect()).length,
+      comments: (await ctx.db.query("comments").collect()).length,
+    }));
+    expect(counts).toEqual({ rooms: 0, members: 0, elements: 0, comments: 0 });
+    expect(await t.withIdentity(owner).query(api.rooms.list, {})).toEqual([]);
+  });
+
+  it("removes owned rooms, memberships, credits and the profile on account deletion", async () => {
+    const t = setup();
+    const ownRoom = await seedRoom(t);
+    const otherRoom = await t.withIdentity(editor).mutation(api.rooms.create, { name: "Other" });
+    await t.withIdentity(owner).mutation(api.invites.create, { roomId: ownRoom, role: "viewer" });
+    await t.mutation(internal.credits.grantPurchase, {
+      userId: owner.subject,
+      amount: 30,
+      ref: "pay-5",
+      reason: "Pack",
+    });
+
+    await t.withIdentity(owner).mutation(api.profiles.ensure, {});
+    await t.withIdentity(owner).mutation(api.settings.deleteAccount, {
+      confirm: "delete my account",
+    });
+
+    expect(await t.withIdentity(owner).query(api.rooms.list, {})).toEqual([]);
+    expect(await t.withIdentity(owner).query(api.profiles.me, {})).toBeNull();
+    expect(await t.withIdentity(editor).query(api.rooms.get, { roomId: ownRoom })).toBeNull();
+    expect(await t.withIdentity(editor).query(api.rooms.get, { roomId: otherRoom })).not.toBeNull();
+    const leftovers = await t.run(async (ctx) => ({
+      invites: (await ctx.db.query("invites").collect()).length,
+      profiles: (await ctx.db.query("profiles").collect()).length,
+      ledger: (await ctx.db.query("creditLedger").collect()).length,
+      balances: (await ctx.db.query("creditBalances").collect()).length,
+    }));
+    expect(leftovers).toEqual({ invites: 0, profiles: 1, ledger: 0, balances: 0 });
+  });
+});
+
+describe("settings", () => {
+  it("creates a profile on first sign-in and updates it", async () => {
+    const t = setup();
+    const ownerTest = t.withIdentity(owner);
+    await ownerTest.mutation(api.profiles.ensure, {});
+    expect((await ownerTest.query(api.profiles.me, {}))?.name).toBe("Ada");
+    await ownerTest.mutation(api.settings.setHideAi, { hideAi: true });
+    await ownerTest.mutation(api.settings.updateProfile, { name: "Ada L" });
+    const profile = await ownerTest.query(api.profiles.me, {});
+    expect(profile?.name).toBe("Ada L");
+    expect(profile?.hideAi).toBe(true);
+  });
+
+  it("exports only the caller's data", async () => {
+    const t = setup();
+    const roomId = await seedRoom(t);
+    await t.mutation(internal.credits.grantPurchase, {
+      userId: owner.subject,
+      amount: 12,
+      ref: "pay-6",
+      reason: "Pack",
+    });
+    const exported = await t.withIdentity(owner).query(api.settings.exportData, {});
+    expect(exported.rooms.map((room) => room.id)).toContain(roomId as Id<"rooms">);
+    expect(exported.credits.balance).toBe(12);
+    expect(exported.credits.ledger.length).toBe(1);
+
+    const editorExport = await t.withIdentity(editor).query(api.settings.exportData, {});
+    expect(editorExport.rooms).toEqual([]);
+    expect(editorExport.credits.balance).toBe(0);
+  });
+});

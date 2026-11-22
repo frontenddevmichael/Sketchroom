@@ -7,6 +7,7 @@ export default tseslint.config(
       "**/dist/**",
       "**/.astro/**",
       "**/coverage/**",
+      "convex/_generated/**",
       "design/**",
       "docs/**",
       "packages/ui/src/icons/wordmark*.ts",

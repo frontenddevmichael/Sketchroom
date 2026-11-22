@@ -8,7 +8,7 @@
   "scripts": {
     "dev": "pnpm --filter @sketchroom/app dev",
     "build": "pnpm --filter @sketchroom/app build",
-    "typecheck": "pnpm -r --parallel typecheck",
+    "typecheck": "pnpm -r --parallel typecheck && tsc -p convex/tsconfig.json",
     "lint": "eslint .",
     "test": "vitest run",
     "check:tokens": "node scripts/check-tokens.mjs",
@@ -19,6 +19,7 @@
   "devDependencies": {
     "@types/node": "24.10.1",
     "axe-core": "4.11.0",
+    "convex-test": "0.0.73",
     "eslint": "9.39.1",
     "lefthook": "2.0.4",
     "playwright-core": "1.56.1",
@@ -26,5 +27,9 @@
     "typescript": "5.9.3",
     "typescript-eslint": "8.46.4",
     "vitest": "4.0.8"
+  },
+  "dependencies": {
+    "@convex-dev/rate-limiter": "0.4.3",
+    "convex": "1.51.0"
   }
 }

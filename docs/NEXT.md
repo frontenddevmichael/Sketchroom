@@ -14,7 +14,7 @@ State of the build after the first session. Nothing here is a claim of completen
 
 | Prompt | What is missing | Blocker |
 | --- | --- | --- |
-| B1 | Convex schema, auth, rooms, invites, credits ledger, crons, backend tests | Needs a Convex deployment (`npx convex dev`) and OAuth/Resend credentials. No network-stable install of `convex` yet. |
+| B1 | Convex Auth providers and email codes, client session wiring | Code and tests are done (schema, helpers, rooms, members, invites, credits, settings, crons, 16 tests). Deploy is blocked: the supplied deployment still carries the old app's schema and data, and schema validation stops the push. Auth needs GitHub/Google client IDs and a Resend key. |
 | B2 | Realtime wiring: `elements.load/push/since`, presence transport, two-context convergence | Spike (Part 1) and sync core + cursors (Part 2a) are done; needs B1 endpoints. |
 | B3 | Block palette, connectors, commit, Spec panel UI, templates | Depends on B2. Compiler half is done. |
 | B4 | AI collaborator, credits UI, Paystack | Needs owner credit costs and pack prices (`config/pricing.ts` is owner-set) plus Paystack test keys. |

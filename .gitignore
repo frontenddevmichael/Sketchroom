@@ -8,6 +8,7 @@ coverage/
 .nitro/
 .astro/
 .vite/
+.convex-tmp/
 *.log
 .DS_Store
 docs/evidence/**/*.tmp

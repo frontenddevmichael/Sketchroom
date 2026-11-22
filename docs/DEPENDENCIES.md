@@ -18,6 +18,13 @@ Every addition needs one line here: name, pinned version (the lockfile is the pi
 | zod | 4.1.12 | Shared structure schema for client, backend and compiler | 13 kB |
 | @excalidraw/excalidraw | 0.18.0 | Canvas engine for the room; lazy-loaded, never on the dashboard or landing bundle. Self-hosted assets add 15 MB of static files under `apps/app/public/excalidraw-assets/` (13 MB CJK fallback font) | 373 kB gzip in its own chunk |
 
+## Runtime: backend
+
+| Package | Version | Why | Size |
+| --- | --- | --- | --- |
+| convex | 1.51.0 | Backend functions, schema, crons and deploy tooling; the only server runtime in the stack doc | server-side only |
+| @convex-dev/rate-limiter | 0.4.3 | Official rate limiter component for room creation, invites, comments, snapshots, element pushes and AI runs; fails closed | server-side component |
+
 ## Runtime: packages
 
 | Package | Version | Why | Size |
@@ -48,10 +55,11 @@ Every addition needs one line here: name, pinned version (the lockfile is the pi
 | @types/react, @types/react-dom, @types/node | 19.2.2, 19.2.2, 24.10.1 | Types |
 | playwright-core | 1.56.1 | Drives the system Chromium for evidence screenshots and axe runs without downloading browsers |
 | axe-core | 4.11.0 | WCAG 2.2 AA checks injected into the page; used by `pnpm a11y` |
+| convex-test | 0.0.73 | Runs Convex functions against an in-memory database for the authz, invite, ledger and cascade tests | dev only |
 
 ## Deliberately not installed yet
 
-Excalidraw, Convex, Convex Auth/components, Astro, GSAP, Lenis, motion, jszip, react-markdown, Playwright, axe, knip. Each arrives with the prompt that needs it (B1, B2, B5, B6) and gets its line here first. Installing them now would put ~1.5 MB of unused JavaScript behind a dependency I cannot exercise today.
+Convex Auth, the presence and crons components, Excalidraw is installed for B2; Auth, presence, Resend, Paystack and the AI provider arrive with the credentials that make them usable and get their line here first.
 
 ## Explicitly rejected
 
