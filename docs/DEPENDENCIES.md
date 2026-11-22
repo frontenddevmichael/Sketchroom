@@ -25,6 +25,15 @@ Every addition needs one line here: name, pinned version (the lockfile is the pi
 | @fontsource-variable/geist | 5.2.8 | Self-hosted Geist, no third-party font request, OFL | 30–60 kB per subset used |
 | @fontsource-variable/geist-mono | 5.2.7 | Self-hosted Geist Mono for eyebrows, tags, counts | 20–40 kB |
 
+## Runtime: site
+
+| Package | Version | Why | Size (gzip, approx.) |
+| --- | --- | --- | --- |
+| astro | 5.16.6 | Static site for landing and legal pages; no app code in this bundle | build-time |
+| @astrojs/react | 4.4.2 | Renders the locked logo component on the server; no hydration bundle on the page | build-time |
+| gsap | 3.13.0 | ScrollTrigger reveals for landing sections, transform only | ~24 kB |
+| lenis | 1.3.11 | Smooth scrolling, disabled under reduced motion | ~4 kB |
+
 ## Build and quality
 
 | Package | Version | Why |

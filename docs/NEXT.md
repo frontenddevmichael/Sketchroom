@@ -40,3 +40,10 @@ Credit costs and pack prices, currency, free-tier limits, analytics, AI data-use
 - Self-hosted engine assets are 15 MB (13 MB is the CJK fallback font). If that is unacceptable, trim the CJK family and accept tofu for CJK text.
 - The `/spike` route is scaffolding; delete it when the real room route lands in Part 2.
 - Part 2 is blocked on B1 (Convex deployment, OAuth, Resend). B4 is blocked on owner-set pricing.
+
+## B6 landing (first pass)
+
+- Landing home page exists in `apps/site`; legal pages, SEO (canonical, sitemap, robots, JSON-LD, OG image), mobile menu sheet and a Lighthouse run are still missing.
+- `config/pricing.ts` is TODO_OWNER. The landing labels prices provisional; they must not go live before the owner signs them off.
+- `APP_URL` is `/app` until the app origin exists, so CTAs currently point at a 404.
+- Try-it was not click-test-driven; verify drag/propose/accept/reset before calling the page done.

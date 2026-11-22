@@ -1,0 +1,269 @@
+---
+import Base from "../layouts/Base.astro";
+import { APP_URL } from "../config/site";
+import {
+  CREDIT_COSTS,
+  CREDIT_PACKS,
+  PRICING_IS_PROVISIONAL,
+  formatPrice,
+} from "../../../../config/pricing";
+
+const title = "Sketchroom — draw the plan before you build the product";
+const description =
+  "A live planning canvas where teams sketch architecture as typed blocks, an AI collaborator proposes in dashed lines, and the committed plan compiles into a spec your coding agent can build from.";
+
+const faqs = [
+  {
+    q: "Does it work without AI?",
+    a: "Yes. Blocks, connectors, notes, the Spec panel and Markdown export all work with no collaborator and no credits.",
+  },
+  {
+    q: "Who can see my plans?",
+    a: "Only the people you invite to a room. Rooms are private by default and viewers are read-only.",
+  },
+  {
+    q: "Which coding agents does it work with?",
+    a: "Any. The export is plain Markdown, so it drops into whatever agent or editor you already use.",
+  },
+  {
+    q: "What do credits cover?",
+    a: "Only collaborator actions. The cost is shown before you run one, and a failed run is refunded.",
+  },
+  {
+    q: "Can I export my plan?",
+    a: "Yes, at any time. The committed canvas compiles deterministically into a spec, without AI.",
+  },
+];
+---
+
+<Base {title} {description}>
+  <section class="hero" id="product" aria-labelledby="hero-title">
+    <canvas class="pixel-field" data-pixel-field aria-hidden="true"></canvas>
+    <div class="wrap">
+      <span class="eyebrow hero-eyebrow">/ 001 Live planning canvas</span>
+      <h1 id="hero-title">Draw the plan before you build the product.</h1>
+      <p class="hero-sub">
+        A live canvas where your team sketches architecture and the AI proposes in dashed lines,
+        until you commit it in ink.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn--ink" href={APP_URL}>Start sketching →</a>
+        <a class="btn btn--ghost" href="#try">Try a room</a>
+      </div>
+      <p class="hero-note mono">No credit card. The canvas is free; AI is metered.</p>
+    </div>
+
+    <div class="fragments" aria-hidden="true">
+      <div class="fragment fragment--block" style="--tilt: -3deg; top: 0; left: 4%;">
+        <span class="fragment-name">Payments</span>
+        <span class="fragment-type">service · committed</span>
+      </div>
+      <div
+        class="fragment fragment--connector"
+        data-proposed
+        style="--tilt: 2deg; top: 38%; left: 12%;"
+      >
+        <span class="fragment--pill">emits</span>
+      </div>
+      <div class="fragment fragment--block" data-proposed style="--tilt: 2deg; top: 52%; left: 30%;">
+        <span class="fragment-name">Queue</span>
+        <span class="fragment-type">proposed</span>
+      </div>
+      <div class="fragment fragment--pill" style="--tilt: -2deg; top: 12%; left: 58%;">
+        Proposing 3 items
+      </div>
+      <div class="fragment fragment--cursor" style="--tilt: 0deg; top: 84%; left: 62%;">
+        <svg viewBox="0 0 12 15"><path d="M1 1 L1 12.4 L4.3 9.5 L6.6 13.8 L8.5 12.9 L6.2 8.7 L10.6 8.1 Z" fill="currentColor" /></svg>
+        <span>Ada</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="columns" id="how" aria-label="How Sketchroom works">
+    <div class="wrap">
+      <div class="columns-grid">
+        <div class="column reveal">
+          <span class="eyebrow column-index">001</span>
+          <h2>Sketch</h2>
+          <p>Draw services, databases and screens as typed blocks. What you place is real from the first stroke.</p>
+        </div>
+        <div class="column reveal">
+          <span class="eyebrow column-index">002</span>
+          <h2>Propose</h2>
+          <p>Describe a system and the collaborator proposes it in dashed lines. Nothing becomes real until you say so.</p>
+        </div>
+        <div class="column reveal">
+          <span class="eyebrow column-index">003</span>
+          <h2>Commit</h2>
+          <p>Accept, reject or edit each proposal. Commit turns dashed into solid.</p>
+        </div>
+        <div class="column reveal">
+          <span class="eyebrow column-index">004</span>
+          <h2>Export</h2>
+          <p>The committed plan compiles into a spec your coding agent can build from.</p>
+        </div>
+      </div>
+      <div class="timeline" aria-hidden="true">
+        <span class="timeline-line timeline-line--dashed"></span>
+        <span class="timeline-dot"></span>
+        <span class="timeline-line"></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="ink" data-surface="ink" aria-labelledby="ink-title">
+    <div class="wrap">
+      <span class="eyebrow">002 / Why this one</span>
+      <h2 id="ink-title" class="reveal">A planning tool that shows its work.</h2>
+      <div class="bento">
+        <article class="tile reveal">
+          <div>
+            <span class="eyebrow">Live</span>
+            <h3>Cursors, not re-renders</h3>
+          </div>
+          <p>Presence moves with the pointer. Who is here, where they are, what they are holding.</p>
+          <div class="tile-figure" aria-hidden="true">
+            <span class="fragment--cursor">
+              <svg viewBox="0 0 12 15" width="12" height="15"><path d="M1 1 L1 12.4 L4.3 9.5 L6.6 13.8 L8.5 12.9 L6.2 8.7 L10.6 8.1 Z" fill="currentColor" /></svg>
+              <span>Ada</span>
+            </span>
+            <span class="fragment--cursor">
+              <svg viewBox="0 0 12 15" width="12" height="15"><path d="M1 1 L1 12.4 L4.3 9.5 L6.6 13.8 L8.5 12.9 L6.2 8.7 L10.6 8.1 Z" fill="none" stroke="currentColor" /></svg>
+              <span>Tunde</span>
+            </span>
+          </div>
+        </article>
+        <article class="tile reveal">
+          <div>
+            <span class="eyebrow">Collaborator</span>
+            <h3>Dashed until you decide</h3>
+          </div>
+          <p>Every suggestion arrives as a proposal. Accept it, edit it or throw it away as one change.</p>
+          <div class="tile-figure" aria-hidden="true">
+            <span class="fragment--block" data-proposed style="width: 8rem;">Queue</span>
+            <span class="mono">→</span>
+            <span class="fragment--block" style="width: 8rem;">Queue</span>
+          </div>
+        </article>
+        <article class="tile reveal">
+          <div>
+            <span class="eyebrow">History</span>
+            <h3>Every change reversible</h3>
+          </div>
+          <p>Undo is local and per person. Snapshots restore a room to a known state.</p>
+          <div class="tile-figure" aria-hidden="true">
+            <span class="timeline" style="width: 100%;">
+              <span class="timeline-line"></span>
+              <span class="timeline-dot"></span>
+              <span class="timeline-line timeline-line--dashed"></span>
+            </span>
+          </div>
+        </article>
+        <article class="tile reveal">
+          <div>
+            <span class="eyebrow">Spec</span>
+            <h3>Markdown for agents</h3>
+          </div>
+          <p>The committed canvas becomes a deterministic spec: components, connections, tasks.</p>
+          <div class="tile-figure" aria-hidden="true">
+            <span class="mono">spec.md</span>
+            <span class="mono">·</span>
+            <span class="mono">no AI involved</span>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="try" id="try" aria-labelledby="try-title">
+    <div class="wrap">
+      <div class="try-head">
+        <div>
+          <span class="eyebrow">003 / Try it</span>
+          <h2 id="try-title">One block, one proposal.</h2>
+        </div>
+        <p class="mono">Drag a block. Propose a queue. Accept it.</p>
+      </div>
+
+      <div class="try-canvas" data-try>
+        <svg class="try-wire" data-wire aria-hidden="true"></svg>
+        <button class="try-node" type="button" data-node="api" style="left: 8%; top: 14%;">
+          Room API <small>service</small>
+        </button>
+        <button class="try-node" type="button" data-node="db" style="left: 54%; top: 58%;">
+          Rooms <small>database</small>
+        </button>
+      </div>
+
+      <div class="try-bar">
+        <button class="btn btn--ink" type="button" data-propose>Propose a queue</button>
+        <button class="btn btn--ink" type="button" data-accept hidden>Accept proposal</button>
+        <button class="btn btn--ghost" type="button" data-reset hidden>Reset</button>
+      </div>
+      <p class="mono try-caption">No sign-up. Nothing leaves your browser.</p>
+    </div>
+  </section>
+
+  <section class="pricing" id="pricing" aria-labelledby="pricing-title">
+    <div class="wrap">
+      <span class="eyebrow">004 / Pricing</span>
+      <h2 id="pricing-title">Pay for AI, not for drawing.</h2>
+      <p class="pricing-sub">
+        The canvas, presence and spec export are free. Credits pay for collaborator actions, and
+        the cost is shown before every run.
+      </p>
+      <div class="packs">
+        {CREDIT_PACKS.map((pack, index) => (
+          <article class:list={["pack", index === 1 && "pack--featured"]}>
+            <h3 class="pack-name">{pack.name}</h3>
+            <span class="pack-price">{formatPrice(pack.amount)}</span>
+            <span class="pack-credits">{pack.credits} credits</span>
+            <p class="pack-note">{pack.note}</p>
+            <a class="btn btn--ink" href={APP_URL}>Buy credits</a>
+          </article>
+        ))}
+      </div>
+      <div class="costs">
+        <span class="mono">Build from prompt · {CREDIT_COSTS.build} credits</span>
+        <span class="mono">Prompt the collaborator · {CREDIT_COSTS.prompt} credits</span>
+        <span class="mono">Review the plan · {CREDIT_COSTS.review} credits</span>
+      </div>
+      <p class="mono pricing-foot">
+        Payments by Paystack. Failed collaborator runs are refunded.
+        {PRICING_IS_PROVISIONAL ? " Prices are provisional until launch." : ""}
+      </p>
+    </div>
+  </section>
+
+  <section class="faq" id="faq" aria-labelledby="faq-title">
+    <div class="wrap faq-grid">
+      <div>
+        <span class="eyebrow">005 / FAQ</span>
+        <h2 id="faq-title">Answers before you draw.</h2>
+      </div>
+      <div class="faq-list">
+        {faqs.map((item) => (
+          <details class="faq-item">
+            <summary>{item.q}</summary>
+            <p>{item.a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="cta" aria-labelledby="cta-title">
+    <div class="wrap">
+      <div class="cta-frame">
+        <h2 id="cta-title">Start with one block.</h2>
+        <a class="btn btn--ink" href={APP_URL}>Start sketching →</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import "../scripts/pixel-field";
+  import "../scripts/try-it";
+  import "../scripts/motion";
+</script>

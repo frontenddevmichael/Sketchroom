@@ -22,6 +22,16 @@ for (const theme of ["light", "dark"]) {
     });
     await page.goto(`${url}?theme=${theme}`, { waitUntil: "networkidle" });
     await page.evaluate(() => document.fonts.ready);
+    // Reveal-on-scroll sections must be visible before a full-page capture.
+    await page.evaluate(async () => {
+      const step = window.innerHeight * 0.8;
+      for (let y = 0; y < document.body.scrollHeight; y += step) {
+        window.scrollTo(0, y);
+        await new Promise((resolve) => setTimeout(resolve, 120));
+      }
+      window.scrollTo(0, 0);
+    });
+    await page.waitForTimeout(900);
     const path = `${outDir}${prefix}-${width}-${theme}.png`;
     await page.screenshot({ path, fullPage: true });
     console.log(`wrote ${path}`);
