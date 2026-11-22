@@ -1,7 +1,7 @@
 import { convertToExcalidrawElements, FONT_FAMILY } from "@excalidraw/excalidraw";
 import type { ExcalidrawElementSkeleton } from "@excalidraw/excalidraw/data/transform";
 import type { OrderedExcalidrawElement } from "@excalidraw/excalidraw/element/types";
-import type { Relation, SrData } from "@sketchroom/spec";
+import type { BlockType, Relation, SrData } from "@sketchroom/spec";
 
 /**
  * Spike scene. Every colour, stroke and size comes from tokens.css at runtime:
@@ -245,6 +245,61 @@ export function buildScene(): SpikeScene {
 }
 
 /** Adds a committed service block in free space, used by our dock's block tool. */
+export const BLOCK_TYPE_LABELS: Record<BlockType, string> = {
+  service: "Service",
+  database: "Database",
+  screen: "Screen",
+  api: "API",
+  queue: "Queue",
+  external: "External",
+};
+
+/** A committed typed block placed on an 8px-aligned grid slot. */
+export function buildTypedBlockAt(
+  type: BlockType,
+  index: number,
+  name?: string,
+): OrderedExcalidrawElement[] {
+  const ink = token("--ink");
+  const blockW = tokenNumber("--block-w");
+  const blockH = tokenNumber("--block-h");
+  const gap = tokenNumber("--sp-6");
+  const stroke = tokenNumber("--stroke");
+  const canvasFs = tokenNumber("--canvas-fs");
+  const id = `spk-block-${type}-${index}`;
+  const x = Math.round(((index % 3) * (blockW + gap)) / 8) * 8;
+  const y = Math.round((Math.floor(index / 3) * (blockH + gap)) / 8) * 8;
+  const label = name ?? `${BLOCK_TYPE_LABELS[type]} ${index}`;
+  const skeleton: ExcalidrawElementSkeleton[] = [
+    {
+      type: "rectangle",
+      id,
+      x,
+      y,
+      width: blockW,
+      height: blockH,
+      strokeColor: ink,
+      backgroundColor: "transparent",
+      strokeWidth: stroke,
+      strokeStyle: "solid",
+      roughness: 0,
+      roundness: { type: 3 },
+      customData: {
+        sr: { v: 1, kind: "block", type, name: label, status: "committed" },
+      },
+      label: {
+        text: label,
+        fontFamily: CANVAS_FONT,
+        fontSize: canvasFs,
+        strokeColor: ink,
+        textAlign: "left",
+        verticalAlign: "top",
+      },
+    },
+  ];
+  return convertToExcalidrawElements(skeleton, { regenerateIds: false });
+}
+
 export function buildBlockAt(index: number): OrderedExcalidrawElement[] {
   const ink = token("--ink");
   const blockW = tokenNumber("--block-w");

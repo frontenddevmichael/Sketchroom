@@ -95,6 +95,140 @@
   font-weight: var(--fw-ui);
 }
 
+.palette {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-2);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.paletteItem {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  min-height: var(--control-h);
+  padding-inline: var(--sp-3);
+  border: var(--stroke-ghost) solid var(--hair);
+  border-radius: var(--r-2);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-ui);
+  text-align: start;
+}
+
+.paletteItem:hover {
+  border-color: var(--ink);
+  background: var(--tile);
+}
+
+.inspector {
+  position: absolute;
+  left: var(--sp-6);
+  bottom: var(--sp-24);
+  z-index: var(--z-panel);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  width: min(20rem, calc(100vw - var(--sp-12)));
+  padding: var(--sp-4);
+  border: var(--stroke) solid var(--ink);
+  border-radius: var(--r-3);
+  background: var(--surface);
+}
+
+.inspectorHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+}
+
+.inspectorType {
+  font-size: var(--fs-body);
+  font-weight: var(--fw-ui);
+}
+
+.inspectorActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.panelTabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-1);
+  padding: 0 var(--sp-4) var(--sp-3);
+  border-block-end: var(--stroke-ghost) solid var(--hair);
+}
+
+.panelTab {
+  padding: var(--sp-1) var(--sp-2);
+  text-align: center;
+  border-radius: var(--r-pill);
+  font-family: var(--font-mono);
+  font-size: var(--fs-tag);
+  letter-spacing: var(--track-eyebrow);
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.panelTab:hover {
+  color: var(--ink);
+  background: var(--tint);
+}
+
+.panelTabActive,
+.panelTabActive:hover {
+  background: var(--ink);
+  color: var(--on-ink);
+}
+
+.component {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  padding-block: var(--sp-2);
+  border-block-end: var(--stroke-ghost) solid var(--hair);
+}
+
+.componentNote {
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+}
+
+.panelNote {
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+}
+
+.warning {
+  padding-block: var(--sp-2);
+  border-block-end: var(--stroke-ghost) dashed var(--danger);
+  color: var(--ink);
+  font-size: var(--fs-sm);
+}
+
+.export {
+  max-height: 40vh;
+  overflow: auto;
+  margin: 0;
+  padding: var(--sp-3);
+  border: var(--stroke-ghost) solid var(--hair);
+  border-radius: var(--r-2);
+  background: var(--fill-2);
+  color: var(--ink-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-tag);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
 .shareBody {
   display: flex;
   flex-direction: column;

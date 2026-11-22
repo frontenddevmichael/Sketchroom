@@ -3,7 +3,14 @@ import { Link } from "react-router-dom";
 import type { AppState, ExcalidrawImperativeAPI } from "@excalidraw/excalidraw/types";
 import type { OrderedExcalidrawElement } from "@excalidraw/excalidraw/element/types";
 import { CaptureUpdateAction, reconcileElements } from "@excalidraw/excalidraw";
-import { compile, type SrElement } from "@sketchroom/spec";
+import {
+  BLOCK_TYPES,
+  compile,
+  toMarkdown,
+  type BlockType,
+  type SrData,
+  type SrElement,
+} from "@sketchroom/spec";
 import { ArcsIcon, Button, Dialog, Input, Mark } from "@sketchroom/ui";
 import { toast } from "sonner";
 import {
@@ -19,7 +26,7 @@ import {
   Share2,
   Type,
 } from "lucide-react";
-import { buildBlockAt, buildScene } from "./scene";
+import { BLOCK_TYPE_LABELS, buildBlockAt, buildScene, buildTypedBlockAt } from "./scene";
 import { CursorLayer, type CanvasView, type PresenceUser } from "../room/presence/CursorLayer";
 import styles from "./spike.module.css";
 
@@ -86,6 +93,11 @@ export function Spike({ title = "Spike room", showChecks = true }: { title?: str
   const [shareOpen, setShareOpen] = useState(false);
   const [inviteEmail, setInviteEmail] = useState("");
   const [inviteRole, setInviteRole] = useState<"editor" | "viewer">("editor");
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [panelTab, setPanelTab] = useState<"overview" | "components" | "connections" | "export">(
+    "overview",
+  );
+  const [selectedIds, setSelectedIds] = useState<readonly string[]>([]);
   const [checks, setChecks] = useState({
     roughness: null as number | null,
     customData: false,
@@ -123,6 +135,12 @@ export function Spike({ title = "Spike room", showChecks = true }: { title?: str
   const handleScene = useCallback(
     (next: readonly OrderedExcalidrawElement[], appState: AppState) => {
       setElements(next);
+      const ids = Object.keys(appState.selectedElementIds);
+      setSelectedIds((previous) =>
+        previous.length === ids.length && ids.every((id, index) => previous[index] === id)
+          ? previous
+          : ids,
+      );
       setZoom(appState.zoom.value);
       setTool(appState.activeTool.type);
       setView((current) => (sameView(current, viewOf(appState)) ? current : viewOf(appState)));
@@ -131,6 +149,65 @@ export function Spike({ title = "Spike room", showChecks = true }: { title?: str
   );
 
   const spec = useMemo(() => compile(elements as unknown as SrElement[]), [elements]);
+  const markdown = useMemo(() => toMarkdown(spec, { roomName: title }), [spec, title]);
+
+  const selectedBlock = useMemo(() => {
+    if (selectedIds.length !== 1) return null;
+    const element = elements.find((item) => item.id === selectedIds[0] && !item.isDeleted);
+    const sr = element?.customData?.sr as SrData | undefined;
+    if (!element || !sr || sr.kind !== "block") return null;
+    return { id: element.id, sr };
+  }, [elements, selectedIds]);
+
+  const patchBlock = (id: string, patch: Partial<SrData>) => {
+    const api = apiRef.current;
+    if (!api) return;
+    const status = patch.status;
+    const next = api.getSceneElements().map((element) => {
+      if (element.id !== id) return element;
+      const sr = element.customData?.sr as SrData | undefined;
+      if (!sr) return element;
+      return {
+        ...element,
+        ...(status ? { strokeStyle: status === "proposed" ? "dashed" : "solid" } : {}),
+        customData: { ...element.customData, sr: { ...sr, ...patch } },
+      } as OrderedExcalidrawElement;
+    });
+    const label = patch.name;
+    const withLabel = label
+      ? next.map((element) =>
+          element.type === "text" && element.containerId === id
+            ? ({ ...element, text: label, originalText: label } as OrderedExcalidrawElement)
+            : element,
+        )
+      : next;
+    api.updateScene({ elements: withLabel, captureUpdate: CaptureUpdateAction.IMMEDIATELY });
+  };
+
+  const deleteBlock = (id: string) => {
+    const api = apiRef.current;
+    if (!api) return;
+    const next = api
+      .getSceneElements()
+      .map((element) =>
+        element.id === id || (element.type === "text" && element.containerId === id)
+          ? ({ ...element, isDeleted: true } as OrderedExcalidrawElement)
+          : element,
+      );
+    api.updateScene({ elements: next, captureUpdate: CaptureUpdateAction.IMMEDIATELY });
+  };
+
+  const addTypedBlock = (type: BlockType) => {
+    const api = apiRef.current;
+    if (!api) return;
+    const index = added + 1;
+    setAdded(index);
+    setPaletteOpen(false);
+    api.updateScene({
+      elements: [...api.getSceneElements(), ...buildTypedBlockAt(type, index)],
+      captureUpdate: CaptureUpdateAction.IMMEDIATELY,
+    });
+  };
 
   const setActive = (type: CanvasTool) => {
     apiRef.current?.setActiveTool({ type });
@@ -228,8 +305,8 @@ export function Spike({ title = "Spike room", showChecks = true }: { title?: str
           type="button"
           className={styles.toolTile}
           aria-label="Add block (B)"
-          title="Add block (B)"
-          onClick={addBlock}
+          title={showChecks ? "Add block (B)" : "Add a typed block (B)"}
+          onClick={() => (showChecks ? addBlock() : setPaletteOpen(true))}
         >
           <Shapes size={18} strokeWidth={1.5} aria-hidden="true" />
         </button>
@@ -280,6 +357,37 @@ export function Spike({ title = "Spike room", showChecks = true }: { title?: str
         </div>
       </Dialog>
 
+      <Dialog
+        open={paletteOpen}
+        onOpenChange={setPaletteOpen}
+        title="Add a block"
+        description="Pick the type. The block is committed and appears in the spec immediately."
+      >
+        <ul role="list" className={styles.palette}>
+          {BLOCK_TYPES.map((type) => (
+            <li key={type}>
+              <button
+                type="button"
+                className={styles.paletteItem}
+                onClick={() => addTypedBlock(type)}
+              >
+                <span>{BLOCK_TYPE_LABELS[type]}</span>
+                <span className={styles.mono}>{type}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </Dialog>
+
+      {!showChecks && selectedBlock ? (
+        <BlockInspector
+          key={selectedBlock.id}
+          sr={selectedBlock.sr}
+          onPatch={(patch) => patchBlock(selectedBlock.id, patch)}
+          onDelete={() => deleteBlock(selectedBlock.id)}
+        />
+      ) : null}
+
       <div className={styles.zoomColumn} aria-label="Zoom">
         <button type="button" className={styles.zoomTile} aria-label="Zoom in" onClick={() => zoomBy(1.1)}>
           <Plus size={16} strokeWidth={1.5} aria-hidden="true" />
@@ -299,28 +407,109 @@ export function Spike({ title = "Spike room", showChecks = true }: { title?: str
           <span className={styles.mono}>{spec.components.length} components</span>
         </div>
 
-        <section className={styles.panelSection}>
-          <h3 className={styles.panelLabel}>Components</h3>
-          <ul role="list" className={styles.list}>
-            {spec.components.map((component) => (
-              <li key={component.id} className={styles.listRow}>
-                <span>{component.name}</span>
-                <span className={styles.mono}>{component.type}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
+        <div className={styles.panelTabs} role="tablist" aria-label="Spec sections">
+          {(
+            [
+              ["overview", "Overview"],
+              ["components", "Components"],
+              ["connections", "Connections"],
+              ["export", "Export"],
+            ] as const
+          ).map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              role="tab"
+              aria-selected={panelTab === value}
+              className={[styles.panelTab, panelTab === value ? styles.panelTabActive : ""]
+                .filter(Boolean)
+                .join(" ")}
+              onClick={() => setPanelTab(value)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
 
-        <section className={styles.panelSection}>
-          <h3 className={styles.panelLabel}>Connections</h3>
-          <ul role="list" className={styles.list}>
-            {spec.connections.map((connection) => (
-              <li key={connection.id} className={styles.connection}>
-                {connection.fromName} <span className={styles.mono}>{connection.rel}</span> {connection.toName}
+        {panelTab === "overview" ? (
+          <section className={styles.panelSection}>
+            <ul role="list" className={styles.list}>
+              <li className={styles.check}>
+                <span>Committed blocks</span>
+                <span className={styles.mono}>{spec.components.length}</span>
               </li>
-            ))}
-          </ul>
-        </section>
+              <li className={styles.check}>
+                <span>Connections</span>
+                <span className={styles.mono}>{spec.connections.length}</span>
+              </li>
+              <li className={styles.check}>
+                <span>Tasks</span>
+                <span className={styles.mono}>{spec.tasks.length}</span>
+              </li>
+              <li className={styles.check}>
+                <span>Proposed</span>
+                <span className={styles.mono}>{spec.proposed.length}</span>
+              </li>
+            </ul>
+            {spec.warnings.length > 0 ? (
+              <ul role="list" className={styles.list}>
+                {spec.warnings.map((warning) => (
+                  <li key={`${warning.code}-${warning.elementId ?? warning.message}`} className={styles.warning}>
+                    {warning.message}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className={styles.panelNote}>No warnings. The plan compiles cleanly.</p>
+            )}
+          </section>
+        ) : null}
+
+        {panelTab === "components" ? (
+          <section className={styles.panelSection}>
+            <ul role="list" className={styles.list}>
+              {spec.components.map((component) => (
+                <li key={component.id} className={styles.component}>
+                  <span className={styles.listRow}>
+                    <span>{component.name}</span>
+                    <span className={styles.mono}>{component.type}</span>
+                  </span>
+                  {component.responsibility ? (
+                    <span className={styles.componentNote}>{component.responsibility}</span>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+
+        {panelTab === "connections" ? (
+          <section className={styles.panelSection}>
+            <ul role="list" className={styles.list}>
+              {spec.connections.map((connection) => (
+                <li key={connection.id} className={styles.connection}>
+                  {connection.fromName} <span className={styles.mono}>{connection.rel}</span> {connection.toName}
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+
+        {panelTab === "export" ? (
+          <section className={styles.panelSection}>
+            <Button
+              size="sm"
+              variant="secondary"
+              onClick={() => {
+                void navigator.clipboard?.writeText(markdown);
+                toast("Spec copied");
+              }}
+            >
+              Copy Markdown
+            </Button>
+            <pre className={styles.export}>{markdown}</pre>
+          </section>
+        ) : null}
 
         {spec.proposed.length > 0 ? (
           <section className={styles.panelSection}>
@@ -364,5 +553,56 @@ export function Spike({ title = "Spike room", showChecks = true }: { title?: str
         ) : null}
       </aside>
     </main>
+  );
+}
+
+function BlockInspector({
+  sr,
+  onPatch,
+  onDelete,
+}: {
+  sr: SrData;
+  onPatch: (patch: Partial<SrData>) => void;
+  onDelete: () => void;
+}) {
+  const [name, setName] = useState(sr.name ?? "");
+  const [responsibility, setResponsibility] = useState(sr.responsibility ?? "");
+  const proposed = sr.status === "proposed";
+
+  return (
+    <aside className={styles.inspector} aria-label="Block details">
+      <div className={styles.inspectorHead}>
+        <span className={styles.inspectorType}>{sr.type ?? "block"}</span>
+        <span className={styles.mono}>{proposed ? "proposed" : "committed"}</span>
+      </div>
+      <Input
+        label="Name"
+        value={name}
+        onChange={(event) => setName(event.target.value)}
+        onBlur={() => onPatch({ name: name.trim() || (sr.type ?? "block") })}
+      />
+      <Input
+        label="Responsibility"
+        value={responsibility}
+        onChange={(event) => setResponsibility(event.target.value)}
+        onBlur={() => onPatch({ responsibility })}
+      />
+      <div className={styles.inspectorActions}>
+        {proposed ? (
+          <>
+            <Button size="sm" onClick={() => onPatch({ status: "committed" })}>
+              Accept
+            </Button>
+            <Button size="sm" variant="secondary" onClick={onDelete}>
+              Reject
+            </Button>
+          </>
+        ) : (
+          <Button size="sm" variant="danger" onClick={onDelete}>
+            Delete block
+          </Button>
+        )}
+      </div>
+    </aside>
   );
 }

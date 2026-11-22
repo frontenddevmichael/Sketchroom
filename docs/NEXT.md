@@ -41,6 +41,18 @@ Credit costs and pack prices, currency, free-tier limits, analytics, AI data-use
 - The `/spike` route is scaffolding; delete it when the real room route lands in Part 2.
 - Part 2 is blocked on B1 (Convex deployment, OAuth, Resend). B4 is blocked on owner-set pricing.
 
+## B3 typed blocks (first pass)
+
+- Dock palette inserts six block types into the scene with `customData.sr`, on an
+  8px grid; blocks are committed and compile immediately.
+- Inspector edits name and responsibility, deletes committed blocks, and
+  accepts/rejects proposed blocks (stroke weight follows status).
+- Spec panel has Overview (counts + warnings), Components, Connections and
+  Export (Markdown + copy). `toMarkdown` is the only export path; no AI.
+- Not built: connector drawing with relations, notes/requirements editing,
+  single-step proposal undo, persistence. The room still opens the template
+  scene on reload.
+
 ## B5 product UI (first pass)
 
 - Routes: `/` dashboard, `/shared`, `/archive`, `/credits`, `/settings`, `/signin`,
