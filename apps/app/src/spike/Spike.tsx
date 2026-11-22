@@ -17,23 +17,30 @@ import {
 import { ArcsIcon, Button, Dialog, Input, Mark, Select, Textarea } from "@sketchroom/ui";
 import { toast } from "sonner";
 import {
+  ArrowRight,
   ArrowUpRight,
+  Boxes,
   Circle,
   Diamond,
+  Download,
   Frame,
   Hand,
+  ListChecks,
   Maximize2,
   Minimize2,
   Minus,
+  Monitor,
   MousePointer2,
   Palette,
   Pencil,
+  PieChart,
   Plus,
   Shapes,
   Share2,
   Square,
   StickyNote,
   Type,
+  Waypoints,
 } from "lucide-react";
 import {
   BLOCK_TYPE_LABELS,
@@ -75,6 +82,16 @@ const tools: { type: CanvasTool; label: string; key: string; Icon: typeof Hand }
   { type: "freedraw", label: "Pen", key: "P", Icon: Pencil },
   { type: "frame", label: "Frame", key: "F", Icon: Frame },
 ];
+
+/** Section rail: glyph-first, the label lives in the accessible name and tooltip. */
+const SPEC_TABS = [
+  { value: "overview", label: "Overview", Icon: PieChart },
+  { value: "components", label: "Components", Icon: Boxes },
+  { value: "connections", label: "Connections", Icon: Waypoints },
+  { value: "screens", label: "Screens", Icon: Monitor },
+  { value: "tasks", label: "Tasks", Icon: ListChecks },
+  { value: "export", label: "Export", Icon: Download },
+] as const;
 
 /** Monochrome paint options. Hue is reserved for --danger, so these are ink steps. */
 const STROKES = [
@@ -300,6 +317,20 @@ export function Spike({
 
   const spec = useMemo(() => compile(elements as unknown as SrElement[]), [elements]);
   const markdown = useMemo(() => toMarkdown(spec, { roomName: title }), [spec, title]);
+  const typeCounts = useMemo(() => {
+    const counts = new Map<BlockType, number>();
+    for (const component of spec.components) {
+      counts.set(component.type, (counts.get(component.type) ?? 0) + 1);
+    }
+    return BLOCK_TYPES.filter((type) => counts.has(type)).map((type) => ({
+      type,
+      count: counts.get(type) ?? 0,
+    }));
+  }, [spec.components]);
+  const typeByName = useMemo(
+    () => new Map(spec.components.map((component) => [component.name, component.type])),
+    [spec.components],
+  );
   const links = useMemo(() => {
     const counts: Record<string, number> = {};
     for (const connection of spec.connections) {
@@ -913,7 +944,12 @@ export function Spike({
       >
         <div className={styles.panelHead}>
           <h2 className={styles.panelTitle}>Spec</h2>
-          <span className={styles.mono}>{spec.components.length} components</span>
+          <span className={styles.stateChip} data-flag={spec.warnings.length > 0}>
+            <span className={styles.stateDot} aria-hidden="true" />
+            {spec.warnings.length > 0
+              ? `${spec.warnings.length} ${spec.warnings.length === 1 ? "warning" : "warnings"}`
+              : "Clean"}
+          </span>
           <button
             type="button"
             className={styles.panelToggle}
@@ -931,51 +967,76 @@ export function Spike({
         </div>
 
         <div className={styles.panelTabs} role="tablist" aria-label="Spec sections">
-          {(
-            [
-              ["overview", "Overview"],
-              ["components", "Components"],
-              ["connections", "Connections"],
-              ["screens", "Screens"],
-              ["tasks", "Tasks"],
-              ["export", "Export"],
-            ] as const
-          ).map(([value, label]) => (
+          {SPEC_TABS.map(({ value, label, Icon }) => (
             <button
               key={value}
               type="button"
               role="tab"
               aria-selected={panelTab === value}
-              className={[styles.panelTab, panelTab === value ? styles.panelTabActive : ""]
-                .filter(Boolean)
-                .join(" ")}
+              aria-label={label}
+              title={label}
+              className={styles.panelTab}
               onClick={() => setPanelTab(value)}
             >
-              {label}
+              <Icon size={16} strokeWidth={1.5} aria-hidden="true" />
             </button>
           ))}
         </div>
 
         {panelTab === "overview" ? (
           <section className={styles.panelSection}>
-            <ul role="list" className={styles.list}>
-              <li className={styles.check}>
-                <span>Committed blocks</span>
-                <span className={styles.mono}>{spec.components.length}</span>
-              </li>
-              <li className={styles.check}>
-                <span>Connections</span>
-                <span className={styles.mono}>{spec.connections.length}</span>
-              </li>
-              <li className={styles.check}>
-                <span>Tasks</span>
-                <span className={styles.mono}>{spec.tasks.length}</span>
-              </li>
-              <li className={styles.check}>
-                <span>Proposed</span>
-                <span className={styles.mono}>{spec.proposed.length}</span>
-              </li>
-            </ul>
+            <div className={styles.panelViz}>
+              <CompositionGauge
+                committed={spec.components.length}
+                proposed={spec.proposed.length}
+              />
+              <ul role="list" className={styles.legend}>
+                <li className={styles.legendRow}>
+                  <span className={styles.legendDot} aria-hidden="true" />
+                  <span>Committed</span>
+                  <span className={styles.legendNum}>{spec.components.length}</span>
+                </li>
+                <li className={styles.legendRow}>
+                  <span className={styles.legendDot} data-draft="true" aria-hidden="true" />
+                  <span>Proposed</span>
+                  <span className={styles.legendNum}>{spec.proposed.length}</span>
+                </li>
+                <li className={styles.legendRow}>
+                  <Waypoints
+                    className={styles.legendGlyph}
+                    size={13}
+                    strokeWidth={1.5}
+                    aria-hidden="true"
+                  />
+                  <span>Links</span>
+                  <span className={styles.legendNum}>{spec.connections.length}</span>
+                </li>
+                <li className={styles.legendRow}>
+                  <ListChecks
+                    className={styles.legendGlyph}
+                    size={13}
+                    strokeWidth={1.5}
+                    aria-hidden="true"
+                  />
+                  <span>Tasks</span>
+                  <span className={styles.legendNum}>{spec.tasks.length}</span>
+                </li>
+              </ul>
+            </div>
+            {typeCounts.length > 0 ? (
+              <ul role="list" aria-label="Blocks by type" className={styles.typeStrip}>
+                {typeCounts.map(({ type, count }) => {
+                  const Icon = TYPE_ICONS[type];
+                  return (
+                    <li key={type} className={styles.typeChip}>
+                      <Icon size={13} strokeWidth={1.5} aria-hidden="true" />
+                      <span aria-hidden="true">{count}</span>
+                      <span className={styles.srOnly}>{`${BLOCK_TYPE_LABELS[type]}: ${count}`}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : null}
             {spec.warnings.length > 0 ? (
               <ul role="list" className={styles.list}>
                 {spec.warnings.map((warning) => (
@@ -987,9 +1048,7 @@ export function Spike({
                   </li>
                 ))}
               </ul>
-            ) : (
-              <p className={styles.panelNote}>No warnings. The plan compiles cleanly.</p>
-            )}
+            ) : null}
           </section>
         ) : null}
 
@@ -998,9 +1057,14 @@ export function Spike({
             <ul role="list" className={styles.list}>
               {spec.components.map((component) => (
                 <li key={component.id} className={styles.component}>
-                  <span className={styles.listRow}>
+                  <span className={styles.compHead}>
+                    <span className={styles.glyphTile}>
+                      {(() => {
+                        const Icon = TYPE_ICONS[component.type];
+                        return <Icon size={14} strokeWidth={1.5} aria-hidden="true" />;
+                      })()}
+                    </span>
                     <span>{component.name}</span>
-                    <span className={styles.mono}>{component.type}</span>
                   </span>
                   {component.responsibility ? (
                     <span className={styles.componentNote}>{component.responsibility}</span>
@@ -1014,12 +1078,29 @@ export function Spike({
         {panelTab === "connections" ? (
           <section className={styles.panelSection}>
             <ul role="list" className={styles.list}>
-              {spec.connections.map((connection) => (
-                <li key={connection.id} className={styles.connection}>
-                  {connection.fromName} <span className={styles.mono}>{connection.rel}</span>{" "}
-                  {connection.toName}
-                </li>
-              ))}
+              {spec.connections.map((connection) => {
+                const From = TYPE_ICONS[typeByName.get(connection.fromName) ?? "service"];
+                const To = TYPE_ICONS[typeByName.get(connection.toName) ?? "service"];
+                return (
+                  <li key={connection.id} className={styles.connection}>
+                    <span className={styles.connName}>
+                      <From size={13} strokeWidth={1.5} aria-hidden="true" />
+                      {connection.fromName}
+                    </span>
+                    <ArrowRight
+                      className={styles.connArrow}
+                      size={13}
+                      strokeWidth={1.5}
+                      aria-hidden="true"
+                    />
+                    <span className={styles.connRel}>{connection.rel}</span>
+                    <span className={styles.connName}>
+                      {connection.toName}
+                      <To size={13} strokeWidth={1.5} aria-hidden="true" />
+                    </span>
+                  </li>
+                );
+              })}
             </ul>
           </section>
         ) : null}
@@ -1028,13 +1109,18 @@ export function Spike({
           <section className={styles.panelSection}>
             {spec.screens.length === 0 ? (
               <p className={styles.panelNote}>
-                No committed screen blocks yet. Add a block of type screen.
+                No committed screens yet. Add a block of type screen.
               </p>
             ) : (
               <ul role="list" className={styles.list}>
                 {spec.screens.map((screen) => (
                   <li key={screen.id} className={styles.component}>
-                    <span>{screen.name}</span>
+                    <span className={styles.compHead}>
+                      <span className={styles.glyphTile}>
+                        <Monitor size={14} strokeWidth={1.5} aria-hidden="true" />
+                      </span>
+                      <span>{screen.name}</span>
+                    </span>
                     {screen.responsibility ? (
                       <span className={styles.componentNote}>{screen.responsibility}</span>
                     ) : null}
@@ -1053,9 +1139,9 @@ export function Spike({
             <ul role="list" className={styles.list}>
               {spec.tasks.map((task) => (
                 <li key={task.id} className={styles.component}>
-                  <span className={styles.listRow}>
+                  <span className={styles.compHead}>
+                    <span className={styles.taskMark} aria-hidden="true" />
                     <span>{task.title}</span>
-                    <span className={styles.mono}>{task.id}</span>
                   </span>
                   {task.detail ? <span className={styles.componentNote}>{task.detail}</span> : null}
                 </li>
@@ -1131,6 +1217,53 @@ export function Spike({
         ) : null}
       </aside>
     </main>
+  );
+}
+
+/** Committed ink against dashed draft: the whole plan as one ring. */
+function CompositionGauge({ committed, proposed }: { committed: number; proposed: number }) {
+  const radius = 34;
+  const circumference = 2 * Math.PI * radius;
+  const total = committed + proposed;
+  const share = total === 0 ? 0 : committed / total;
+
+  return (
+    <svg
+      className={styles.gauge}
+      viewBox="0 0 88 88"
+      role="img"
+      aria-label={`${committed} committed, ${proposed} proposed`}
+    >
+      <circle className={styles.gaugeTrack} cx="44" cy="44" r={radius} />
+      <circle
+        className={styles.gaugeValue}
+        cx="44"
+        cy="44"
+        r={radius}
+        transform="rotate(-90 44 44)"
+        strokeDasharray={`${circumference * share} ${circumference}`}
+      />
+      {proposed > 0 ? (
+        <circle
+          className={styles.gaugeDraft}
+          cx="44"
+          cy="44"
+          r={radius}
+          transform="rotate(-90 44 44)"
+          strokeDasharray={`${circumference * (1 - share)} ${circumference}`}
+          strokeDashoffset={-circumference * share}
+        />
+      ) : null}
+      <text
+        className={styles.gaugeTotal}
+        x="44"
+        y="44"
+        textAnchor="middle"
+        dominantBaseline="central"
+      >
+        {total}
+      </text>
+    </svg>
   );
 }
 

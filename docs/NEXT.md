@@ -85,10 +85,11 @@ Credit costs and pack prices, currency, free-tier limits, analytics, AI data-use
   8px grid; blocks are committed and compile immediately.
 - Inspector edits name and responsibility, deletes committed blocks, and
   accepts/rejects proposed blocks (stroke weight follows status).
-- Spec panel has Overview (counts + warnings), Components, Connections and
-  Export (Markdown + copy). `toMarkdown` is the only export path; no AI. Screens
-  and Tasks tabs, full-screen expand, PNG/SVG and the zipped multi-file pack are
-  still missing.
+- Spec panel redesigned (see `docs/evidence/spec-redesign/`): glyph section rail,
+  a compile-state chip, a committed/draft ring with legend and a block-type strip
+  in Overview, glyph-tiled component rows and connector cards. Markdown export,
+  the multi-file pack, expand, and the Screens and Tasks tabs are present;
+  PNG/SVG export is still missing and nothing in the sheet is editable in place.
 - Follow-up (see `docs/evidence/B3b/`): typed connectors from the inspector,
   requirement note create/edit, single-step undo for accept, reject, delete and
   connect, and bound arrows deleted with their block.

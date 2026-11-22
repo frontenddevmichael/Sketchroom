@@ -66,7 +66,9 @@ One participant in the room, not a mascot and not separate panels. Its own curso
 - Decided against: 3D/cartoon avatars.
 
 ## 7. Spec panel
-Tabs: Overview, Components, Connections, Screens, Tasks, Export. Components: one entry per committed block (responsibility, connections in/out, notes). Tasks derive from requirement notes and committed blocks; editable, checkable. Export: Markdown pack (agent instruction file, per-component files, task list) plus PNG/SVG of the canvas. Proposed items appear grey with a dashed marker. Expand to full screen.
+Section rail: six glyph tabs (Overview, Components, Connections, Screens, Tasks, Export); the label is the accessible name and tooltip, and the active tab is the only black fill in the sheet. The head carries a compile-state chip (Clean, or warnings in `--danger`), never a component count.
+
+Overview is a picture, not a table: a ring of committed ink against a dashed draft arc with the total inside, a four-row legend (Committed, Proposed, Links, Tasks), and a strip of block-type glyphs with counts. Components: one tinted card per committed block (type glyph tile, name, responsibility). Connections: from glyph and name, relation pill, arrow, to name and glyph. Tasks: pending mark plus title. Export: Markdown pack (agent instruction file, per-component files, task list) plus PNG/SVG of the canvas. Marketing copy, placeholders or invented numbers never enter the sheet. Proposed items sit below in dashed rows. Expand to full screen.
 ## 7a. Credits UI
 Meter top-right; cost tag before any AI action; zero balance replaces the prompt box with a buy action.
 
