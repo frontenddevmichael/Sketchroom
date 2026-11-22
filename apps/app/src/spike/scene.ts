@@ -34,6 +34,11 @@ function token(name: string) {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 }
 
+/** Resolved token value, for engine APIs that take literal colours. */
+export function readToken(name: string) {
+  return token(name);
+}
+
 function tokenNumber(name: string) {
   return Number.parseFloat(token(name));
 }
@@ -431,6 +436,48 @@ export function buildNoteAt(index: number): OrderedExcalidrawElement[] {
       strokeColor: token("--ink-2"),
       customData: {
         sr: { v: 1, kind: "note", name: text, status: "committed" },
+      },
+    },
+  ];
+  return convertToExcalidrawElements(skeleton, { regenerateIds: false });
+}
+
+/**
+ * A sticky note: a filled card with editable text. It is a note in the spec, so
+ * its text becomes a requirement; the engine label is what the person types.
+ */
+export function buildStickyAt(index: number): OrderedExcalidrawElement[] {
+  const ink = token("--ink");
+  const id = `spk-sticky-${index}`;
+  const x = Math.round((88 + ((index - 1) % 3) * 200) / 8) * 8;
+  const y = Math.round((480 + Math.floor((index - 1) / 3) * 136) / 8) * 8;
+  const text = "New requirement";
+  const skeleton: ExcalidrawElementSkeleton[] = [
+    {
+      type: "rectangle",
+      id,
+      x,
+      y,
+      width: 176,
+      height: 112,
+      strokeColor: "transparent",
+      // Filled for hit-testing; the sticky's tile and shadow are drawn in
+      // BlockLayer so notes match the block cards.
+      backgroundColor: token("--canvas-hit"),
+      fillStyle: "solid",
+      strokeWidth: tokenNumber("--stroke-ghost"),
+      roughness: 0,
+      roundness: { type: 3 },
+      customData: {
+        sr: { v: 1, kind: "note", name: text, status: "committed" },
+      },
+      label: {
+        text,
+        fontFamily: CANVAS_FONT,
+        fontSize: tokenNumber("--canvas-fs-sm"),
+        strokeColor: ink,
+        textAlign: "left",
+        verticalAlign: "top",
       },
     },
   ];

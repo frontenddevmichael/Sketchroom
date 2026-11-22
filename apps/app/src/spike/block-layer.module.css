@@ -16,17 +16,19 @@
   gap: var(--sp-1);
   box-sizing: border-box;
   padding: var(--sp-2) var(--sp-3);
-  border: var(--stroke) solid var(--ink);
+  /* Shadows carry the surface; only proposed state draws a dashed hairline. */
+  border: 0;
   border-radius: var(--r-3);
   background: var(--surface);
+  box-shadow: var(--shadow-card);
   color: var(--ink);
   overflow: hidden;
 }
 
 .block[data-status="proposed"] {
-  border-width: var(--stroke-ghost);
-  border-style: dashed;
+  border: var(--stroke-ghost) dashed var(--hair-strong);
   background: transparent;
+  box-shadow: none;
 }
 
 .tag {
@@ -67,4 +69,36 @@
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+}
+
+/* Connection count as marks, not a number. */
+.links {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  margin-top: auto;
+  padding-top: var(--sp-1);
+}
+
+.link {
+  width: var(--sp-2);
+  height: var(--sp-2);
+  border-radius: var(--r-pill);
+  background: var(--ink-3);
+}
+
+/* Shadow plane for sticky notes; their text is engine-drawn above this layer. */
+.note {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: top left;
+  border-radius: var(--r-3);
+  background: var(--tile);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+.block[data-status="proposed"] .link {
+  background: var(--hair-strong);
 }

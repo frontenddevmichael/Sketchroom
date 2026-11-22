@@ -19,6 +19,17 @@ State of the build after the first session. Nothing here is a claim of completen
 - The app has no Convex client, provider or session yet; that is the next B1/B2
   step.
 
+## Canvas controls pass
+
+- Shadow cards, connection marks, shapes, sticky notes, connect-by-arrow and a
+  Canvas style sheet (ink-step paint, widths, relation). See
+  `docs/evidence/canvas-tools/README.md`.
+- Open owner decision: paint is monochrome by rule. Arbitrary user colours need
+  the monochrome rule lifted deliberately (token layer, contrast, spec) rather
+  than slipped into a swatch.
+- Still missing: lasso or same-type selection, connector edit/delete on canvas,
+  per-shape snap toggles, and the mobile bottom sheet.
+
 ## Canvas language pass
 
 - Blocks, connectors, selection and room chrome were rebuilt to the spec; see

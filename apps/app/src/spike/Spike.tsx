@@ -18,16 +18,21 @@ import { ArcsIcon, Button, Dialog, Input, Mark, Select, Textarea } from "@sketch
 import { toast } from "sonner";
 import {
   ArrowUpRight,
+  Circle,
+  Diamond,
   Frame,
   Hand,
   Maximize2,
   Minimize2,
   Minus,
   MousePointer2,
+  Palette,
   Pencil,
   Plus,
   Shapes,
   Share2,
+  Square,
+  StickyNote,
   Type,
 } from "lucide-react";
 import {
@@ -37,25 +42,60 @@ import {
   buildConnectorBetween,
   buildNoteAt,
   buildScene,
+  buildStickyAt,
   buildTypedBlockAt,
+  readToken,
 } from "./scene";
 import { CursorLayer, type CanvasView, type PresenceUser } from "../room/presence/CursorLayer";
-import { BlockLayer } from "./BlockLayer";
+import { BlockLayer, TYPE_ICONS } from "./BlockLayer";
 import styles from "./spike.module.css";
 
 const CanvasSurface = lazy(() => import("./CanvasSurface"));
 
 type ToolType = AppState["activeTool"]["type"];
-type CanvasTool = "selection" | "hand" | "text" | "arrow" | "freedraw" | "frame";
+type CanvasTool =
+  | "selection"
+  | "hand"
+  | "text"
+  | "arrow"
+  | "rectangle"
+  | "ellipse"
+  | "diamond"
+  | "freedraw"
+  | "frame";
 
 const tools: { type: CanvasTool; label: string; key: string; Icon: typeof Hand }[] = [
   { type: "selection", label: "Select", key: "V", Icon: MousePointer2 },
   { type: "hand", label: "Hand", key: "H", Icon: Hand },
+  { type: "arrow", label: "Connect blocks", key: "A", Icon: ArrowUpRight },
+  { type: "rectangle", label: "Rectangle", key: "R", Icon: Square },
+  { type: "ellipse", label: "Ellipse", key: "O", Icon: Circle },
+  { type: "diamond", label: "Diamond", key: "D", Icon: Diamond },
   { type: "text", label: "Text", key: "T", Icon: Type },
-  { type: "arrow", label: "Arrow", key: "A", Icon: ArrowUpRight },
   { type: "freedraw", label: "Pen", key: "P", Icon: Pencil },
   { type: "frame", label: "Frame", key: "F", Icon: Frame },
 ];
+
+/** Monochrome paint options. Hue is reserved for --danger, so these are ink steps. */
+const STROKES = [
+  { name: "Ink", token: "--ink" },
+  { name: "Graphite", token: "--ink-2" },
+  { name: "Mist", token: "--ink-3" },
+] as const;
+
+const FILLS = [
+  { name: "None", token: "--transparent" },
+  { name: "Paper", token: "--paper" },
+  { name: "Tile", token: "--tile" },
+  { name: "Surface", token: "--surface" },
+  { name: "Ink", token: "--ink" },
+] as const;
+
+const WIDTHS = [
+  { name: "Hairline", value: 1.25 },
+  { name: "Medium", value: 1.75 },
+  { name: "Bold", value: 2.5 },
+] as const;
 
 // Sample presence until Part 2 wires real collaborators.
 const PRESENCE: PresenceUser[] = [
@@ -118,6 +158,16 @@ export function Spike({
   >("overview");
   const [panelExpanded, setPanelExpanded] = useState(false);
   const [selectedIds, setSelectedIds] = useState<readonly string[]>([]);
+  const [relation, setRelationState] = useState<Relation>("calls");
+  const [styleOpen, setStyleOpen] = useState(false);
+  const [paint, setPaint] = useState<{ stroke: string; fill: string; width: number }>({
+    stroke: "--ink",
+    fill: "--transparent",
+    width: 1.25,
+  });
+  const relationRef = useRef<Relation>("calls");
+  relationRef.current = relation;
+  const reconciling = useRef(false);
   const [checks, setChecks] = useState({
     roughness: null as number | null,
     customData: false,
@@ -164,12 +214,100 @@ export function Spike({
       setZoom(appState.zoom.value);
       setTool(appState.activeTool.type);
       setView((current) => (sameView(current, viewOf(appState)) ? current : viewOf(appState)));
+
+      if (reconciling.current) return;
+
+      // Sticky notes are edited in the engine, but the spec reads sr.name, so
+      // mirror the label text back into the structure data.
+      const labels = new Map<string, string>();
+      for (const element of next) {
+        if (!element.isDeleted && element.type === "text" && element.containerId) {
+          labels.set(element.containerId, element.text);
+        }
+      }
+      let changed = false;
+      let updated = next.map((element) => {
+        const sr = element.customData?.sr as SrData | undefined;
+        if (!sr || sr.kind !== "note") return element;
+        const text = (element.type === "text" ? element.text : labels.get(element.id) ?? sr.name ?? "").trim();
+        if (text === (sr.name ?? "")) return element;
+        changed = true;
+        return {
+          ...element,
+          customData: { ...element.customData, sr: { ...sr, name: text } },
+        } as OrderedExcalidrawElement;
+      });
+
+      // An arrow drawn from one block to another becomes a typed connector with
+      // the relation picked in the style panel.
+      type Bindable = {
+        startBinding?: { elementId: string } | null;
+        endBinding?: { elementId: string } | null;
+      };
+      const loose = updated.filter(
+        (element): element is OrderedExcalidrawElement & Bindable =>
+          element.type === "arrow" && !element.isDeleted && !element.customData?.sr,
+      );
+      if (loose.length > 0) {
+        const blocks = new Map(
+          updated
+            .filter((element) => (element.customData?.sr as SrData | undefined)?.kind === "block")
+            .map((element) => [element.id, element]),
+        );
+        const converted = new Set<string>();
+        const built: OrderedExcalidrawElement[] = [];
+        let duplicate = false;
+        for (const arrow of loose) {
+          const from = arrow.startBinding?.elementId
+            ? blocks.get(arrow.startBinding.elementId)
+            : undefined;
+          const to = arrow.endBinding?.elementId ? blocks.get(arrow.endBinding.elementId) : undefined;
+          if (!from || !to || from.id === to.id) continue;
+          const exists = updated.some((element) => {
+            const sr = element.customData?.sr as SrData | undefined;
+            if (sr?.kind !== "connector" || sr.rel !== relationRef.current) return false;
+            const bindable = element as OrderedExcalidrawElement & Bindable;
+            const start = bindable.startBinding?.elementId;
+            const end = bindable.endBinding?.elementId;
+            return (start === from.id && end === to.id) || (start === to.id && end === from.id);
+          });
+          converted.add(arrow.id);
+          if (exists) {
+            duplicate = true;
+            continue;
+          }
+          built.push(
+            ...buildConnectorBetween(from, to, relationRef.current, updated.length + built.length),
+          );
+        }
+        if (duplicate) toast(`Those blocks already have a ${relationRef.current} connection`);
+        if (converted.size > 0) {
+          updated = [...updated.filter((element) => !converted.has(element.id)), ...built];
+          changed = true;
+        }
+      }
+
+      if (!changed) return;
+      reconciling.current = true;
+      apiRef.current?.updateScene({
+        elements: updated,
+        captureUpdate: CaptureUpdateAction.IMMEDIATELY,
+      });
+      reconciling.current = false;
     },
     [],
   );
 
   const spec = useMemo(() => compile(elements as unknown as SrElement[]), [elements]);
   const markdown = useMemo(() => toMarkdown(spec, { roomName: title }), [spec, title]);
+  const links = useMemo(() => {
+    const counts: Record<string, number> = {};
+    for (const connection of spec.connections) {
+      counts[connection.from] = (counts[connection.from] ?? 0) + 1;
+      counts[connection.to] = (counts[connection.to] ?? 0) + 1;
+    }
+    return counts;
+  }, [spec.connections]);
 
   const downloadPack = () => {
     const files = toFiles(spec, { roomName: title });
@@ -340,6 +478,66 @@ export function Spike({
     writeScene(null, [...api.getSceneElements(), ...buildTypedBlockAt(type, index)]);
   };
 
+  const addSticky = () => {
+    const api = apiRef.current;
+    if (!api) return;
+    const index = added + 1;
+    setAdded(index);
+    writeScene("Note added", [...api.getSceneElements(), ...buildStickyAt(index)]);
+  };
+
+  const resolve = (name: string) => (name === "--transparent" ? "transparent" : readToken(name));
+
+  /** Applies a paint choice to the selection and to the next shape drawn. */
+  const applyPaint = (next: Partial<{ stroke: string; fill: string; width: number }>) => {
+    const merged = { ...paint, ...next };
+    setPaint(merged);
+    const api = apiRef.current;
+    if (!api) return;
+    const selected = new Set(Object.keys(api.getAppState().selectedElementIds));
+    const elements = api.getSceneElements().map((element) => {
+      if (!selected.has(element.id)) return element;
+      const sr = element.customData?.sr as SrData | undefined;
+      // Blocks are drawn by BlockLayer; keep their state out of engine paint.
+      if (sr?.kind === "block") return element;
+      if (element.type === "text") {
+        return { ...element, strokeColor: resolve(merged.stroke) } as OrderedExcalidrawElement;
+      }
+      return {
+        ...element,
+        strokeColor: resolve(merged.stroke),
+        backgroundColor: resolve(merged.fill),
+        strokeWidth: merged.width,
+      } as OrderedExcalidrawElement;
+    });
+    api.updateScene({
+      elements,
+      appState: {
+        currentItemStrokeColor: resolve(merged.stroke),
+        currentItemBackgroundColor: resolve(merged.fill),
+        currentItemStrokeWidth: merged.width,
+      },
+      captureUpdate: CaptureUpdateAction.IMMEDIATELY,
+    });
+  };
+
+  const applyRelation = (rel: Relation) => {
+    setRelationState(rel);
+    const api = apiRef.current;
+    if (!api) return;
+    const selected = new Set(Object.keys(api.getAppState().selectedElementIds));
+    if (selected.size === 0) return;
+    const elements = api.getSceneElements().map((element) => {
+      const sr = element.customData?.sr as SrData | undefined;
+      if (!selected.has(element.id) || sr?.kind !== "connector") return element;
+      return {
+        ...element,
+        customData: { ...element.customData, sr: { ...sr, rel } },
+      } as OrderedExcalidrawElement;
+    });
+    api.updateScene({ elements, captureUpdate: CaptureUpdateAction.IMMEDIATELY });
+  };
+
   const setActive = (type: CanvasTool) => {
     apiRef.current?.setActiveTool({ type });
     setTool(type);
@@ -373,7 +571,7 @@ export function Spike({
     <main className={styles.shell}>
       <h1 className={styles.srOnly}>{title}</h1>
       <div className={styles.canvas}>
-        <BlockLayer elements={elements} view={view} />
+        <BlockLayer elements={elements} view={view} links={links} />
         <Suspense fallback={<p className={styles.loading}>Loading canvas</p>}>
           <CanvasSurface
             theme={theme}
@@ -415,7 +613,35 @@ export function Spike({
       </header>
 
       <nav className={styles.dock} aria-label="Tools">
-        {tools.map(({ type, label, key, Icon }) => (
+        {tools.slice(0, 3).map(({ type, label, key, Icon }) => (
+          <button
+            key={type}
+            type="button"
+            className={styles.toolTile}
+            aria-pressed={tool === type}
+            aria-label={`${label} (${key})`}
+            title={`${label} (${key})`}
+            onClick={() => setActive(type)}
+          >
+            <Icon size={18} strokeWidth={1.5} aria-hidden="true" />
+          </button>
+        ))}
+        <span className={styles.dockRule} aria-hidden="true" />
+        {tools.slice(3, 6).map(({ type, label, key, Icon }) => (
+          <button
+            key={type}
+            type="button"
+            className={styles.toolTile}
+            aria-pressed={tool === type}
+            aria-label={`${label} (${key})`}
+            title={`${label} (${key})`}
+            onClick={() => setActive(type)}
+          >
+            <Icon size={18} strokeWidth={1.5} aria-hidden="true" />
+          </button>
+        ))}
+        <span className={styles.dockRule} aria-hidden="true" />
+        {tools.slice(6).map(({ type, label, key, Icon }) => (
           <button
             key={type}
             type="button"
@@ -432,14 +658,122 @@ export function Spike({
         <button
           type="button"
           className={styles.toolTile}
+          aria-label="Add sticky note (N)"
+          title="Add sticky note (N)"
+          onClick={addSticky}
+        >
+          <StickyNote size={18} strokeWidth={1.5} aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          className={styles.toolTile}
           aria-label="Add block (B)"
           title={showChecks ? "Add block (B)" : "Add a typed block (B)"}
           onClick={() => (showChecks ? addBlock() : setPaletteOpen(true))}
         >
           <Shapes size={18} strokeWidth={1.5} aria-hidden="true" />
         </button>
+        <button
+          type="button"
+          className={styles.toolTile}
+          aria-pressed={styleOpen}
+          aria-label="Canvas style"
+          title="Canvas style: paint, width, relation"
+          onClick={() => setStyleOpen(true)}
+        >
+          <Palette size={18} strokeWidth={1.5} aria-hidden="true" />
+        </button>
         <span className={styles.zoomReadout}>{Math.round(zoom * 100)}%</span>
       </nav>
+
+      <Dialog
+        open={styleOpen}
+        onOpenChange={setStyleOpen}
+        title="Canvas style"
+        description="Applies to the selection and to the next shape you draw."
+        footer={
+          <Button variant="secondary" onClick={() => setStyleOpen(false)}>
+            Done
+          </Button>
+        }
+      >
+        <div className={styles.styleBody}>
+          <fieldset className={styles.styleGroup}>
+            <legend className={styles.styleLegend}>Stroke</legend>
+            <div className={styles.swatchRow}>
+              {STROKES.map((option) => (
+                <button
+                  key={option.token}
+                  type="button"
+                  className={styles.swatch}
+                  aria-pressed={paint.stroke === option.token}
+                  aria-label={`Stroke ${option.name}`}
+                  onClick={() => applyPaint({ stroke: option.token })}
+                >
+                  <span
+                    className={styles.swatchDot}
+                    style={{ background: readToken(option.token) }}
+                  />
+                  {option.name}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+          <fieldset className={styles.styleGroup}>
+            <legend className={styles.styleLegend}>Fill</legend>
+            <div className={styles.swatchRow}>
+              {FILLS.map((option) => (
+                <button
+                  key={option.token}
+                  type="button"
+                  className={styles.swatch}
+                  aria-pressed={paint.fill === option.token}
+                  aria-label={`Fill ${option.name}`}
+                  onClick={() => applyPaint({ fill: option.token })}
+                >
+                  <span
+                    className={styles.swatchDot}
+                    data-empty={option.token === "--transparent"}
+                    style={{
+                      background:
+                        option.token === "--transparent" ? "transparent" : readToken(option.token),
+                    }}
+                  />
+                  {option.name}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+          <fieldset className={styles.styleGroup}>
+            <legend className={styles.styleLegend}>Width</legend>
+            <div className={styles.swatchRow}>
+              {WIDTHS.map((option) => (
+                <button
+                  key={option.value}
+                  type="button"
+                  className={styles.swatch}
+                  aria-pressed={paint.width === option.value}
+                  onClick={() => applyPaint({ width: option.value })}
+                >
+                  <span
+                    className={styles.swatchBar}
+                    style={{ height: option.value }}
+                    aria-hidden="true"
+                  />
+                  {option.name}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+          <Select
+            label="Connector relation"
+            value={relation}
+            onChange={(event) => applyRelation(event.target.value as Relation)}
+            options={RELATIONS.map((value) => ({ value, label: value }))}
+            hint="Used by a new connection and applied to selected connectors."
+          />
+        </div>
+      </Dialog>
 
       <Dialog
         open={shareOpen}
@@ -496,18 +830,23 @@ export function Spike({
         description="Pick the type. It is committed and appears in the spec immediately."
       >
         <ul role="list" className={styles.palette}>
-          {BLOCK_TYPES.map((type) => (
-            <li key={type}>
-              <button
-                type="button"
-                className={styles.paletteItem}
-                onClick={() => addTypedBlock(type)}
-              >
-                <span>{BLOCK_TYPE_LABELS[type]}</span>
-                <span className={styles.mono}>{type}</span>
-              </button>
-            </li>
-          ))}
+          {BLOCK_TYPES.map((type) => {
+            const Icon = TYPE_ICONS[type];
+            return (
+              <li key={type}>
+                <button
+                  type="button"
+                  className={styles.paletteItem}
+                  onClick={() => addTypedBlock(type)}
+                >
+                  <span className={styles.paletteLabel}>
+                    <Icon size={16} strokeWidth={1.5} aria-hidden="true" />
+                    {BLOCK_TYPE_LABELS[type]}
+                  </span>
+                </button>
+              </li>
+            );
+          })}
           <li>
             <button type="button" className={styles.paletteItem} onClick={addNote}>
               <span>Requirement note</span>

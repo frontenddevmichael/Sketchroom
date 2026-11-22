@@ -41,7 +41,7 @@ At most three glass surfaces visible at once; collapse panels to free the budget
 | Comment | M | pin to point or block |
 | Collaborator | Cmd/Ctrl+K | open the AI pill, scoped to selection if any |
 | Commit | C or Cmd/Ctrl+Enter | promote selected dashed items to solid |
-Dock shows Select, Hand, Text, Arrow, Pen, Frame, Block, Collaborator; the rest in a More menu. Active tool: black fill. Icon tiles 44px, `--tile`.
+Dock groups: Select, Hand, Connect; Rectangle, Ellipse, Diamond; Text, Pen, Frame; Sticky note, Typed block, Canvas style. Connect turns an arrow drawn between two blocks into a typed connector with the relation chosen in Canvas style. Canvas style also sets stroke, fill and width for the selection and the next shape. Active tool: black fill. Icon tiles 44px, `--tile`.
 
 ## 4. Typed blocks
 Types: Service, Database, Screen, API, Queue, External. Fields: id, type, name (required), responsibility, notes, status, owner?, links. Stored in `customData.sr` (see architecture). Committed = solid 1.25px outline on `--surface`. Proposed = dashed 1px, no fill. Selected = black outline, eight handles. Type glyph top-left in a small tile. Block size defaults 200x96, snap to an 8px grid.
