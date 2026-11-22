@@ -1,9 +1,11 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import type { AppState, ExcalidrawImperativeAPI } from "@excalidraw/excalidraw/types";
 import type { OrderedExcalidrawElement } from "@excalidraw/excalidraw/element/types";
 import { CaptureUpdateAction, reconcileElements } from "@excalidraw/excalidraw";
 import { compile, type SrElement } from "@sketchroom/spec";
-import { ArcsIcon, Mark } from "@sketchroom/ui";
+import { ArcsIcon, Button, Dialog, Input, Mark } from "@sketchroom/ui";
+import { toast } from "sonner";
 import {
   ArrowUpRight,
   Frame,
@@ -14,6 +16,7 @@ import {
   Pencil,
   Plus,
   Shapes,
+  Share2,
   Type,
 } from "lucide-react";
 import { buildBlockAt, buildScene } from "./scene";
@@ -66,7 +69,7 @@ function initialTheme(): "light" | "dark" {
   return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
-export function Spike() {
+export function Spike({ title = "Spike room", showChecks = true }: { title?: string; showChecks?: boolean }) {
   const [theme, setTheme] = useState<"light" | "dark">(initialTheme);
   const scene = useMemo(buildScene, []);
   const [elements, setElements] = useState<readonly OrderedExcalidrawElement[]>(scene.elements);
@@ -80,6 +83,9 @@ export function Spike() {
   });
   const [tool, setTool] = useState<ToolType>("selection");
   const [added, setAdded] = useState(0);
+  const [shareOpen, setShareOpen] = useState(false);
+  const [inviteEmail, setInviteEmail] = useState("");
+  const [inviteRole, setInviteRole] = useState<"editor" | "viewer">("editor");
   const [checks, setChecks] = useState({
     roughness: null as number | null,
     customData: false,
@@ -157,7 +163,7 @@ export function Spike() {
 
   return (
     <main className={styles.shell}>
-      <h1 className={styles.srOnly}>Canvas spike</h1>
+      <h1 className={styles.srOnly}>{title}</h1>
       <div className={styles.canvas}>
         <Suspense fallback={<p className={styles.loading}>Loading canvas</p>}>
           <CanvasSurface
@@ -167,17 +173,33 @@ export function Spike() {
             onSceneChange={handleScene}
           />
         </Suspense>
-        <CursorLayer users={PRESENCE} view={view} />
+        <CursorLayer users={showChecks ? PRESENCE : []} view={view} />
       </div>
 
       <header className={styles.roomHead}>
-        <Mark size={24} />
-        <span className={styles.roomName}>Spike room</span>
+        {showChecks ? (
+          <Mark size={24} />
+        ) : (
+          <Link to="/" className={styles.backLink}>
+            Rooms
+          </Link>
+        )}
+        <span className={styles.roomName}>{title}</span>
         <span className={styles.saveTag}>Saved</span>
         <span className={styles.presence}>
           <ArcsIcon size={14} aria-hidden="true" />
           Live
         </span>
+        {showChecks ? null : (
+          <button
+            type="button"
+            className={styles.shareButton}
+            onClick={() => setShareOpen(true)}
+          >
+            <Share2 size={14} strokeWidth={1.5} aria-hidden="true" />
+            Share
+          </button>
+        )}
         <button
           type="button"
           className={styles.themeToggle}
@@ -213,6 +235,50 @@ export function Spike() {
         </button>
         <span className={styles.zoomReadout}>{Math.round(zoom * 100)}%</span>
       </nav>
+
+      <Dialog
+        open={shareOpen}
+        onOpenChange={setShareOpen}
+        title="Share this room"
+        description="Invites send when the backend and email sender are connected."
+        footer={<Button variant="secondary" onClick={() => setShareOpen(false)}>Done</Button>}
+      >
+        <div className={styles.shareBody}>
+          <Input
+            label="Invite by email"
+            type="email"
+            placeholder="teammate@studio.com"
+            value={inviteEmail}
+            onChange={(event) => setInviteEmail(event.target.value)}
+          />
+          <div className={styles.roleGroup} role="group" aria-label="Invite role">
+            {(["editor", "viewer"] as const).map((role) => (
+              <Button
+                key={role}
+                size="sm"
+                variant={inviteRole === role ? "primary" : "secondary"}
+                aria-pressed={inviteRole === role}
+                onClick={() => setInviteRole(role)}
+              >
+                {role === "editor" ? "Editor" : "Viewer"}
+              </Button>
+            ))}
+          </div>
+          <Button disabled>Send invite</Button>
+          <Button
+            variant="secondary"
+            onClick={() => {
+              void navigator.clipboard?.writeText(window.location.href);
+              toast("Room link copied");
+            }}
+          >
+            Copy room link
+          </Button>
+          <p className={styles.shareNote}>
+            No members yet. Sign-in connects members, roles and presence.
+          </p>
+        </div>
+      </Dialog>
 
       <div className={styles.zoomColumn} aria-label="Zoom">
         <button type="button" className={styles.zoomTile} aria-label="Zoom in" onClick={() => zoomBy(1.1)}>
@@ -269,6 +335,7 @@ export function Spike() {
           </section>
         ) : null}
 
+        {showChecks ? (
         <section className={styles.panelSection}>
           <h3 className={styles.panelLabel}>Spike checks</h3>
           <ul role="list" className={styles.list}>
@@ -294,6 +361,7 @@ export function Spike() {
             </li>
           </ul>
         </section>
+        ) : null}
       </aside>
     </main>
   );

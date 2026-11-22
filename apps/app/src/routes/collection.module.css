@@ -1,0 +1,29 @@
+.header {
+  padding: var(--sp-8) var(--sp-8) var(--sp-4);
+  border-bottom: var(--stroke-ghost) solid var(--hair);
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: var(--fs-tag);
+  letter-spacing: var(--track-eyebrow);
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.title {
+  font-size: var(--fs-h2);
+  letter-spacing: var(--track-h);
+  margin-block-start: var(--sp-2);
+}
+
+.body {
+  padding: var(--sp-8) var(--sp-8) var(--sp-16);
+}
+
+@media (max-width: 64rem) {
+  .header,
+  .body {
+    padding-inline: var(--sp-4);
+  }
+}

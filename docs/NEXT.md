@@ -15,11 +15,11 @@ State of the build after the first session. Nothing here is a claim of completen
 | Prompt | What is missing | Blocker |
 | --- | --- | --- |
 | B1 | Convex schema, auth, rooms, invites, credits ledger, crons, backend tests | Needs a Convex deployment (`npx convex dev`) and OAuth/Resend credentials. No network-stable install of `convex` yet. |
-| B2 | Excalidraw spike (gate), realtime sync, presence, room chrome | Install of `@excalidraw/excalidraw` not yet attempted; the spike decides everything downstream, so it is the next action. |
+| B2 | Realtime wiring: `elements.load/push/since`, presence transport, two-context convergence | Spike (Part 1) and sync core + cursors (Part 2a) are done; needs B1 endpoints. |
 | B3 | Block palette, connectors, commit, Spec panel UI, templates | Depends on B2. Compiler half is done. |
 | B4 | AI collaborator, credits UI, Paystack | Needs owner credit costs and pack prices (`config/pricing.ts` is owner-set) plus Paystack test keys. |
-| B5 | Auth screens, dashboard, share, history, comments, settings, emails | Depends on B1 functions existing. |
-| B6 | Landing site (Astro), PixelField, fragments, legal pages | Astro is not installed yet; needs GSAP/Lenis and the landing research doc. |
+| B5 | History, comments, invite-accept, emails, real member lists | Screens for auth, dashboard, credits, settings, share, 404 are built; server-backed actions need B1. |
+| B6 | Landing legal pages, SEO metadata, mobile menu, Lighthouse | Home page and pixel field are built; the rest needs the domain and contact details. |
 | B7 | Hardening, 20-client load test, axe everywhere, cross-browser | Depends on all of the above. |
 
 ## Owner decisions still open
@@ -40,6 +40,19 @@ Credit costs and pack prices, currency, free-tier limits, analytics, AI data-use
 - Self-hosted engine assets are 15 MB (13 MB is the CJK fallback font). If that is unacceptable, trim the CJK family and accept tofu for CJK text.
 - The `/spike` route is scaffolding; delete it when the real room route lands in Part 2.
 - Part 2 is blocked on B1 (Convex deployment, OAuth, Resend). B4 is blocked on owner-set pricing.
+
+## B5 product UI (first pass)
+
+- Routes: `/` dashboard, `/shared`, `/archive`, `/credits`, `/settings`, `/signin`,
+  `/room/:roomId`, 404. All run inside `apps/app/src/app/AppShell.tsx`.
+- Empty state is truthful: 0 rooms, 0 credits, no ledger, no members. Nothing is
+  seeded or invented. Actions that need a server are disabled or explain why.
+- `/room/:roomId` reuses the spike chrome without its diagnostic rows, adds a
+  back link and a Share dialog (invite, role, copy link). Canvas is still the
+  local-only spike scene; it is not saved.
+- Settings appearance writes `sr-theme` in `localStorage`; Hide AI is local only.
+- Credits page reads `config/pricing.ts`, so the provisional amounts are labelled
+  "Prices provisional" and checkout stays disabled until Paystack exists.
 
 ## B6 landing (first pass)
 

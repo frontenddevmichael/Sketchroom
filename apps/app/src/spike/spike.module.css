@@ -66,6 +66,51 @@
   font-weight: var(--fw-ui);
 }
 
+.backLink {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-ui);
+  color: var(--ink-2);
+  text-decoration: none;
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  border: var(--stroke-ghost) solid var(--hair);
+}
+
+.backLink:hover {
+  color: var(--ink);
+  border-color: var(--ink);
+}
+
+.shareButton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: var(--control-h);
+  padding-inline: var(--sp-3);
+  border-radius: var(--r-pill);
+  background: var(--ink);
+  color: var(--on-ink);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-ui);
+}
+
+.shareBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.roleGroup {
+  display: flex;
+  gap: var(--sp-2);
+}
+
+.shareNote {
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+}
+
 .saveTag {
   font-family: var(--font-mono);
   font-size: var(--fs-tag);

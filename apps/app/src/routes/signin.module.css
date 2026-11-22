@@ -1,0 +1,79 @@
+.page {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-8);
+  padding: var(--sp-6);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.brand {
+  color: var(--ink);
+}
+
+.card {
+  width: min(28rem, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.title {
+  font-size: var(--fs-h3);
+  letter-spacing: var(--track-h);
+}
+
+.help {
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+}
+
+.providers {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  margin-block-start: var(--sp-4);
+}
+
+.provider {
+  justify-content: center;
+}
+
+.divider {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  margin-block: var(--sp-4);
+  color: var(--ink-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-tag);
+  letter-spacing: var(--track-eyebrow);
+  text-transform: uppercase;
+}
+
+.divider::before,
+.divider::after {
+  content: "";
+  flex: 1;
+  height: var(--stroke-ghost);
+  background: var(--hair);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.submit {
+  justify-content: center;
+}
+
+.legal {
+  margin-block-start: var(--sp-2);
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+}

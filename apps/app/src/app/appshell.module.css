@@ -1,0 +1,170 @@
+.shell {
+  display: grid;
+  grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+  min-height: 100dvh;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.sidebar {
+  position: sticky;
+  inset-block-start: 0;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  padding: var(--sp-4) var(--sp-3);
+  background: var(--fill-2);
+  border-inline-end: var(--stroke-ghost) solid var(--hair);
+}
+
+.brand {
+  padding: var(--sp-2) var(--sp-2) var(--sp-2) var(--sp-3);
+  color: var(--ink);
+}
+
+.account {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-3);
+  border: var(--stroke-ghost) solid var(--hair);
+  border-radius: var(--r-2);
+  background: var(--surface);
+  font-size: var(--fs-sm);
+}
+
+.accountName {
+  color: var(--ink-2);
+}
+
+.accountAction {
+  color: var(--ink);
+  font-weight: var(--fw-ui);
+  text-decoration: underline;
+  text-underline-offset: var(--sp-1);
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-3);
+  border: var(--stroke-ghost) solid var(--hair);
+  border-radius: var(--r-2);
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+}
+
+.searchText {
+  flex: 1;
+}
+
+.kbd {
+  font-family: var(--font-mono);
+  font-size: var(--fs-tag);
+  padding: 0 var(--sp-1);
+  border: var(--stroke-ghost) solid var(--hair-strong);
+  border-radius: var(--r-1);
+  color: var(--ink-2);
+}
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+.navItem {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  text-decoration: none;
+  min-height: var(--control-h);
+  padding-inline: var(--sp-3);
+  border-radius: var(--r-2);
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+  transition: background var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out);
+}
+
+.navItem:hover {
+  background: var(--tint);
+  color: var(--ink);
+}
+
+.active {
+  background: var(--ink);
+  color: var(--on-ink);
+}
+
+.active:hover {
+  background: var(--ink);
+  color: var(--on-ink);
+}
+
+.credits {
+  margin-block-start: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-2);
+  padding: var(--sp-3);
+  border: var(--stroke) dashed var(--hair-strong);
+  border-radius: var(--r-3);
+}
+
+.creditsLabel {
+  font-family: var(--font-mono);
+  font-size: var(--fs-tag);
+  letter-spacing: var(--track-eyebrow);
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.creditsAction {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-ui);
+  text-decoration: underline;
+  text-underline-offset: var(--sp-1);
+}
+
+.main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+@media (max-width: 64rem) {
+  .shell {
+    grid-template-columns: 1fr;
+  }
+
+  .sidebar {
+    position: static;
+    height: auto;
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    border-inline-end: 0;
+    border-block-end: var(--stroke-ghost) solid var(--hair);
+  }
+
+  .account,
+  .search,
+  .credits,
+  .kbd {
+    display: none;
+  }
+
+  .nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+    margin-inline-start: auto;
+  }
+
+  .navItem {
+    min-height: var(--target);
+  }
+}
