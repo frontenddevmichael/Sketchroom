@@ -2,6 +2,33 @@
 
 State of the build after the first session. Nothing here is a claim of completeness.
 
+## Convex deployment (replaced)
+
+- The app now points at `dev:quick-cricket-301` (project `sketchroom-fe257`,
+  dashboard `dashboard.convex.dev/t/michael-omale/sketchroom-fe257`). The schema
+  pushed cleanly: 15 tables, all indexes, and both rate-limiter components.
+- The previous deployment (`dev:reminiscent-roadrunner-692`) is untouched; its
+  data and old schema were not deleted.
+- Environment copied from the old deployment: `JWKS`, `JWT_PRIVATE_KEY`,
+  `SITE_URL`, `OPENROUTER_API_KEY`, `OPENROUTER_MODEL`. Those are the session
+  signing keys and model settings; the old deployment held **no provider client
+  IDs**, so GitHub/Google sign-in still needs `AUTH_GITHUB_ID`/`SECRET` (or the
+  chosen provider) and email needs a Resend key before Convex Auth can be
+  enabled.
+- `.env.local` (git-ignored) follows the new deployment.
+- The app has no Convex client, provider or session yet; that is the next B1/B2
+  step.
+
+## Canvas language pass
+
+- Blocks, connectors, selection and room chrome were rebuilt to the spec; see
+  `docs/evidence/canvas-audit/README.md`. Cards are a DOM layer under the engine
+  canvas, one transparent-fill engine element per block, ring arrowheads and pill
+  labels on connectors, ink selection.
+- Remaining on the canvas: connector drawing on canvas, connector edit/delete,
+  whole-changeset undo, canvas PNG/SVG export (must render the DOM cards), and the
+  mobile inspector/spec split.
+
 ## Done and verified
 
 - Workspace, strict TypeScript, ESLint, Vitest, lefthook, `pnpm verify`, token lint.
