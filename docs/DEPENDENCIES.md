@@ -16,6 +16,7 @@ Every addition needs one line here: name, pinned version (the lockfile is the pi
 | lucide-react | 0.553.0 | The only icon set (tree-shaken; 1.5 stroke) | ~1 kB per icon |
 | sonner | 2.0.7 | Toasts, re-skinned to our tokens | 5 kB |
 | zod | 4.1.12 | Shared structure schema for client, backend and compiler | 13 kB |
+| @excalidraw/excalidraw | 0.18.0 | Canvas engine for the room; lazy-loaded, never on the dashboard or landing bundle. Self-hosted assets add 15 MB of static files under `apps/app/public/excalidraw-assets/` (13 MB CJK fallback font) | 373 kB gzip in its own chunk |
 
 ## Runtime: packages
 

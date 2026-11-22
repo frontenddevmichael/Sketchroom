@@ -31,3 +31,11 @@ Credit costs and pack prices, currency, free-tier limits, analytics, AI data-use
 - No Playwright config or browser install: the registry is transferring at ~16 KiB/s, so a browser download is not realistic here. Visual evidence is captured from the local browser preview instead.
 - `apps/site` is not scaffolded yet, to avoid adding Astro to an install that is already fragile. It belongs to B6.
 - `CONNECTOR_UNCOMMITTED` warning is unreachable while `srSchema` requires `rel` on connectors; either drop the warning or relax the schema when connectors can be drawn untyped in B3.
+
+## B2 Part 1 spike (canvas gate)
+
+- Cursor colour is not overridable: Excalidraw derives a saturated hue from the socket id and ignores `collaborator.color`. Decide before Part 2: own cursor layer drawn from presence data (recommended), accept engine hues, or patch the engine (rejected). See `docs/evidence/B2/README.md`.
+- `apps/app/src/excalidraw-assets.ts` rewrites the engine's CDN font fallbacks to `/excalidraw-assets/`; keep it while the engine appends that fallback.
+- Self-hosted engine assets are 15 MB (13 MB is the CJK fallback font). If that is unacceptable, trim the CJK family and accept tofu for CJK text.
+- The `/spike` route is scaffolding; delete it when the real room route lands in Part 2.
+- Part 2 is blocked on B1 (Convex deployment, OAuth, Resend). B4 is blocked on owner-set pricing.

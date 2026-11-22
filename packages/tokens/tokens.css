@@ -36,6 +36,12 @@
   --col: 1200px; --gutter: clamp(16px, 4vw, 48px);
   --control-h: 40px; --target: 44px; --sidebar-w: 264px;
 
+  /* Canvas geometry. Numbers are parsed at runtime and handed to the engine. */
+  --block-w: 200px; --block-h: 96px;
+  --canvas-fs: 16px; --canvas-fs-sm: 12px;
+  --canvas-dot: radial-gradient(var(--dot) 1px, transparent 1px);
+  --canvas-dot-size: 16px 16px;
+
   --ease-out: cubic-bezier(.22, 1, .36, 1);
   --t-fast: 160ms; --t-panel: 280ms; --t-reveal: 700ms;
   --shadow-sheet: 0 1px 2px rgb(0 0 0 / .06);

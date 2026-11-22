@@ -1,3 +1,4 @@
+import "./excalidraw-assets";
 import "@sketchroom/tokens/tokens.css";
 import "@sketchroom/tokens/base.css";
 import { StrictMode } from "react";

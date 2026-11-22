@@ -10,6 +10,7 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
+    "@excalidraw/excalidraw": "0.18.0",
     "@sketchroom/spec": "workspace:*",
     "@sketchroom/tokens": "workspace:*",
     "@sketchroom/ui": "workspace:*",
