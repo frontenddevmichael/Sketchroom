@@ -7,6 +7,7 @@ import {
   BLOCK_TYPES,
   RELATIONS,
   compile,
+  toFiles,
   toMarkdown,
   type BlockType,
   type Relation,
@@ -20,6 +21,7 @@ import {
   Frame,
   Hand,
   Maximize2,
+  Minimize2,
   Minus,
   MousePointer2,
   Pencil,
@@ -103,9 +105,10 @@ export function Spike({ title = "Spike room", showChecks = true }: { title?: str
   const [inviteEmail, setInviteEmail] = useState("");
   const [inviteRole, setInviteRole] = useState<"editor" | "viewer">("editor");
   const [paletteOpen, setPaletteOpen] = useState(false);
-  const [panelTab, setPanelTab] = useState<"overview" | "components" | "connections" | "export">(
-    "overview",
-  );
+  const [panelTab, setPanelTab] = useState<
+    "overview" | "components" | "connections" | "screens" | "tasks" | "export"
+  >("overview");
+  const [panelExpanded, setPanelExpanded] = useState(false);
   const [selectedIds, setSelectedIds] = useState<readonly string[]>([]);
   const [checks, setChecks] = useState({
     roughness: null as number | null,
@@ -159,6 +162,21 @@ export function Spike({ title = "Spike room", showChecks = true }: { title?: str
 
   const spec = useMemo(() => compile(elements as unknown as SrElement[]), [elements]);
   const markdown = useMemo(() => toMarkdown(spec, { roomName: title }), [spec, title]);
+
+  const downloadPack = () => {
+    const files = toFiles(spec, { roomName: title });
+    const bundle = Object.entries(files)
+      .map(([path, body]) => `<!-- ${path} -->\n\n${body}`)
+      .join("\n---\n\n");
+    const name = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+    const blob = new Blob([bundle], { type: "text/markdown" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `${name || "sketchroom"}-spec-pack.md`;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
 
   const selectedItem = useMemo(() => {
     if (selectedIds.length !== 1) return null;
@@ -528,10 +546,30 @@ export function Spike({ title = "Spike room", showChecks = true }: { title?: str
         </button>
       </div>
 
-      <aside className={styles.panel} aria-label="Spec" tabIndex={0}>
+      <aside
+        className={[styles.panel, panelExpanded ? styles.panelExpanded : ""]
+          .filter(Boolean)
+          .join(" ")}
+        aria-label="Spec"
+        tabIndex={0}
+      >
         <div className={styles.panelHead}>
           <h2 className={styles.panelTitle}>Spec</h2>
           <span className={styles.mono}>{spec.components.length} components</span>
+          <button
+            type="button"
+            className={styles.panelToggle}
+            aria-pressed={panelExpanded}
+            aria-label={panelExpanded ? "Collapse spec" : "Expand spec"}
+            title={panelExpanded ? "Collapse spec" : "Expand spec"}
+            onClick={() => setPanelExpanded(!panelExpanded)}
+          >
+            {panelExpanded ? (
+              <Minimize2 size={15} strokeWidth={1.5} aria-hidden="true" />
+            ) : (
+              <Maximize2 size={15} strokeWidth={1.5} aria-hidden="true" />
+            )}
+          </button>
         </div>
 
         <div className={styles.panelTabs} role="tablist" aria-label="Spec sections">
@@ -540,6 +578,8 @@ export function Spike({ title = "Spike room", showChecks = true }: { title?: str
               ["overview", "Overview"],
               ["components", "Components"],
               ["connections", "Connections"],
+              ["screens", "Screens"],
+              ["tasks", "Tasks"],
               ["export", "Export"],
             ] as const
           ).map(([value, label]) => (
@@ -622,18 +662,65 @@ export function Spike({ title = "Spike room", showChecks = true }: { title?: str
           </section>
         ) : null}
 
+        {panelTab === "screens" ? (
+          <section className={styles.panelSection}>
+            {spec.screens.length === 0 ? (
+              <p className={styles.panelNote}>
+                No committed screen blocks yet. Add a block of type screen.
+              </p>
+            ) : (
+              <ul role="list" className={styles.list}>
+                {spec.screens.map((screen) => (
+                  <li key={screen.id} className={styles.component}>
+                    <span>{screen.name}</span>
+                    {screen.responsibility ? (
+                      <span className={styles.componentNote}>{screen.responsibility}</span>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        ) : null}
+
+        {panelTab === "tasks" ? (
+          <section className={styles.panelSection}>
+            <p className={styles.panelNote}>
+              Derived from the canvas on every change; check-off lives in your own tracker.
+            </p>
+            <ul role="list" className={styles.list}>
+              {spec.tasks.map((task) => (
+                <li key={task.id} className={styles.component}>
+                  <span className={styles.listRow}>
+                    <span>{task.title}</span>
+                    <span className={styles.mono}>{task.id}</span>
+                  </span>
+                  {task.detail ? (
+                    <span className={styles.componentNote}>{task.detail}</span>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+
         {panelTab === "export" ? (
           <section className={styles.panelSection}>
-            <Button
-              size="sm"
-              variant="secondary"
-              onClick={() => {
-                void navigator.clipboard?.writeText(markdown);
-                toast("Spec copied");
-              }}
-            >
-              Copy Markdown
-            </Button>
+            <div className={styles.exportActions}>
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={() => {
+                  void navigator.clipboard?.writeText(markdown);
+                  toast("Spec copied");
+                }}
+              >
+                Copy Markdown
+              </Button>
+              <Button size="sm" variant="secondary" onClick={downloadPack}>
+                Download pack
+              </Button>
+            </div>
             <pre className={styles.export}>{markdown}</pre>
           </section>
         ) : null}

@@ -414,11 +414,38 @@
 
 .panelHead {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: var(--sp-3);
   padding-bottom: var(--sp-3);
   border-bottom: var(--stroke-ghost) solid var(--hair);
+}
+
+.panelToggle {
+  width: var(--target);
+  height: var(--target);
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-pill);
+  color: var(--ink-2);
+  transition: background var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out);
+}
+
+.panelToggle:hover {
+  background: var(--tint);
+  color: var(--ink);
+}
+
+.panelExpanded {
+  inset: var(--sp-6);
+  width: auto;
+  max-height: none;
+}
+
+.exportActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
 }
 
 .panelTitle {

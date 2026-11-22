@@ -9,6 +9,7 @@
 - `src/scripts/try-it.ts`: pointer drag, SVG connectors, scripted proposal that becomes solid on accept. No network, no Excalidraw.
 - `src/scripts/motion.ts`: GSAP + ScrollTrigger reveals (transform only) and Lenis; disabled entirely under `prefers-reduced-motion`.
 - Theme follows the system preference, with a `?theme=` override used by the evidence script.
+- `src/layouts/Base.astro`: mobile menu sheet, a native `<dialog>` with Product, How it works, Pricing, FAQ, Start sketching and Sign in; opens from a 44px button, closes on Escape, backdrop click or any link (`menu-375-light.png`).
 
 ## Checks run
 
@@ -22,8 +23,10 @@
 
 - Legal pages (Privacy, Terms, Refunds) — drafts in `docs/05` still need writing and a lawyer's review.
 - SEO beyond title/description/OG basics: canonical, sitemap, robots, JSON-LD, OG image. Blocked on the domain decision.
-- Mobile menu sheet (nav is hidden below 48rem; only the primary action remains).
 - Lighthouse run and the 95/100/100/100 target have not been measured.
-- Try-it interactions were not exercised in a browser beyond load; the accept/reset path needs a click-through before this page is called done.
+- Try-it was exercised in Chromium: Propose a queue creates a dashed block,
+  Accept commits it, dragging the database block moves it, Reset clears the
+  proposal and restores the original position. No console errors. The Reset
+  handler restored `db` to 58% while the initial markup used 54%; fixed to 54%.
 - Prices and credit costs in `config/pricing.ts` are TODO_OWNER placeholders; the page labels them provisional.
 - `APP_URL` is `/app` (TODO_OWNER) until the app origin exists, so every CTA currently points at a route that will 404.

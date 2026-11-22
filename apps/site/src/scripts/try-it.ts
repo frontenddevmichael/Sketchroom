@@ -80,7 +80,7 @@ if (stage) {
         node.style.top = "14%";
       }
       if (node.dataset.node === "db") {
-        node.style.left = "58%";
+        node.style.left = "54%";
         node.style.top = "58%";
       }
     }

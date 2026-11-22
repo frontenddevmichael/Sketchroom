@@ -33,6 +33,18 @@ Completes the three gaps left open in `docs/evidence/B3/README.md`.
 - Screenshots `room-{375,768,1280,1920}-{light,dark}.png` from
   `scripts/screenshots.mjs`.
 
+## Spec panel follow-up
+
+- Tabs are now Overview, Components, Connections, Screens, Tasks and Export.
+- Tasks are derived from the canvas with the "check-off lives in your tracker"
+  note; Screens lists committed screen blocks or says none exist yet.
+- The panel expands to the full room (one toggle, `aria-pressed`) and Export
+  downloads the whole `toFiles` pack as one Markdown bundle, with each source
+  path marked in an HTML comment.
+- Verified in Chromium: Screens empty message, Tasks lists `T-001`, expand and
+  collapse toggle, and Download pack saves `web-app-architecture-spec-pack.md`.
+  Screenshots `spec-tasks-1280-{light,dark}.png`.
+
 ## Not built yet
 
 - Drawing a connector directly on the canvas (arrow tool ending on two blocks).

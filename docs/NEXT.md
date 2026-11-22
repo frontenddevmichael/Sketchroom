@@ -15,7 +15,7 @@ State of the build after the first session. Nothing here is a claim of completen
 | Prompt | What is missing | Blocker |
 | --- | --- | --- |
 | B1 | Convex Auth providers and email codes, client session wiring | Code and tests are done (schema, helpers, rooms, members, invites, credits, settings, crons, 16 tests). Deploy is blocked: the supplied deployment still carries the old app's schema and data, and schema validation stops the push. Auth needs GitHub/Google client IDs and a Resend key. |
-| B2 | Realtime wiring: `elements.load/push/since`, presence transport, two-context convergence | Spike (Part 1) and sync core + cursors (Part 2a) are done; needs B1 endpoints. |
+| B2 | Client realtime wiring, presence transport, two-context convergence, snapshots | Server half is done: `elements.load/push/since` with LWW, caps, tombstones and tests. The client hook is still unwired because the app has no Convex provider or auth session until the deployment question is settled. |
 | B3 | Block palette, connectors, commit, Spec panel UI, templates | Depends on B2. Compiler half is done. |
 | B4 | AI collaborator, credits UI, Paystack | Needs owner credit costs and pack prices (`config/pricing.ts` is owner-set) plus Paystack test keys. |
 | B5 | History, comments, invite-accept, emails, real member lists | Screens for auth, dashboard, credits, settings, share, 404 are built; server-backed actions need B1. |
@@ -73,7 +73,7 @@ Credit costs and pack prices, currency, free-tier limits, analytics, AI data-use
 
 ## B6 landing (first pass)
 
-- Landing home page exists in `apps/site`; legal pages, SEO (canonical, sitemap, robots, JSON-LD, OG image), mobile menu sheet and a Lighthouse run are still missing.
+- Landing home page exists in `apps/site`. The mobile menu sheet landed and the Try-it drag/propose/accept/reset path was verified in Chromium. Legal pages, SEO (canonical, sitemap, robots, JSON-LD, OG image) and a Lighthouse run are still missing, all blocked on the domain/contact details or a measurement pass.
 - `config/pricing.ts` is TODO_OWNER. The landing labels prices provisional; they must not go live before the owner signs them off.
 - `APP_URL` is `/app` until the app origin exists, so CTAs currently point at a 404.
 - Try-it was not click-test-driven; verify drag/propose/accept/reset before calling the page done.
