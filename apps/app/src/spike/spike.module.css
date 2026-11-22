@@ -336,7 +336,9 @@
   place-items: center;
   border-radius: var(--r-pill);
   color: var(--ink);
-  transition: background var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out);
+  transition:
+    background var(--t-fast) var(--ease-out),
+    color var(--t-fast) var(--ease-out);
 }
 
 .toolTile:hover {
@@ -365,7 +367,8 @@
 
 .zoomColumn {
   position: absolute;
-  top: 50%;
+  /* Right lane, below the spec panel so neither chrome sits on the other. */
+  bottom: var(--sp-24);
   right: var(--sp-6);
   transform: translateY(-50%);
   display: flex;
@@ -375,6 +378,12 @@
   padding: var(--sp-1);
   border-radius: var(--r-pill);
   z-index: var(--z-panel);
+}
+
+@media (max-height: 44rem) {
+  .zoomColumn {
+    display: none;
+  }
 }
 
 .zoomTile {
@@ -428,7 +437,9 @@
   place-items: center;
   border-radius: var(--r-pill);
   color: var(--ink-2);
-  transition: background var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out);
+  transition:
+    background var(--t-fast) var(--ease-out),
+    color var(--t-fast) var(--ease-out);
 }
 
 .panelToggle:hover {
@@ -542,10 +553,26 @@
     display: none;
   }
 
+  /* One compact row: name, save and presence live in the spec sheet on mobile. */
   .roomHead {
     left: var(--sp-4);
     right: var(--sp-4);
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+    gap: var(--sp-2);
+  }
+
+  .saveTag,
+  .presence,
+  .themeToggle {
+    display: none;
+  }
+
+  .roomName {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .panel {

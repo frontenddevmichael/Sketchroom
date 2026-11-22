@@ -32,6 +32,7 @@ import {
 } from "lucide-react";
 import {
   BLOCK_TYPE_LABELS,
+  blockPatch,
   buildBlockAt,
   buildConnectorBetween,
   buildNoteAt,
@@ -39,6 +40,7 @@ import {
   buildTypedBlockAt,
 } from "./scene";
 import { CursorLayer, type CanvasView, type PresenceUser } from "../room/presence/CursorLayer";
+import { BlockLayer } from "./BlockLayer";
 import styles from "./spike.module.css";
 
 const CanvasSurface = lazy(() => import("./CanvasSurface"));
@@ -87,7 +89,13 @@ function initialTheme(): "light" | "dark" {
   return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
-export function Spike({ title = "Spike room", showChecks = true }: { title?: string; showChecks?: boolean }) {
+export function Spike({
+  title = "Spike room",
+  showChecks = true,
+}: {
+  title?: string;
+  showChecks?: boolean;
+}) {
   const [theme, setTheme] = useState<"light" | "dark">(initialTheme);
   const scene = useMemo(buildScene, []);
   const [elements, setElements] = useState<readonly OrderedExcalidrawElement[]>(scene.elements);
@@ -168,7 +176,10 @@ export function Spike({ title = "Spike room", showChecks = true }: { title?: str
     const bundle = Object.entries(files)
       .map(([path, body]) => `<!-- ${path} -->\n\n${body}`)
       .join("\n---\n\n");
-    const name = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+    const name = title
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "");
     const blob = new Blob([bundle], { type: "text/markdown" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
@@ -179,12 +190,15 @@ export function Spike({ title = "Spike room", showChecks = true }: { title?: str
   };
 
   const selectedItem = useMemo(() => {
-    if (selectedIds.length !== 1) return null;
-    const element = elements.find((item) => item.id === selectedIds[0] && !item.isDeleted);
-    const sr = element?.customData?.sr as SrData | undefined;
-    if (!element || !sr) return null;
-    if (sr.kind !== "block" && sr.kind !== "note") return null;
-    return { id: element.id, sr, kind: sr.kind };
+    // A connector reports its arrow and label together, so pick the owned item.
+    for (const id of selectedIds) {
+      const element = elements.find((item) => item.id === id && !item.isDeleted);
+      const sr = element?.customData?.sr as SrData | undefined;
+      if (element && sr && (sr.kind === "block" || sr.kind === "note")) {
+        return { id: element.id, sr, kind: sr.kind };
+      }
+    }
+    return null;
   }, [elements, selectedIds]);
 
   const connectTargets = useMemo(
@@ -203,10 +217,7 @@ export function Spike({ title = "Spike room", showChecks = true }: { title?: str
   );
 
   /** Writes a scene change and keeps the previous scene for a single-step undo. */
-  const writeScene = (
-    undoLabel: string | null,
-    next: readonly OrderedExcalidrawElement[],
-  ) => {
+  const writeScene = (undoLabel: string | null, next: readonly OrderedExcalidrawElement[]) => {
     const api = apiRef.current;
     if (!api) return;
     const before = api.getSceneElements();
@@ -230,25 +241,8 @@ export function Spike({ title = "Spike room", showChecks = true }: { title?: str
     const api = apiRef.current;
     if (!api) return;
     const status = patch.status;
-    const next = api.getSceneElements().map((element) => {
-      if (element.id !== id) return element;
-      const sr = element.customData?.sr as SrData | undefined;
-      if (!sr) return element;
-      return {
-        ...element,
-        ...(status ? { strokeStyle: status === "proposed" ? "dashed" : "solid" } : {}),
-        customData: { ...element.customData, sr: { ...sr, ...patch } },
-      } as OrderedExcalidrawElement;
-    });
-    const label = patch.name;
-    const withLabel = label
-      ? next.map((element) =>
-          element.type === "text" && element.containerId === id
-            ? ({ ...element, text: label, originalText: label } as OrderedExcalidrawElement)
-            : element,
-        )
-      : next;
-    writeScene(status ? (status === "committed" ? "Proposal accepted" : null) : null, withLabel);
+    const next = blockPatch(api.getSceneElements(), id, patch);
+    writeScene(status ? (status === "committed" ? "Proposal accepted" : null) : null, next);
   };
 
   const patchNote = (id: string, name: string) => {
@@ -277,16 +271,30 @@ export function Spike({ title = "Spike room", showChecks = true }: { title?: str
   const deleteElement = (id: string, undoLabel: string) => {
     const api = apiRef.current;
     if (!api) return;
-    const next = api.getSceneElements().map((element) => {
-      const isLinear = element.type === "arrow" || element.type === "line";
-      if (
-        element.id === id ||
-        (element.type === "text" && element.containerId === id) ||
-        (isLinear && (element.startBinding?.elementId === id || element.endBinding?.elementId === id))
-      ) {
-        return { ...element, isDeleted: true } as OrderedExcalidrawElement;
-      }
-      return element;
+    const current = api.getSceneElements();
+    const target = current.find((element) => element.id === id);
+    const groups = new Set(target?.groupIds ?? []);
+    type Bindable = {
+      startBinding?: { elementId: string } | null;
+      endBinding?: { elementId: string } | null;
+    };
+    const isLinear = (
+      element: OrderedExcalidrawElement,
+    ): element is OrderedExcalidrawElement & Bindable =>
+      element.type === "arrow" || element.type === "line";
+    // Arrows bound to the block go with it, including their own label groups.
+    const boundGroups = new Set<string>();
+    for (const element of current) {
+      if (!isLinear(element)) continue;
+      if (element.startBinding?.elementId !== id && element.endBinding?.elementId !== id) continue;
+      for (const group of element.groupIds ?? []) boundGroups.add(group);
+      boundGroups.add(element.id);
+    }
+    const next = current.map((element) => {
+      const inGroup = [...groups, ...boundGroups].some(
+        (group) => element.id === group || element.groupIds?.includes(group),
+      );
+      return inGroup ? ({ ...element, isDeleted: true } as OrderedExcalidrawElement) : element;
     });
     writeScene(undoLabel, next);
   };
@@ -365,6 +373,7 @@ export function Spike({ title = "Spike room", showChecks = true }: { title?: str
     <main className={styles.shell}>
       <h1 className={styles.srOnly}>{title}</h1>
       <div className={styles.canvas}>
+        <BlockLayer elements={elements} view={view} />
         <Suspense fallback={<p className={styles.loading}>Loading canvas</p>}>
           <CanvasSurface
             theme={theme}
@@ -391,11 +400,7 @@ export function Spike({ title = "Spike room", showChecks = true }: { title?: str
           Live
         </span>
         {showChecks ? null : (
-          <button
-            type="button"
-            className={styles.shareButton}
-            onClick={() => setShareOpen(true)}
-          >
+          <button type="button" className={styles.shareButton} onClick={() => setShareOpen(true)}>
             <Share2 size={14} strokeWidth={1.5} aria-hidden="true" />
             Share
           </button>
@@ -441,7 +446,11 @@ export function Spike({ title = "Spike room", showChecks = true }: { title?: str
         onOpenChange={setShareOpen}
         title="Share this room"
         description="Invites send when the backend and email sender are connected."
-        footer={<Button variant="secondary" onClick={() => setShareOpen(false)}>Done</Button>}
+        footer={
+          <Button variant="secondary" onClick={() => setShareOpen(false)}>
+            Done
+          </Button>
+        }
       >
         <div className={styles.shareBody}>
           <Input
@@ -534,11 +543,21 @@ export function Spike({ title = "Spike room", showChecks = true }: { title?: str
       ) : null}
 
       <div className={styles.zoomColumn} aria-label="Zoom">
-        <button type="button" className={styles.zoomTile} aria-label="Zoom in" onClick={() => zoomBy(1.1)}>
+        <button
+          type="button"
+          className={styles.zoomTile}
+          aria-label="Zoom in"
+          onClick={() => zoomBy(1.1)}
+        >
           <Plus size={16} strokeWidth={1.5} aria-hidden="true" />
         </button>
         <span className={styles.zoomValue}>{Math.round(zoom * 100)}</span>
-        <button type="button" className={styles.zoomTile} aria-label="Zoom out" onClick={() => zoomBy(0.9)}>
+        <button
+          type="button"
+          className={styles.zoomTile}
+          aria-label="Zoom out"
+          onClick={() => zoomBy(0.9)}
+        >
           <Minus size={16} strokeWidth={1.5} aria-hidden="true" />
         </button>
         <button type="button" className={styles.zoomTile} aria-label="Fit to content" onClick={fit}>
@@ -621,7 +640,10 @@ export function Spike({ title = "Spike room", showChecks = true }: { title?: str
             {spec.warnings.length > 0 ? (
               <ul role="list" className={styles.list}>
                 {spec.warnings.map((warning) => (
-                  <li key={`${warning.code}-${warning.elementId ?? warning.message}`} className={styles.warning}>
+                  <li
+                    key={`${warning.code}-${warning.elementId ?? warning.message}`}
+                    className={styles.warning}
+                  >
                     {warning.message}
                   </li>
                 ))}
@@ -655,7 +677,8 @@ export function Spike({ title = "Spike room", showChecks = true }: { title?: str
             <ul role="list" className={styles.list}>
               {spec.connections.map((connection) => (
                 <li key={connection.id} className={styles.connection}>
-                  {connection.fromName} <span className={styles.mono}>{connection.rel}</span> {connection.toName}
+                  {connection.fromName} <span className={styles.mono}>{connection.rel}</span>{" "}
+                  {connection.toName}
                 </li>
               ))}
             </ul>
@@ -695,9 +718,7 @@ export function Spike({ title = "Spike room", showChecks = true }: { title?: str
                     <span>{task.title}</span>
                     <span className={styles.mono}>{task.id}</span>
                   </span>
-                  {task.detail ? (
-                    <span className={styles.componentNote}>{task.detail}</span>
-                  ) : null}
+                  {task.detail ? <span className={styles.componentNote}>{task.detail}</span> : null}
                 </li>
               ))}
             </ul>
@@ -739,31 +760,35 @@ export function Spike({ title = "Spike room", showChecks = true }: { title?: str
         ) : null}
 
         {showChecks ? (
-        <section className={styles.panelSection}>
-          <h3 className={styles.panelLabel}>Spike checks</h3>
-          <ul role="list" className={styles.list}>
-            <li className={styles.check}>
-              <span>New element roughness</span>
-              <span className={styles.mono}>{checks.roughness === null ? "unread" : checks.roughness}</span>
-            </li>
-            <li className={styles.check}>
-              <span>customData round-trip</span>
-              <span className={styles.mono}>{checks.customData ? "pass" : "fail"}</span>
-            </li>
-            <li className={styles.check}>
-              <span>reconcileElements exported</span>
-              <span className={styles.mono}>{typeof reconcileElements === "function" ? "yes" : "no"}</span>
-            </li>
-            <li className={styles.check}>
-              <span>captureUpdate</span>
-              <span className={styles.mono}>{checks.capture}</span>
-            </li>
-            <li className={styles.check}>
-              <span>Asset path</span>
-              <span className={styles.mono}>/excalidraw-assets/</span>
-            </li>
-          </ul>
-        </section>
+          <section className={styles.panelSection}>
+            <h3 className={styles.panelLabel}>Spike checks</h3>
+            <ul role="list" className={styles.list}>
+              <li className={styles.check}>
+                <span>New element roughness</span>
+                <span className={styles.mono}>
+                  {checks.roughness === null ? "unread" : checks.roughness}
+                </span>
+              </li>
+              <li className={styles.check}>
+                <span>customData round-trip</span>
+                <span className={styles.mono}>{checks.customData ? "pass" : "fail"}</span>
+              </li>
+              <li className={styles.check}>
+                <span>reconcileElements exported</span>
+                <span className={styles.mono}>
+                  {typeof reconcileElements === "function" ? "yes" : "no"}
+                </span>
+              </li>
+              <li className={styles.check}>
+                <span>captureUpdate</span>
+                <span className={styles.mono}>{checks.capture}</span>
+              </li>
+              <li className={styles.check}>
+                <span>Asset path</span>
+                <span className={styles.mono}>/excalidraw-assets/</span>
+              </li>
+            </ul>
+          </section>
         ) : null}
       </aside>
     </main>
