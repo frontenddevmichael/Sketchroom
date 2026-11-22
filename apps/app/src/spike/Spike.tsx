@@ -5,13 +5,15 @@ import type { OrderedExcalidrawElement } from "@excalidraw/excalidraw/element/ty
 import { CaptureUpdateAction, reconcileElements } from "@excalidraw/excalidraw";
 import {
   BLOCK_TYPES,
+  RELATIONS,
   compile,
   toMarkdown,
   type BlockType,
+  type Relation,
   type SrData,
   type SrElement,
 } from "@sketchroom/spec";
-import { ArcsIcon, Button, Dialog, Input, Mark } from "@sketchroom/ui";
+import { ArcsIcon, Button, Dialog, Input, Mark, Select, Textarea } from "@sketchroom/ui";
 import { toast } from "sonner";
 import {
   ArrowUpRight,
@@ -26,7 +28,14 @@ import {
   Share2,
   Type,
 } from "lucide-react";
-import { BLOCK_TYPE_LABELS, buildBlockAt, buildScene, buildTypedBlockAt } from "./scene";
+import {
+  BLOCK_TYPE_LABELS,
+  buildBlockAt,
+  buildConnectorBetween,
+  buildNoteAt,
+  buildScene,
+  buildTypedBlockAt,
+} from "./scene";
 import { CursorLayer, type CanvasView, type PresenceUser } from "../room/presence/CursorLayer";
 import styles from "./spike.module.css";
 
@@ -151,13 +160,53 @@ export function Spike({ title = "Spike room", showChecks = true }: { title?: str
   const spec = useMemo(() => compile(elements as unknown as SrElement[]), [elements]);
   const markdown = useMemo(() => toMarkdown(spec, { roomName: title }), [spec, title]);
 
-  const selectedBlock = useMemo(() => {
+  const selectedItem = useMemo(() => {
     if (selectedIds.length !== 1) return null;
     const element = elements.find((item) => item.id === selectedIds[0] && !item.isDeleted);
     const sr = element?.customData?.sr as SrData | undefined;
-    if (!element || !sr || sr.kind !== "block") return null;
-    return { id: element.id, sr };
+    if (!element || !sr) return null;
+    if (sr.kind !== "block" && sr.kind !== "note") return null;
+    return { id: element.id, sr, kind: sr.kind };
   }, [elements, selectedIds]);
+
+  const connectTargets = useMemo(
+    () =>
+      elements
+        .filter((element) => {
+          if (element.isDeleted || element.id === selectedItem?.id) return false;
+          const sr = element.customData?.sr as SrData | undefined;
+          return sr?.kind === "block";
+        })
+        .map((element) => {
+          const sr = element.customData?.sr as SrData;
+          return { value: element.id, label: sr.name?.trim() || (sr.type ?? "block") };
+        }),
+    [elements, selectedItem?.id],
+  );
+
+  /** Writes a scene change and keeps the previous scene for a single-step undo. */
+  const writeScene = (
+    undoLabel: string | null,
+    next: readonly OrderedExcalidrawElement[],
+  ) => {
+    const api = apiRef.current;
+    if (!api) return;
+    const before = api.getSceneElements();
+    api.updateScene({ elements: next, captureUpdate: CaptureUpdateAction.IMMEDIATELY });
+    if (!undoLabel) return;
+    const toastId = toast(undoLabel, {
+      duration: 8000,
+      action: {
+        label: "Undo",
+        onClick: () => {
+          const live = apiRef.current;
+          if (!live) return;
+          live.updateScene({ elements: before, captureUpdate: CaptureUpdateAction.IMMEDIATELY });
+          toast.dismiss(toastId);
+        },
+      },
+    });
+  };
 
   const patchBlock = (id: string, patch: Partial<SrData>) => {
     const api = apiRef.current;
@@ -181,20 +230,79 @@ export function Spike({ title = "Spike room", showChecks = true }: { title?: str
             : element,
         )
       : next;
-    api.updateScene({ elements: withLabel, captureUpdate: CaptureUpdateAction.IMMEDIATELY });
+    writeScene(status ? (status === "committed" ? "Proposal accepted" : null) : null, withLabel);
   };
 
-  const deleteBlock = (id: string) => {
+  const patchNote = (id: string, name: string) => {
     const api = apiRef.current;
     if (!api) return;
-    const next = api
-      .getSceneElements()
-      .map((element) =>
-        element.id === id || (element.type === "text" && element.containerId === id)
-          ? ({ ...element, isDeleted: true } as OrderedExcalidrawElement)
-          : element,
-      );
-    api.updateScene({ elements: next, captureUpdate: CaptureUpdateAction.IMMEDIATELY });
+    const next = api.getSceneElements().map((element) => {
+      if (element.id !== id) return element;
+      const sr = element.customData?.sr as SrData | undefined;
+      if (!sr) return element;
+      const customData = { ...element.customData, sr: { ...sr, name } };
+      if (element.type !== "text") return { ...element, customData } as OrderedExcalidrawElement;
+      // Text has no layout engine here: wrap width and grow the line count.
+      const perLine = Math.max(8, Math.floor(element.width / (element.fontSize * 0.55)));
+      const lines = Math.max(1, Math.ceil(name.length / perLine));
+      return {
+        ...element,
+        text: name,
+        originalText: name,
+        height: Math.max(element.height, lines * element.fontSize * 1.25),
+        customData,
+      } as OrderedExcalidrawElement;
+    });
+    writeScene(null, next);
+  };
+
+  const deleteElement = (id: string, undoLabel: string) => {
+    const api = apiRef.current;
+    if (!api) return;
+    const next = api.getSceneElements().map((element) => {
+      const isLinear = element.type === "arrow" || element.type === "line";
+      if (
+        element.id === id ||
+        (element.type === "text" && element.containerId === id) ||
+        (isLinear && (element.startBinding?.elementId === id || element.endBinding?.elementId === id))
+      ) {
+        return { ...element, isDeleted: true } as OrderedExcalidrawElement;
+      }
+      return element;
+    });
+    writeScene(undoLabel, next);
+  };
+
+  const connectBlocks = (toId: string, rel: Relation) => {
+    const api = apiRef.current;
+    if (!api || !selectedItem) return;
+    const current = api.getSceneElements();
+    const from = current.find((element) => element.id === selectedItem.id && !element.isDeleted);
+    const to = current.find((element) => element.id === toId && !element.isDeleted);
+    if (!from || !to) return;
+    const duplicate = current.some((element) => {
+      const sr = element.customData?.sr as SrData | undefined;
+      if (element.isDeleted || sr?.kind !== "connector" || sr.rel !== rel) return false;
+      if (element.type !== "arrow" && element.type !== "line") return false;
+      const start = element.startBinding?.elementId;
+      const end = element.endBinding?.elementId;
+      return (start === from.id && end === to.id) || (start === to.id && end === from.id);
+    });
+    if (duplicate) {
+      toast(`Those blocks already have a ${rel} connection`);
+      return;
+    }
+    const arrow = buildConnectorBetween(from, to, rel, current.length);
+    writeScene("Connection added", [...current, ...arrow]);
+  };
+
+  const addNote = () => {
+    const api = apiRef.current;
+    if (!api) return;
+    const index = added + 1;
+    setAdded(index);
+    setPaletteOpen(false);
+    writeScene(null, [...api.getSceneElements(), ...buildNoteAt(index)]);
   };
 
   const addTypedBlock = (type: BlockType) => {
@@ -203,10 +311,7 @@ export function Spike({ title = "Spike room", showChecks = true }: { title?: str
     const index = added + 1;
     setAdded(index);
     setPaletteOpen(false);
-    api.updateScene({
-      elements: [...api.getSceneElements(), ...buildTypedBlockAt(type, index)],
-      captureUpdate: CaptureUpdateAction.IMMEDIATELY,
-    });
+    writeScene(null, [...api.getSceneElements(), ...buildTypedBlockAt(type, index)]);
   };
 
   const setActive = (type: CanvasTool) => {
@@ -360,8 +465,8 @@ export function Spike({ title = "Spike room", showChecks = true }: { title?: str
       <Dialog
         open={paletteOpen}
         onOpenChange={setPaletteOpen}
-        title="Add a block"
-        description="Pick the type. The block is committed and appears in the spec immediately."
+        title="Add to the canvas"
+        description="Pick the type. It is committed and appears in the spec immediately."
       >
         <ul role="list" className={styles.palette}>
           {BLOCK_TYPES.map((type) => (
@@ -376,15 +481,37 @@ export function Spike({ title = "Spike room", showChecks = true }: { title?: str
               </button>
             </li>
           ))}
+          <li>
+            <button type="button" className={styles.paletteItem} onClick={addNote}>
+              <span>Requirement note</span>
+              <span className={styles.mono}>note</span>
+            </button>
+          </li>
         </ul>
       </Dialog>
 
-      {!showChecks && selectedBlock ? (
+      {!showChecks && selectedItem?.kind === "block" ? (
         <BlockInspector
-          key={selectedBlock.id}
-          sr={selectedBlock.sr}
-          onPatch={(patch) => patchBlock(selectedBlock.id, patch)}
-          onDelete={() => deleteBlock(selectedBlock.id)}
+          key={selectedItem.id}
+          sr={selectedItem.sr}
+          targets={connectTargets}
+          onPatch={(patch) => patchBlock(selectedItem.id, patch)}
+          onDelete={() =>
+            deleteElement(
+              selectedItem.id,
+              selectedItem.sr.status === "proposed" ? "Proposal rejected" : "Block deleted",
+            )
+          }
+          onConnect={(toId, rel) => connectBlocks(toId, rel)}
+        />
+      ) : null}
+
+      {!showChecks && selectedItem?.kind === "note" ? (
+        <NoteInspector
+          key={selectedItem.id}
+          sr={selectedItem.sr}
+          onPatch={(name) => patchNote(selectedItem.id, name)}
+          onDelete={() => deleteElement(selectedItem.id, "Note deleted")}
         />
       ) : null}
 
@@ -558,16 +685,25 @@ export function Spike({ title = "Spike room", showChecks = true }: { title?: str
 
 function BlockInspector({
   sr,
+  targets,
   onPatch,
   onDelete,
+  onConnect,
 }: {
   sr: SrData;
+  targets: { value: string; label: string }[];
   onPatch: (patch: Partial<SrData>) => void;
   onDelete: () => void;
+  onConnect: (toId: string, rel: Relation) => void;
 }) {
   const [name, setName] = useState(sr.name ?? "");
   const [responsibility, setResponsibility] = useState(sr.responsibility ?? "");
+  const [target, setTarget] = useState(targets[0]?.value ?? "");
+  const [rel, setRel] = useState<Relation>("calls");
   const proposed = sr.status === "proposed";
+  const targetValue = targets.some((option) => option.value === target)
+    ? target
+    : (targets[0]?.value ?? "");
 
   return (
     <aside className={styles.inspector} aria-label="Block details">
@@ -587,6 +723,32 @@ function BlockInspector({
         onChange={(event) => setResponsibility(event.target.value)}
         onBlur={() => onPatch({ responsibility })}
       />
+      <div className={styles.inspectorSection}>
+        <span className={styles.inspectorLabel}>Connection</span>
+        {targets.length === 0 ? (
+          <p className={styles.inspectorHint}>
+            Add another block to connect this one. Deleting a block also removes its connections.
+          </p>
+        ) : (
+          <>
+            <Select
+              label="To block"
+              value={targetValue}
+              onChange={(event) => setTarget(event.target.value)}
+              options={targets}
+            />
+            <Select
+              label="Relation"
+              value={rel}
+              onChange={(event) => setRel(event.target.value as Relation)}
+              options={RELATIONS.map((relation) => ({ value: relation, label: relation }))}
+            />
+            <Button size="sm" variant="secondary" onClick={() => onConnect(targetValue, rel)}>
+              Add connection
+            </Button>
+          </>
+        )}
+      </div>
       <div className={styles.inspectorActions}>
         {proposed ? (
           <>
@@ -602,6 +764,44 @@ function BlockInspector({
             Delete block
           </Button>
         )}
+      </div>
+    </aside>
+  );
+}
+
+function NoteInspector({
+  sr,
+  onPatch,
+  onDelete,
+}: {
+  sr: SrData;
+  onPatch: (name: string) => void;
+  onDelete: () => void;
+}) {
+  const [text, setText] = useState(sr.name ?? "");
+
+  return (
+    <aside className={styles.inspector} aria-label="Note details">
+      <div className={styles.inspectorHead}>
+        <span className={styles.inspectorType}>Requirement note</span>
+        <span className={styles.mono}>{sr.status}</span>
+      </div>
+      <Textarea
+        label="Requirement"
+        rows={3}
+        maxLength={120}
+        value={text}
+        onChange={(event) => {
+          setText(event.target.value);
+          onPatch(event.target.value);
+        }}
+        onBlur={() => onPatch(text.trim())}
+        hint="One spec line. Empty notes are reported as a warning."
+      />
+      <div className={styles.inspectorActions}>
+        <Button size="sm" variant="danger" onClick={onDelete}>
+          Delete note
+        </Button>
       </div>
     </aside>
   );

@@ -48,10 +48,15 @@ Credit costs and pack prices, currency, free-tier limits, analytics, AI data-use
 - Inspector edits name and responsibility, deletes committed blocks, and
   accepts/rejects proposed blocks (stroke weight follows status).
 - Spec panel has Overview (counts + warnings), Components, Connections and
-  Export (Markdown + copy). `toMarkdown` is the only export path; no AI.
-- Not built: connector drawing with relations, notes/requirements editing,
-  single-step proposal undo, persistence. The room still opens the template
-  scene on reload.
+  Export (Markdown + copy). `toMarkdown` is the only export path; no AI. Screens
+  and Tasks tabs, full-screen expand, PNG/SVG and the zipped multi-file pack are
+  still missing.
+- Follow-up (see `docs/evidence/B3b/`): typed connectors from the inspector,
+  requirement note create/edit, single-step undo for accept, reject, delete and
+  connect, and bound arrows deleted with their block.
+- Not built: drawing a connector on the canvas, connector editing/deletion,
+  whole-changeset undo, persistence. The room still opens the template scene on
+  reload. On mobile the inspector overlaps the spec sheet.
 
 ## B5 product UI (first pass)
 

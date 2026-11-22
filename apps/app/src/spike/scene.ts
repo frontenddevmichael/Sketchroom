@@ -92,8 +92,7 @@ export function buildScene(): SpikeScene {
   const note: SrData = {
     v: 1,
     kind: "note",
-    name: "Requirement",
-    notes: "Keep the room usable with no AI and no credits.",
+    name: "Keep the room usable with no AI and no credits.",
     status: "committed",
   };
 
@@ -229,7 +228,7 @@ export function buildScene(): SpikeScene {
       id: "spk-note-first",
       x: x0,
       y: y2,
-      text: note.notes ?? "",
+      text: note.name ?? "",
       fontFamily: CANVAS_FONT,
       fontSize: canvasFsSmall,
       strokeColor: ink,
@@ -339,4 +338,120 @@ export function buildBlockAt(index: number): OrderedExcalidrawElement[] {
     },
   ];
   return convertToExcalidrawElements(skeleton, { regenerateIds: false });
+}
+
+/** A committed requirement note: plain text, no box, so it reads as a spec line. */
+export function buildNoteAt(index: number): OrderedExcalidrawElement[] {
+  const ink = token("--ink");
+  const blockW = tokenNumber("--block-w");
+  const blockH = tokenNumber("--block-h");
+  const rowGap = tokenNumber("--sp-16");
+  const gap = tokenNumber("--sp-6");
+  const canvasFsSmall = tokenNumber("--canvas-fs-sm");
+  const text = `Requirement ${index}`;
+  const id = `spk-note-${index}`;
+  const skeleton: ExcalidrawElementSkeleton[] = [
+    {
+      type: "text",
+      id,
+      x: 88,
+      y: 132 + blockH * 2 + rowGap + gap + (index - 1) * canvasFsSmall * 3,
+      width: Math.round(blockW * 1.5),
+      text,
+      fontFamily: CANVAS_FONT,
+      fontSize: canvasFsSmall,
+      strokeColor: ink,
+      customData: {
+        sr: { v: 1, kind: "note", name: text, status: "committed" },
+      },
+    },
+  ];
+  return convertToExcalidrawElements(skeleton, { regenerateIds: false });
+}
+
+export type ConnectorBox = { id: string; x: number; y: number; width: number; height: number };
+
+/**
+ * A committed arrow between two blocks. Bindings are set explicitly: the
+ * compiler reads them, and they survive conversion without the arrow and its
+ * blocks being converted in the same call.
+ */
+export function buildConnectorBetween(
+  from: ConnectorBox,
+  to: ConnectorBox,
+  rel: Relation,
+  index: number,
+): OrderedExcalidrawElement[] {
+  const ink = token("--ink");
+  const stroke = tokenNumber("--stroke");
+  const gap = tokenNumber("--sp-2");
+  const canvasFsSmall = tokenNumber("--canvas-fs-sm");
+  const fromMidX = from.x + from.width / 2;
+  const fromMidY = from.y + from.height / 2;
+  const toMidX = to.x + to.width / 2;
+  const toMidY = to.y + to.height / 2;
+
+  let startX: number;
+  let startY: number;
+  let endX: number;
+  let endY: number;
+  if (to.x >= from.x + from.width) {
+    startX = from.x + from.width + gap;
+    startY = fromMidY;
+    endX = to.x - gap;
+    endY = toMidY;
+  } else if (from.x >= to.x + to.width) {
+    startX = from.x - gap;
+    startY = fromMidY;
+    endX = to.x + to.width + gap;
+    endY = toMidY;
+  } else if (to.y >= from.y + from.height) {
+    startX = fromMidX;
+    startY = from.y + from.height + gap;
+    endX = toMidX;
+    endY = to.y - gap;
+  } else {
+    startX = fromMidX;
+    startY = from.y - gap;
+    endX = toMidX;
+    endY = to.y + to.height + gap;
+  }
+
+  const id = `spk-conn-${index}`;
+  const skeleton: ExcalidrawElementSkeleton[] = [
+    {
+      type: "arrow",
+      id,
+      x: startX,
+      y: startY,
+      points: [
+        [0, 0],
+        [endX - startX, endY - startY],
+      ],
+      strokeColor: ink,
+      strokeWidth: stroke,
+      strokeStyle: "solid",
+      roughness: 0,
+      customData: {
+        sr: { v: 1, kind: "connector", rel, status: "committed" },
+      },
+      label: {
+        text: rel,
+        fontFamily: CANVAS_FONT,
+        fontSize: canvasFsSmall,
+        strokeColor: ink,
+        backgroundColor: token("--paper"),
+        fillStyle: "solid",
+      },
+    },
+  ];
+  return convertToExcalidrawElements(skeleton, { regenerateIds: false }).map((element) =>
+    element.id === id
+      ? ({
+          ...element,
+          startBinding: { elementId: from.id, focus: 0, gap: 0 },
+          endBinding: { elementId: to.id, focus: 0, gap: 0 },
+        } as unknown as OrderedExcalidrawElement)
+      : element,
+  );
 }
