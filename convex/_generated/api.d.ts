@@ -10,6 +10,7 @@
 
 import type * as credits from "../credits.js";
 import type * as crons from "../crons.js";
+import type * as elements from "../elements.js";
 import type * as invites from "../invites.js";
 import type * as lib_authz from "../lib/authz.js";
 import type * as lib_cascade from "../lib/cascade.js";
@@ -31,6 +32,7 @@ import type {
 declare const fullApi: ApiFromModules<{
   credits: typeof credits;
   crons: typeof crons;
+  elements: typeof elements;
   invites: typeof invites;
   "lib/authz": typeof lib_authz;
   "lib/cascade": typeof lib_cascade;

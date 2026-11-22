@@ -371,3 +371,159 @@ describe("settings", () => {
     expect(editorExport.credits.balance).toBe(0);
   });
 });
+
+function element(id: string, version: number, versionNonce: number, marker = "one") {
+  return {
+    id,
+    type: "rectangle",
+    version,
+    versionNonce,
+    isDeleted: false,
+    data: {
+      type: "rectangle",
+      id,
+      version,
+      marker,
+      customData: {
+        sr: { v: 1, kind: "block", type: "service", name: id, status: "committed" },
+      },
+    },
+  };
+}
+
+describe("elements sync", () => {
+  it("rejects signed-out and viewer writes, and accepts editor writes", async () => {
+    const t = setup();
+    const roomId = await seedRoom(t);
+
+    await expectReject(
+      t.mutation(api.elements.push, { roomId, elements: [element("el-a", 1, 1)] }),
+      "UNAUTHENTICATED",
+    );
+    await expectReject(
+      t
+        .withIdentity(viewer)
+        .mutation(api.elements.push, { roomId, elements: [element("el-a", 1, 1)] }),
+      "FORBIDDEN",
+    );
+    expect(
+      await t.withIdentity(stranger).query(api.elements.load, { roomId }),
+    ).toEqual({ elements: [], nextCursor: null });
+
+    const result = await t
+      .withIdentity(editor)
+      .mutation(api.elements.push, { roomId, elements: [element("el-a", 1, 1)] });
+    expect(result.accepted).toBe(1);
+    const page = await t.withIdentity(viewer).query(api.elements.load, { roomId });
+    expect(page.elements.map((item) => item.id)).toEqual(["el-a"]);
+    expect(page.elements[0]?.isDeleted).toBe(false);
+  });
+
+  it("applies last-writer-wins by version and then versionNonce", async () => {
+    const t = setup();
+    const roomId = await seedRoom(t);
+    const editorTest = t.withIdentity(editor);
+
+    await editorTest.mutation(api.elements.push, {
+      roomId,
+      elements: [element("el-b", 2, 10, "newer")],
+    });
+    const older = await editorTest.mutation(api.elements.push, {
+      roomId,
+      elements: [element("el-b", 1, 1, "older")],
+    });
+    expect(older.skipped).toBe(1);
+
+    const tieWin = await editorTest.mutation(api.elements.push, {
+      roomId,
+      elements: [element("el-b", 2, 5, "tie")],
+    });
+    expect(tieWin.accepted).toBe(1);
+    const tieLose = await editorTest.mutation(api.elements.push, {
+      roomId,
+      elements: [element("el-b", 2, 7, "late")],
+    });
+    expect(tieLose.skipped).toBe(1);
+    const same = await editorTest.mutation(api.elements.push, {
+      roomId,
+      elements: [element("el-b", 2, 5, "again")],
+    });
+    expect(same.skipped).toBe(1);
+
+    const page = await editorTest.query(api.elements.load, { roomId });
+    expect(page.elements[0]?.data).toMatchObject({ marker: "tie", version: 2 });
+  });
+
+  it("stores tombstones and returns them to other members", async () => {
+    const t = setup();
+    const roomId = await seedRoom(t);
+    await t.withIdentity(editor).mutation(api.elements.push, {
+      roomId,
+      elements: [
+        {
+          ...element("el-c", 3, 3),
+          isDeleted: true,
+        },
+      ],
+    });
+    const page = await t.withIdentity(viewer).query(api.elements.load, { roomId });
+    expect(page.elements[0]?.isDeleted).toBe(true);
+  });
+
+  it("rejects unknown types, oversized payloads and oversized batches", async () => {
+    const t = setup();
+    const roomId = await seedRoom(t);
+    const editorTest = t.withIdentity(editor);
+
+    await expectReject(
+      editorTest.mutation(api.elements.push, {
+        roomId,
+        elements: [{ ...element("el-d", 1, 1), type: "image" }],
+      }),
+      "INVALID",
+    );
+    const huge = { ...element("el-e", 1, 1), data: { blob: "x".repeat(140 * 1024) } };
+    await expectReject(
+      editorTest.mutation(api.elements.push, { roomId, elements: [huge] }),
+      "INVALID",
+    );
+    const batch = Array.from({ length: 201 }, (_, index) =>
+      element(`el-batch-${index}`, 1, 1),
+    );
+    await expectReject(
+      editorTest.mutation(api.elements.push, { roomId, elements: batch }),
+      "INVALID",
+    );
+  });
+
+  it("pages the initial load and streams with an overlap window", async () => {
+    const t = setup();
+    const roomId = await seedRoom(t);
+    const editorTest = t.withIdentity(editor);
+    const first = await editorTest.mutation(api.elements.push, {
+      roomId,
+      elements: [element("el-1", 1, 1), element("el-2", 1, 2)],
+    });
+    await editorTest.mutation(api.elements.push, {
+      roomId,
+      elements: [element("el-3", 1, 3)],
+    });
+
+    const pageOne = await editorTest.query(api.elements.load, { roomId, limit: 2 });
+    expect(pageOne.elements.map((item) => item.id)).toEqual(["el-1", "el-2"]);
+    expect(pageOne.nextCursor).not.toBeNull();
+    const pageTwo = await editorTest.query(api.elements.load, {
+      roomId,
+      limit: 2,
+      cursor: pageOne.nextCursor ?? 0,
+    });
+    expect(pageTwo.elements.map((item) => item.id)).toEqual(["el-3"]);
+    expect(pageTwo.nextCursor).toBeNull();
+
+    const stream = await editorTest.query(api.elements.since, {
+      roomId,
+      since: first.updatedAt - 10,
+    });
+    expect(stream.map((item) => item.id)).toEqual(["el-1", "el-2", "el-3"]);
+  });
+});
