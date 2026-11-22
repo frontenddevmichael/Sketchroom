@@ -10,10 +10,19 @@ Route: `/spike` (`apps/app/src/spike/`). Spike only: no sync, no backend, no AI.
 | b | New elements default to roughness 0 and our typeface | Pass. `currentItemRoughness: 0`, panel reads roughness `0` from the loaded scene; canvas text uses the engine's sans family, self-hosted as Geist. | panel row "New element roughness 0" |
 | c | Default chrome hidden, our dock + zoom column + one glass panel | Pass. Engine toolbar, footer, top-right, menu, help and back-to-content hidden in `spike.module.css`; our chrome renders over the canvas. Dock hidden below 48rem, panel becomes a bottom sheet. | all four widths × both themes |
 | d | `customData` round-trips | Pass. Typed `SrData` on every block reads back identical after `convertToExcalidrawElements`; panel row "customData round-trip pass". | panel row |
-| e | `collaborators` Map renders cursors, colours overridable to grey | **Partial / fail on colour.** Cursors render from a `Map<SocketId, Collaborator>`, but the engine ignores `collaborator.color` and derives a saturated hue from the socket id (`getClientColor` in `clients.ts`). A monochrome cursor is not possible with the built-in renderer. | `spike-collaborator-limit.png` (salmon cursor, label "Viewer") |
+| e | `collaborators` Map renders cursors, colours overridable to grey | **Pass with our own layer.** The engine renders cursors from a `Map<SocketId, Collaborator>` but ignores `collaborator.color`: it derives a saturated hue from the socket id (`getClientColor` in `clients.ts`), so its cursors cannot be grey (evidence: `spike-collaborator-limit.png`). Presence now renders through `apps/app/src/room/presence/CursorLayer.tsx`: arrow + name tag + arcs, monochrome, differing by grey step and arrow style (solid/outlined/hatched/dotted) as docs/04 section 9 asks. | `spike-1280-light.png`, `spike-1280-dark.png` |
 | f | `excalidraw-assets` self-hosted, zero third-party requests, CSP clean | Pass after a shim. `createUrls` always appends its esm.sh fallback; under `font-src 'self'` every fallback fetch was blocked and glyph-range requests leaked the room's character set to a CDN. `src/excalidraw-assets.ts` rewrites those sources to `/excalidraw-assets/`. Production run: 0 third-party requests, 0 console errors. | `node scripts/canvas-check.mjs` |
 | g | Canvas chunk not loaded on `/` or dashboard | Pass. `/` → `/dev/kit` loads one script (entry, 124 kB gzip). `/spike` adds the engine chunk (373 kB gzip) plus small chunks. | network log |
 | h | `reconcileElements` and `captureUpdate` exported | Pass. Both exported from the package root; `CaptureUpdateAction.NEVER` used for reads, `IMMEDIATELY` for our own inserts. | panel rows |
+
+## Part 2a: sync core (no backend yet)
+
+Convex is not available in this session, so the client half is built against an injected transport and tested with a fake one:
+
+- `apps/app/src/room/sync/merge.ts` — LWW per docs/01: higher `version` wins, lower `versionNonce` wins on a tie, equal version + nonce means no change, so both sides converge without a write. Echoes and stale records are skipped by the version map.
+- `apps/app/src/room/sync/sync-core.ts` — debounce 150 ms, at most 200 elements per push, batches looped inside one flush, status Saved/Saving/Offline, unsent elements buffered and retried by `flush`/`resume`, live stream resumed from `lastSeen - 2000`, remote winners handed to `applyRemote` so the caller can pass `captureUpdate: NEVER`.
+- 17 unit tests cover tie-break, out-of-order delivery, echo skip, debounce, batching, offline buffer and resume overlap.
+- Still to do once B1 exists: `elements.load/push/since` Convex functions, `useRoomSync` wiring to `onChange` + `updateScene`, subscriptions, presence transport, two-context convergence test.
 
 ## Measurements
 

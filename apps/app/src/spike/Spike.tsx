@@ -17,6 +17,7 @@ import {
   Type,
 } from "lucide-react";
 import { buildBlockAt, buildScene } from "./scene";
+import { CursorLayer, type CanvasView, type PresenceUser } from "../room/presence/CursorLayer";
 import styles from "./spike.module.css";
 
 const CanvasSurface = lazy(() => import("./CanvasSurface"));
@@ -33,6 +34,32 @@ const tools: { type: CanvasTool; label: string; key: string; Icon: typeof Hand }
   { type: "frame", label: "Frame", key: "F", Icon: Frame },
 ];
 
+// Sample presence until Part 2 wires real collaborators.
+const PRESENCE: PresenceUser[] = [
+  { id: "viewer", name: "Viewer", x: 424, y: 250, style: "outlined", step: 2, state: "active" },
+  { id: "reviewer", name: "Reviewer", x: 648, y: 472, style: "hatched", step: 3, state: "active" },
+];
+
+function viewOf(state: AppState): CanvasView {
+  return {
+    scrollX: state.scrollX,
+    scrollY: state.scrollY,
+    zoom: state.zoom.value,
+    offsetLeft: state.offsetLeft,
+    offsetTop: state.offsetTop,
+  };
+}
+
+function sameView(a: CanvasView, b: CanvasView) {
+  return (
+    a.scrollX === b.scrollX &&
+    a.scrollY === b.scrollY &&
+    a.zoom === b.zoom &&
+    a.offsetLeft === b.offsetLeft &&
+    a.offsetTop === b.offsetTop
+  );
+}
+
 function initialTheme(): "light" | "dark" {
   const requested = new URLSearchParams(window.location.search).get("theme");
   if (requested === "dark" || requested === "light") return requested;
@@ -44,6 +71,13 @@ export function Spike() {
   const scene = useMemo(buildScene, []);
   const [elements, setElements] = useState<readonly OrderedExcalidrawElement[]>(scene.elements);
   const [zoom, setZoom] = useState(1);
+  const [view, setView] = useState<CanvasView>({
+    scrollX: 0,
+    scrollY: 0,
+    zoom: 1,
+    offsetLeft: 0,
+    offsetTop: 0,
+  });
   const [tool, setTool] = useState<ToolType>("selection");
   const [added, setAdded] = useState(0);
   const [checks, setChecks] = useState({
@@ -65,6 +99,7 @@ export function Spike() {
       const state = api.getAppState();
       setZoom(state.zoom.value);
       setTool(state.activeTool.type);
+      setView((current) => (sameView(current, viewOf(state)) ? current : viewOf(state)));
       // The scene is applied after the API callback, so read it on the next tick.
       window.setTimeout(() => {
         const block = api.getSceneElements().find((element) => element.id === scene.blockId);
@@ -84,6 +119,7 @@ export function Spike() {
       setElements(next);
       setZoom(appState.zoom.value);
       setTool(appState.activeTool.type);
+      setView((current) => (sameView(current, viewOf(appState)) ? current : viewOf(appState)));
     },
     [],
   );
@@ -131,6 +167,7 @@ export function Spike() {
             onSceneChange={handleScene}
           />
         </Suspense>
+        <CursorLayer users={PRESENCE} view={view} />
       </div>
 
       <header className={styles.roomHead}>
@@ -139,7 +176,7 @@ export function Spike() {
         <span className={styles.saveTag}>Saved</span>
         <span className={styles.presence}>
           <ArcsIcon size={14} aria-hidden="true" />
-          Viewer
+          Live
         </span>
         <button
           type="button"

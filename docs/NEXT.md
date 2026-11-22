@@ -34,7 +34,8 @@ Credit costs and pack prices, currency, free-tier limits, analytics, AI data-use
 
 ## B2 Part 1 spike (canvas gate)
 
-- Cursor colour is not overridable: Excalidraw derives a saturated hue from the socket id and ignores `collaborator.color`. Decide before Part 2: own cursor layer drawn from presence data (recommended), accept engine hues, or patch the engine (rejected). See `docs/evidence/B2/README.md`.
+- Cursor colour is not overridable: Excalidraw derives a saturated hue from the socket id and ignores `collaborator.color`. Resolved by drawing cursors ourselves in `apps/app/src/room/presence/CursorLayer.tsx`; the engine's own cursors stay off. See `docs/evidence/B2/README.md`.
+- Sync core (`apps/app/src/room/sync/`) is tested against a fake transport. Still to wire once B1 exists: `elements.load/push/since`, `useRoomSync` (debounce 150 ms, `captureUpdate: NEVER`), subscriptions, presence transport, two-context convergence test.
 - `apps/app/src/excalidraw-assets.ts` rewrites the engine's CDN font fallbacks to `/excalidraw-assets/`; keep it while the engine appends that fallback.
 - Self-hosted engine assets are 15 MB (13 MB is the CJK fallback font). If that is unacceptable, trim the CJK family and accept tofu for CJK text.
 - The `/spike` route is scaffolding; delete it when the real room route lands in Part 2.
