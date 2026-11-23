@@ -2,23 +2,9 @@ import type { OrderedExcalidrawElement } from "@excalidraw/excalidraw/element/ty
 import type { BlockType, SrData } from "@sketchroom/spec";
 import { Braces, Database, Globe, ListOrdered, Monitor, Server } from "lucide-react";
 import type { CanvasView } from "../room/presence/CursorLayer";
-import { BLOCK_TYPE_LABELS, readToken } from "./scene";
+import { BLOCK_TYPE_LABELS } from "./scene";
+import { readableInk, styleVars } from "./element-style";
 import styles from "./block-layer.module.css";
-
-/** Relative luminance of a hex colour, to keep card text readable on a custom fill. */
-function isDark(color: string) {
-  const hex = color.replace("#", "");
-  const pairs =
-    hex.length === 3
-      ? [...hex].map((part) => part + part)
-      : [hex.slice(0, 2), hex.slice(2, 4), hex.slice(4, 6)];
-  const [r = 0, g = 0, b = 0] = pairs.map(
-    (part) => Number.parseInt(part, 16) / 255,
-  );
-  const channel = (value: number) =>
-    value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
-  return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b) < 0.42;
-}
 
 /** Presentation vars a person set on the element, never structure. */
 function paintStyle(sr: SrData): Record<string, string> {
@@ -29,7 +15,7 @@ function paintStyle(sr: SrData): Record<string, string> {
     vars["--block-fill"] = paint.fill;
     // The fill is the user's, so the text must be chosen from the fill, never
     // from the page theme.
-    const ink = readToken(isDark(paint.fill) ? "--paint-on-dark" : "--paint-on-light");
+    const ink = readableInk(paint.fill);
     vars["--block-ink"] = ink;
     vars["--block-ink-2"] = ink;
     vars["--block-tag"] = "transparent";
@@ -81,10 +67,12 @@ export function BlockLayer({
           width: element.width,
           height: element.height,
         };
-        const painted = paintStyle(sr);
+        const painted = { ...paintStyle(sr), ...styleVars(sr.style) };
         if (sr.kind === "note") {
           return (
-            <div key={element.id} className={styles.note} style={{ ...geometry, ...painted }} />
+            <div key={element.id} className={styles.note} style={{ ...geometry, ...painted }}>
+              <span className={styles.fold} />
+            </div>
           );
         }
         const type = sr.type ?? "service";

@@ -5,7 +5,6 @@ import type { OrderedExcalidrawElement } from "@excalidraw/excalidraw/element/ty
 import { CaptureUpdateAction, reconcileElements } from "@excalidraw/excalidraw";
 import {
   BLOCK_TYPES,
-  RELATIONS,
   compile,
   toFiles,
   toMarkdown,
@@ -13,8 +12,9 @@ import {
   type Relation,
   type SrData,
   type SrElement,
+  type SrStyle,
 } from "@sketchroom/spec";
-import { ArcsIcon, Button, Dialog, Input, Mark, Select, Textarea } from "@sketchroom/ui";
+import { ArcsIcon, Button, Dialog, Input, Mark } from "@sketchroom/ui";
 import { toast } from "sonner";
 import {
   ArrowRight,
@@ -31,7 +31,6 @@ import {
   Minus,
   Monitor,
   MousePointer2,
-  Palette,
   Pencil,
   PieChart,
   Plus,
@@ -39,6 +38,7 @@ import {
   Share2,
   Square,
   StickyNote,
+  Spline,
   Type,
   Waypoints,
 } from "lucide-react";
@@ -55,6 +55,9 @@ import {
 } from "./scene";
 import { CursorLayer, type CanvasView, type PresenceUser } from "../room/presence/CursorLayer";
 import { PointerTrail } from "./PointerTrail";
+import { CanvasCursor } from "./CanvasCursor";
+import { Inspector, type PaintState, type Selection } from "./Inspector";
+import { readableInk, textPx } from "./element-style";
 import { BlockLayer, TYPE_ICONS } from "./BlockLayer";
 import styles from "./spike.module.css";
 
@@ -92,27 +95,6 @@ const SPEC_TABS = [
   { value: "screens", label: "Screens", Icon: Monitor },
   { value: "tasks", label: "Tasks", Icon: ListChecks },
   { value: "export", label: "Export", Icon: Download },
-] as const;
-
-/** Monochrome paint options. Hue is reserved for --danger, so these are ink steps. */
-const STROKES = [
-  { name: "Ink", token: "--ink" },
-  { name: "Graphite", token: "--ink-2" },
-  { name: "Mist", token: "--ink-3" },
-] as const;
-
-const FILLS = [
-  { name: "None", token: "--transparent" },
-  { name: "Paper", token: "--paper" },
-  { name: "Tile", token: "--tile" },
-  { name: "Surface", token: "--surface" },
-  { name: "Ink", token: "--ink" },
-] as const;
-
-const WIDTHS = [
-  { name: "Hairline", value: 1.25 },
-  { name: "Medium", value: 1.75 },
-  { name: "Bold", value: 2.5 },
 ] as const;
 
 // Sample presence until Part 2 wires real collaborators.
@@ -177,8 +159,9 @@ export function Spike({
   const [panelExpanded, setPanelExpanded] = useState(false);
   const [selectedIds, setSelectedIds] = useState<readonly string[]>([]);
   const [relation, setRelationState] = useState<Relation>("calls");
-  const [styleOpen, setStyleOpen] = useState(false);
-  const [paint, setPaint] = useState<{ stroke: string; fill: string; width: number }>({
+  const [trailOn, setTrailOn] = useState(false);
+  const [specOpen, setSpecOpen] = useState(false);
+  const [paint, setPaint] = useState<PaintState>({
     stroke: "--ink",
     fill: "--transparent",
     width: 1.25,
@@ -375,6 +358,22 @@ export function Spike({
     return null;
   }, [elements, selectedIds]);
 
+  /** Everything selected that is not a typed card: shapes, arrows, text. */
+  const engineCount = useMemo(() => {
+    let count = 0;
+    for (const id of selectedIds) {
+      const element = elements.find((item) => item.id === id && !item.isDeleted);
+      if (element && !element.customData?.sr) count += 1;
+    }
+    return count;
+  }, [elements, selectedIds]);
+
+  const selection: Selection = selectedItem
+    ? { kind: selectedItem.kind, id: selectedItem.id, sr: selectedItem.sr }
+    : engineCount > 0
+      ? { kind: "engine", count: engineCount }
+      : { kind: "none" };
+
   const connectTargets = useMemo(
     () =>
       elements
@@ -524,8 +523,32 @@ export function Spike({
 
   const resolve = (name: string) => (name === "--transparent" ? "transparent" : readToken(name));
 
+  /**
+   * Sticky text is engine-drawn above BlockLayer, so a note's fill also decides
+   * its label ink. Returns the scene with matching text recoloured.
+   */
+  const withStickyInk = (
+    next: readonly OrderedExcalidrawElement[],
+    selected: Set<string>,
+  ): OrderedExcalidrawElement[] => {
+    const inks = new Map<string, string>();
+    for (const element of next) {
+      if (!selected.has(element.id)) continue;
+      const sr = element.customData?.sr as SrData | undefined;
+      const fill = sr?.paint?.fill;
+      if (sr?.kind === "note" && fill && fill !== "transparent") inks.set(element.id, readableInk(fill));
+    }
+    if (inks.size === 0) return [...next];
+    return next.map((element) => {
+      if (element.type !== "text") return element;
+      const owner = (element as { containerId?: string | null }).containerId;
+      const ink = owner ? inks.get(owner) : undefined;
+      return ink ? ({ ...element, strokeColor: ink } as OrderedExcalidrawElement) : element;
+    });
+  };
+
   /** Applies a paint choice to the selection and to the next shape drawn. */
-  const applyPaint = (next: Partial<{ stroke: string; fill: string; width: number }>) => {
+  const applyPaint = (next: Partial<PaintState>) => {
     const merged = { ...paint, ...next };
     setPaint(merged);
     const api = apiRef.current;
@@ -534,8 +557,19 @@ export function Spike({
     const elements = api.getSceneElements().map((element) => {
       if (!selected.has(element.id)) return element;
       const sr = element.customData?.sr as SrData | undefined;
-      // Blocks are drawn by BlockLayer; keep their state out of engine paint.
-      if (sr?.kind === "block") return element;
+      // Cards are drawn by BlockLayer; their paint lives in sr, not the engine.
+      if (sr) {
+        return {
+          ...element,
+          customData: {
+            ...element.customData,
+            sr: {
+              ...sr,
+              paint: { stroke: resolve(merged.stroke), fill: resolve(merged.fill) },
+            },
+          },
+        } as OrderedExcalidrawElement;
+      }
       if (element.type === "text") {
         return { ...element, strokeColor: resolve(merged.stroke) } as OrderedExcalidrawElement;
       }
@@ -547,7 +581,7 @@ export function Spike({
       } as OrderedExcalidrawElement;
     });
     api.updateScene({
-      elements,
+      elements: withStickyInk(elements, selected),
       appState: {
         currentItemStrokeColor: resolve(merged.stroke),
         currentItemBackgroundColor: resolve(merged.fill),
@@ -583,10 +617,47 @@ export function Spike({
           : { ...element, backgroundColor: value }
       ) as OrderedExcalidrawElement;
     });
-    api.updateScene({ elements, captureUpdate: CaptureUpdateAction.IMMEDIATELY });
+    api.updateScene({
+      elements: kind === "fill" ? withStickyInk(elements, selected) : elements,
+      captureUpdate: CaptureUpdateAction.IMMEDIATELY,
+    });
   };
 
-  /** Back to the system paint: token ink, no fill on shapes, no card paint. */
+  /** Card geometry and type: radius, border, text size and alignment. */
+  const applyStyle = (patch: Partial<SrStyle>) => {
+    const api = apiRef.current;
+    if (!api) return;
+    const selected = new Set(Object.keys(api.getAppState().selectedElementIds));
+    if (selected.size === 0) return;
+    const notes = new Set<string>();
+    const elements = api.getSceneElements().map((element) => {
+      if (!selected.has(element.id)) return element;
+      const sr = element.customData?.sr as SrData | undefined;
+      if (!sr) return element;
+      if (sr.kind === "note" && element.type === "rectangle") notes.add(element.id);
+      return {
+        ...element,
+        customData: { ...element.customData, sr: { ...sr, style: { ...sr.style, ...patch } } },
+      } as OrderedExcalidrawElement;
+    });
+
+    // Sticky text is an engine label, so size and alignment must reach it too.
+    const sized = patch.textSize ? textPx(patch.textSize) : null;
+    const laid = elements.map((element) => {
+      if (element.type !== "text") return element;
+      const owner = (element as { containerId?: string | null }).containerId;
+      if (!owner || !notes.has(owner)) return element;
+      return {
+        ...element,
+        ...(sized ? { fontSize: sized } : {}),
+        ...(patch.align ? { textAlign: patch.align } : {}),
+      } as OrderedExcalidrawElement;
+    });
+
+    api.updateScene({ elements: laid, captureUpdate: CaptureUpdateAction.IMMEDIATELY });
+  };
+
+  /** Back to the system paint and system card style. */
   const resetPaint = () => {
     const api = apiRef.current;
     if (!api) return;
@@ -595,9 +666,10 @@ export function Spike({
       if (!selected.has(element.id)) return element;
       const sr = element.customData?.sr as SrData | undefined;
       if (sr) {
-        if (!sr.paint) return element;
+        if (!sr.paint && !sr.style) return element;
         const rest: SrData = { ...sr };
         delete rest.paint;
+        delete rest.style;
         return {
           ...element,
           customData: { ...element.customData, sr: rest },
@@ -609,7 +681,33 @@ export function Spike({
         backgroundColor: "transparent",
       } as OrderedExcalidrawElement;
     });
-    api.updateScene({ elements, captureUpdate: CaptureUpdateAction.IMMEDIATELY });
+    api.updateScene({
+      elements: withStickyInk(elements, selected),
+      captureUpdate: CaptureUpdateAction.IMMEDIATELY,
+    });
+  };
+
+  /** Deletes whichever selection is live: a block, a note, or engine shapes. */
+  const deleteSelection = () => {
+    const api = apiRef.current;
+    if (!api) return;
+    if (selectedItem) {
+      deleteElement(
+        selectedItem.id,
+        selectedItem.sr.status === "proposed" ? "Proposal rejected" : "Element deleted",
+      );
+      return;
+    }
+    const selected = new Set(Object.keys(api.getAppState().selectedElementIds));
+    if (selected.size === 0) return;
+    writeScene(
+      "Selection deleted",
+      api.getSceneElements().map((element) =>
+        selected.has(element.id)
+          ? ({ ...element, isDeleted: true } as OrderedExcalidrawElement)
+          : element,
+      ),
+    );
   };
 
   const applyRelation = (rel: Relation) => {
@@ -672,7 +770,8 @@ export function Spike({
           />
         </Suspense>
         <CursorLayer users={showChecks ? PRESENCE : []} view={view} />
-        <PointerTrail />
+        <PointerTrail active={trailOn} />
+        <CanvasCursor />
       </div>
 
       <header className={styles.roomHead}>
@@ -695,6 +794,21 @@ export function Spike({
             Share
           </button>
         )}
+        <button
+          type="button"
+          className={styles.shareButton}
+          aria-expanded={specOpen}
+          aria-controls="spec-panel"
+          onClick={() => setSpecOpen(!specOpen)}
+        >
+          <PieChart size={14} strokeWidth={1.5} aria-hidden="true" />
+          Spec
+          <span
+            className={styles.specFlag}
+            data-flag={spec.warnings.length > 0}
+            aria-hidden="true"
+          />
+        </button>
         <button
           type="button"
           className={styles.themeToggle}
@@ -768,132 +882,15 @@ export function Spike({
         <button
           type="button"
           className={styles.toolTile}
-          aria-pressed={styleOpen}
-          aria-label="Canvas style"
-          title="Canvas style: paint, width, relation"
-          onClick={() => setStyleOpen(true)}
+          aria-pressed={trailOn}
+          aria-label="Pointer trail mode"
+          title="Pointer trail: a fading ink trail follows the cursor while on"
+          onClick={() => setTrailOn(!trailOn)}
         >
-          <Palette size={18} strokeWidth={1.5} aria-hidden="true" />
+          <Spline size={18} strokeWidth={1.5} aria-hidden="true" />
         </button>
         <span className={styles.zoomReadout}>{Math.round(zoom * 100)}%</span>
       </nav>
-
-      <Dialog
-        open={styleOpen}
-        onOpenChange={setStyleOpen}
-        title="Canvas style"
-        description="Applies to the selection and to the next shape you draw."
-        footer={
-          <Button variant="secondary" onClick={() => setStyleOpen(false)}>
-            Done
-          </Button>
-        }
-      >
-        <div className={styles.styleBody}>
-          <fieldset className={styles.styleGroup}>
-            <legend className={styles.styleLegend}>Stroke</legend>
-            <div className={styles.swatchRow}>
-              {STROKES.map((option) => (
-                <button
-                  key={option.token}
-                  type="button"
-                  className={styles.swatch}
-                  aria-pressed={paint.stroke === option.token}
-                  aria-label={`Stroke ${option.name}`}
-                  onClick={() => applyPaint({ stroke: option.token })}
-                >
-                  <span
-                    className={styles.swatchDot}
-                    style={{ background: readToken(option.token) }}
-                  />
-                  {option.name}
-                </button>
-              ))}
-            </div>
-          </fieldset>
-          <fieldset className={styles.styleGroup}>
-            <legend className={styles.styleLegend}>Fill</legend>
-            <div className={styles.swatchRow}>
-              {FILLS.map((option) => (
-                <button
-                  key={option.token}
-                  type="button"
-                  className={styles.swatch}
-                  aria-pressed={paint.fill === option.token}
-                  aria-label={`Fill ${option.name}`}
-                  onClick={() => applyPaint({ fill: option.token })}
-                >
-                  <span
-                    className={styles.swatchDot}
-                    data-empty={option.token === "--transparent"}
-                    style={{
-                      background:
-                        option.token === "--transparent" ? "transparent" : readToken(option.token),
-                    }}
-                  />
-                  {option.name}
-                </button>
-              ))}
-            </div>
-          </fieldset>
-          <fieldset className={styles.styleGroup}>
-            <legend className={styles.styleLegend}>Custom colour</legend>
-            <div className={styles.colorRow}>
-              <label className={styles.colorField}>
-                <span>Stroke</span>
-                <input
-                  type="color"
-                  value={custom.stroke}
-                  onChange={(event) => paintCustom("stroke", event.target.value)}
-                />
-              </label>
-              <label className={styles.colorField}>
-                <span>Fill</span>
-                <input
-                  type="color"
-                  value={custom.fill}
-                  onChange={(event) => paintCustom("fill", event.target.value)}
-                />
-              </label>
-              <Button size="sm" variant="secondary" onClick={resetPaint}>
-                Reset
-              </Button>
-            </div>
-            <p className={styles.styleHint}>
-              Saved on the element. Blocks, notes and shapes take it; the compiled spec stays
-              colour-free.
-            </p>
-          </fieldset>
-          <fieldset className={styles.styleGroup}>
-            <legend className={styles.styleLegend}>Width</legend>
-            <div className={styles.swatchRow}>
-              {WIDTHS.map((option) => (
-                <button
-                  key={option.value}
-                  type="button"
-                  className={styles.swatch}
-                  aria-pressed={paint.width === option.value}
-                  onClick={() => applyPaint({ width: option.value })}
-                >
-                  <span
-                    className={styles.swatchBar}
-                    style={{ height: option.value }}
-                    aria-hidden="true"
-                  />
-                  {option.name}
-                </button>
-              ))}
-            </div>
-          </fieldset>
-          <Select
-            label="Connector relation"
-            value={relation}
-            onChange={(event) => applyRelation(event.target.value as Relation)}
-            options={RELATIONS.map((value) => ({ value, label: value }))}
-            hint="Used by a new connection and applied to selected connectors."
-          />
-        </div>
-      </Dialog>
 
       <Dialog
         open={shareOpen}
@@ -976,28 +973,28 @@ export function Spike({
         </ul>
       </Dialog>
 
-      {!showChecks && selectedItem?.kind === "block" ? (
-        <BlockInspector
-          key={selectedItem.id}
-          sr={selectedItem.sr}
+      {!showChecks ? (
+        <Inspector
+          selection={selection}
+          paint={paint}
+          custom={custom}
+          relation={relation}
           targets={connectTargets}
-          onPatch={(patch) => patchBlock(selectedItem.id, patch)}
-          onDelete={() =>
-            deleteElement(
-              selectedItem.id,
-              selectedItem.sr.status === "proposed" ? "Proposal rejected" : "Block deleted",
-            )
+          onPatch={(patch) =>
+            selectedItem
+              ? selectedItem.kind === "note"
+                ? patchNote(selectedItem.id, patch.name ?? selectedItem.sr.name ?? "")
+                : patchBlock(selectedItem.id, patch)
+              : undefined
           }
-          onConnect={(toId, rel) => connectBlocks(toId, rel)}
-        />
-      ) : null}
-
-      {!showChecks && selectedItem?.kind === "note" ? (
-        <NoteInspector
-          key={selectedItem.id}
-          sr={selectedItem.sr}
-          onPatch={(name) => patchNote(selectedItem.id, name)}
-          onDelete={() => deleteElement(selectedItem.id, "Note deleted")}
+          onStyle={applyStyle}
+          onPaint={applyPaint}
+          onPaintCustom={paintCustom}
+          onRelation={applyRelation}
+          onDelete={deleteSelection}
+          onConnect={connectBlocks}
+          onReset={resetPaint}
+          onSticky={(token) => paintCustom("fill", readToken(token))}
         />
       ) : null}
 
@@ -1024,7 +1021,9 @@ export function Spike({
         </button>
       </div>
 
+      {specOpen ? (
       <aside
+        id="spec-panel"
         className={[styles.panel, panelExpanded ? styles.panelExpanded : ""]
           .filter(Boolean)
           .join(" ")}
@@ -1305,6 +1304,7 @@ export function Spike({
           </section>
         ) : null}
       </aside>
+      ) : null}
     </main>
   );
 }
@@ -1353,129 +1353,5 @@ function CompositionGauge({ committed, proposed }: { committed: number; proposed
         {total}
       </text>
     </svg>
-  );
-}
-
-function BlockInspector({
-  sr,
-  targets,
-  onPatch,
-  onDelete,
-  onConnect,
-}: {
-  sr: SrData;
-  targets: { value: string; label: string }[];
-  onPatch: (patch: Partial<SrData>) => void;
-  onDelete: () => void;
-  onConnect: (toId: string, rel: Relation) => void;
-}) {
-  const [name, setName] = useState(sr.name ?? "");
-  const [responsibility, setResponsibility] = useState(sr.responsibility ?? "");
-  const [target, setTarget] = useState(targets[0]?.value ?? "");
-  const [rel, setRel] = useState<Relation>("calls");
-  const proposed = sr.status === "proposed";
-  const targetValue = targets.some((option) => option.value === target)
-    ? target
-    : (targets[0]?.value ?? "");
-
-  return (
-    <aside className={styles.inspector} aria-label="Block details">
-      <div className={styles.inspectorHead}>
-        <span className={styles.inspectorType}>{sr.type ?? "block"}</span>
-        <span className={styles.mono}>{proposed ? "proposed" : "committed"}</span>
-      </div>
-      <Input
-        label="Name"
-        value={name}
-        onChange={(event) => setName(event.target.value)}
-        onBlur={() => onPatch({ name: name.trim() || (sr.type ?? "block") })}
-      />
-      <Input
-        label="Responsibility"
-        value={responsibility}
-        onChange={(event) => setResponsibility(event.target.value)}
-        onBlur={() => onPatch({ responsibility })}
-      />
-      <div className={styles.inspectorSection}>
-        <span className={styles.inspectorLabel}>Connection</span>
-        {targets.length === 0 ? (
-          <p className={styles.inspectorHint}>
-            Add another block to connect this one. Deleting a block also removes its connections.
-          </p>
-        ) : (
-          <>
-            <Select
-              label="To block"
-              value={targetValue}
-              onChange={(event) => setTarget(event.target.value)}
-              options={targets}
-            />
-            <Select
-              label="Relation"
-              value={rel}
-              onChange={(event) => setRel(event.target.value as Relation)}
-              options={RELATIONS.map((relation) => ({ value: relation, label: relation }))}
-            />
-            <Button size="sm" variant="secondary" onClick={() => onConnect(targetValue, rel)}>
-              Add connection
-            </Button>
-          </>
-        )}
-      </div>
-      <div className={styles.inspectorActions}>
-        {proposed ? (
-          <>
-            <Button size="sm" onClick={() => onPatch({ status: "committed" })}>
-              Accept
-            </Button>
-            <Button size="sm" variant="secondary" onClick={onDelete}>
-              Reject
-            </Button>
-          </>
-        ) : (
-          <Button size="sm" variant="danger" onClick={onDelete}>
-            Delete block
-          </Button>
-        )}
-      </div>
-    </aside>
-  );
-}
-
-function NoteInspector({
-  sr,
-  onPatch,
-  onDelete,
-}: {
-  sr: SrData;
-  onPatch: (name: string) => void;
-  onDelete: () => void;
-}) {
-  const [text, setText] = useState(sr.name ?? "");
-
-  return (
-    <aside className={styles.inspector} aria-label="Note details">
-      <div className={styles.inspectorHead}>
-        <span className={styles.inspectorType}>Requirement note</span>
-        <span className={styles.mono}>{sr.status}</span>
-      </div>
-      <Textarea
-        label="Requirement"
-        rows={3}
-        maxLength={120}
-        value={text}
-        onChange={(event) => {
-          setText(event.target.value);
-          onPatch(event.target.value);
-        }}
-        onBlur={() => onPatch(text.trim())}
-        hint="One spec line. Empty notes are reported as a warning."
-      />
-      <div className={styles.inspectorActions}>
-        <Button size="sm" variant="danger" onClick={onDelete}>
-          Delete note
-        </Button>
-      </div>
-    </aside>
   );
 }

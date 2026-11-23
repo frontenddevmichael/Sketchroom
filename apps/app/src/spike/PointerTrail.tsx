@@ -6,15 +6,16 @@ type Point = { x: number; y: number; at: number };
 const LIFE = 460;
 
 /**
- * A short ink trail under the pointer, drawn on its own canvas above the
- * engine. It is a read-out of movement, not a second cursor: the native arrow
- * stays the only cursor, and the trail fades within half a second.
+ * A short ink trail under the pointer while the Trail mode is on. It is a
+ * read-out of movement, not a second cursor: the arrow stays the only cursor,
+ * and the trail fades within half a second.
  * Skipped for touch devices and reduced motion.
  */
-export function PointerTrail() {
+export function PointerTrail({ active }: { active: boolean }) {
   const ref = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
+    if (!active) return;
     const canvas = ref.current;
     if (!canvas) return;
     if (matchMedia("(pointer: coarse)").matches) return;
@@ -85,7 +86,7 @@ export function PointerTrail() {
       removeEventListener("pointermove", onMove);
       points.length = 0;
     };
-  }, []);
+  }, [active]);
 
   return <canvas ref={ref} className={styles.trail} aria-hidden="true" />;
 }

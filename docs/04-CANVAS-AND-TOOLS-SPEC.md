@@ -18,8 +18,9 @@ Canvas fills the viewport: `--paper` with `--dot` grid, never glass.
 | Top-left | mark, room name (editable), save-status mono tag | paper |
 | Top-right | collaborator avatars, Share, credits meter | glass pill |
 | Bottom-centre | tool dock with zoom % | glass pill (ref 06) |
-| Right | Spec panel, collapsible | glass sheet |
-| Right-middle | vertical zoom column (ref 04) | glass |
+| Right | element properties rail: content, colour, geometry, type, connector relation, reset/delete (desktop only) | glass sheet |
+| Top-right | Spec panel behind a header button, opens beside the rail | glass sheet |
+| Left-middle | vertical zoom column (ref 04) | glass |
 | Above selection | selection bar: Commit, Ask AI, Comment, Group | glass bar |
 | Bottom-left | undo/redo | glass pill |
 | On block select | properties popover | solid sheet |
@@ -66,6 +67,9 @@ One participant in the room, not a mascot and not separate panels. Its own curso
 - Build order: ship a simple docked pill first; add dragging, docking, cursor movement after the core works.
 - Optional polish: gaze (the dot drifts toward the block it reasons about), small settle on accept, one line of dry status copy. Reduced motion: final state.
 - Decided against: 3D/cartoon avatars.
+
+## 6a. Cursor and trail
+One cursor. The canvas hides the system cursor and draws `CanvasCursor`: the Figma-style arrow with the person's `YOU` tag, positioned from the pointer event itself (no spring, no offset), hidden over text fields so their caret and native cursor return. Collaborators keep the spearhead in `CursorLayer`. The pointer trail is a mode, not a default: the `Spline` dock tile toggles a 460ms fading ink trail on its own canvas; it is off on load and off for coarse pointers and reduced motion.
 
 ## 7. Spec panel
 Section rail: six glyph tabs (Overview, Components, Connections, Screens, Tasks, Export); the label is the accessible name and tooltip, and the active tab is the only black fill in the sheet. The head carries a compile-state chip (Clean, or warnings in `--danger`), never a component count.

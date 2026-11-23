@@ -35,6 +35,19 @@ describe("srSchema", () => {
     expect(srSchema.safeParse({ ...base, paint: { glow: "#fff" } }).success).toBe(false);
   });
 
+  it("accepts element style tokens and rejects raw values", () => {
+    const base = { v: 1, kind: "block", type: "service", status: "committed" } as const;
+    expect(
+      srSchema.safeParse({
+        ...base,
+        style: { radius: "round", border: "bold", textSize: "large", align: "center" },
+      }).success,
+    ).toBe(true);
+    expect(srSchema.safeParse({ ...base, style: { radius: 12 } }).success).toBe(false);
+    expect(srSchema.safeParse({ ...base, style: { border: "2px" } }).success).toBe(false);
+    expect(srSchema.safeParse({ ...base, style: { glow: "high" } }).success).toBe(false);
+  });
+
   it("rejects unknown block types and oversized names", () => {
     expect(
       srSchema.safeParse({ v: 1, kind: "block", type: "microservice", status: "committed" }).success,

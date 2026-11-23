@@ -2,6 +2,32 @@
 
 State of the build after the first session. Nothing here is a claim of completeness.
 
+## Canvas properties, custom cursor and the companion
+
+- The landing (`apps/site`) is deleted by owner decision. There is no marketing
+  surface in this repo any more; every route is product.
+- One cursor on the canvas: `CanvasCursor` draws a Figma-style arrow with a
+  `YOU` tag, positioned straight from the pointer event, and the native cursor
+  is hidden on the canvas. Text fields keep their caret and hide the arrow.
+- The pointer trail is a toolbar mode (`Spline` tile), off by default.
+- Every selection now has a right rail (`Inspector`): content fields, sticky
+  paper colours, fill/stroke/custom hex, radius, border weight, text size,
+  weight and alignment, connector relation, reset and delete. Block and note
+  presentation lives in `sr.style` as token names; the compiler ignores it.
+  Engine shapes get paint and stroke width in the same rail.
+- Spec moved behind a header button and opens beside the rail, not on top of it.
+- Sticky notes are paper: tinted fill, shadow, turned corner, and their engine
+  label ink follows the fill's luminance.
+- `/signin` follows the owner's reference: ink stage on the left, account panel
+  on the right. The stage is the `grokbot-web` avatar (vendored, not a
+  look-alike): gaze follows the pointer, head turns, eyes close while the
+  password field has focus, `writing`/`listening` while typing, `curious` on the
+  submit hover, `working` while pending, `confused` on failure, blink on submit
+  and a spin when clicked. Evidence: `docs/evidence/canvas-properties/`.
+- Known gaps: the rail is desktop-only (`max-width: 60rem` hides it); engine
+  shapes have no radius control; room sync still runs on the local scene (see
+  the Convex section below).
+
 ## Auth entry and the spearhead pointer
 
 - Landing CTAs now enter the product through auth: `Sign in` → `?next=%2F`,
@@ -105,7 +131,7 @@ Credit costs and pack prices, currency, free-tier limits, analytics, AI data-use
 ## Known shortcuts in this session
 
 - No Playwright config or browser install: the registry is transferring at ~16 KiB/s, so a browser download is not realistic here. Visual evidence is captured from the local browser preview instead.
-- `apps/site` is not scaffolded yet, to avoid adding Astro to an install that is already fragile. It belongs to B6.
+- `apps/site` was removed on owner request; B6 landing work is closed.
 - `CONNECTOR_UNCOMMITTED` warning is unreachable while `srSchema` requires `rel` on connectors; either drop the warning or relax the schema when connectors can be drawn untyped in B3.
 
 ## B2 Part 1 spike (canvas gate)

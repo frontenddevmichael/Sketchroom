@@ -17,16 +17,17 @@
   box-sizing: border-box;
   padding: var(--sp-2) var(--sp-3);
   /* Shadows carry the surface; only proposed state draws a dashed hairline. */
-  border: var(--stroke-ghost) solid var(--block-stroke, transparent);
-  border-radius: var(--r-3);
+  border: var(--block-border, var(--stroke-ghost)) solid var(--block-stroke, transparent);
+  border-radius: var(--block-radius, var(--r-3));
   background: var(--block-fill, var(--surface));
   box-shadow: var(--shadow-card);
   color: var(--block-ink, var(--ink));
+  text-align: var(--block-align, left);
   overflow: hidden;
 }
 
 .block[data-status="proposed"] {
-  border: var(--stroke-ghost) dashed var(--block-stroke, var(--hair-strong));
+  border: var(--block-border, var(--stroke-ghost)) dashed var(--block-stroke, var(--hair-strong));
   background: var(--block-fill, transparent);
   box-shadow: none;
 }
@@ -52,8 +53,8 @@
 }
 
 .name {
-  font-size: var(--canvas-fs);
-  font-weight: var(--fw-ui);
+  font-size: var(--block-text-size, var(--canvas-fs));
+  font-weight: var(--block-text-weight, var(--fw-ui));
   line-height: 1.15;
   letter-spacing: var(--track-h);
   white-space: nowrap;
@@ -87,16 +88,36 @@
   background: var(--ink-3);
 }
 
-/* Shadow plane for sticky notes; their text is engine-drawn above this layer. */
+/* Sticky paper: tinted card, soft shadow and a turned corner. Its text is
+   engine-drawn above this layer, so the paper stays purely visual. */
 .note {
   position: absolute;
   top: 0;
   left: 0;
   transform-origin: top left;
-  border-radius: var(--r-3);
-  background: var(--block-fill, var(--tile));
+  border-radius: var(--block-radius, var(--r-1));
+  background: var(--block-fill, var(--sticky-1));
   box-shadow: var(--shadow-card);
   overflow: hidden;
+}
+
+.note::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(160deg, transparent 55%, var(--sticky-fold));
+  pointer-events: none;
+}
+
+/* Turned corner: the bottom-right triangle is a shade darker. */
+.fold {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 0;
+  height: 0;
+  border-block-start: var(--sticky-fold-size) solid var(--sticky-fold);
+  border-inline-start: var(--sticky-fold-size) solid transparent;
 }
 
 .block[data-status="proposed"] .link {

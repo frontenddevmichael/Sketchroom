@@ -46,7 +46,6 @@ Do not stop at the checklist: ask "what would a senior reviewer or a real user s
 ## Repo layout (target)
 ```
 apps/app        product (Vite + React 19 + TS strict)
-apps/site       landing + legal (Astro + React islands; no Excalidraw in this bundle)
 packages/tokens tokens.css (+ fonts)
 packages/ui     primitives, icons, glass, illustrations
 packages/spec   spec compiler (pure TS, shared client/server)

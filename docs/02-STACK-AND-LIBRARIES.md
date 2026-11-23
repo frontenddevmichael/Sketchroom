@@ -6,7 +6,6 @@ Rule: pin exact versions at install, check each library's changelog for your Rea
 | Need | Choice | Notes |
 |---|---|---|
 | App | React 19, Vite, TypeScript strict, React Router | apps/app |
-| Landing | Astro + React islands | apps/site; keeps Excalidraw out of the landing bundle, best LCP/SEO |
 | Workspace | pnpm workspaces | apps/*, packages/* |
 | Backend | Convex + Convex Auth | read `convex/_generated/ai/guidelines.md` |
 | Convex components (V) | `@convex-dev/rate-limiter` (0.2/0.3 line), `@convex-dev/presence` (0.4.0), `@convex-dev/crons`, `@convex-dev/resend`, `@convex-dev/workpool` | official list at convex.dev/components; each has a SKILL.md next to its page that you should read |
@@ -29,11 +28,7 @@ Radix UI primitives (Dialog, Popover, DropdownMenu, Tooltip, Tabs, Accordion, Sw
 ## Motion (scope is defined here; do not exceed it)
 | Library | Used for | Not for |
 |---|---|---|
-| `gsap` (V: all plugins free) with ScrollTrigger, SplitText | landing only: hero reveal, letter-by-letter section headlines, fragment float, numbered column reveals, ink-section transition | product UI |
-| `lenis` | landing smooth scroll, synced to ScrollTrigger | product UI |
 | `motion` (the framer-motion successor; `motion/react`) | product UI: panel enter/exit, collaborator pill, toasts, layout shifts, commit moment | landing scroll effects |
-| custom canvas 2D | PixelField (landing hero) | anything else |
-Budgets: landing JS for motion under 60 KB gzip excluding Lenis/GSAP core justification; all motion off under reduced motion; no scroll-jacking; 60 fps on a mid-range Android phone.
 
 ## Charts
 One small custom SVG line chart component (solid = actual, dashed = projected) to keep the dashed/solid grammar exact. Fall back to `visx` only if a second chart type is needed.

@@ -1,0 +1,203 @@
+/* Right rail: the element's own toolbar. Figma-style, always in the same lane. */
+.rail {
+  position: absolute;
+  top: var(--sp-3);
+  right: var(--sp-3);
+  bottom: var(--sp-3);
+  width: min(var(--inspector-w), calc(100vw - var(--sp-6)));
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: var(--sp-3);
+  overflow: auto;
+  border: var(--stroke-ghost) solid var(--glass-border);
+  border-radius: var(--r-3);
+  background: var(--glass-fill);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  box-shadow: var(--shadow-float);
+  z-index: var(--z-panel);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--fs-body);
+  font-weight: var(--fw-ui);
+  letter-spacing: var(--track-h);
+  text-transform: capitalize;
+}
+
+.state {
+  margin-inline-start: auto;
+  font-family: var(--font-mono);
+  font-size: var(--fs-tag);
+  letter-spacing: var(--track-eyebrow);
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding-block-start: var(--sp-3);
+  border-block-start: var(--stroke-ghost) solid var(--hair);
+}
+
+.sectionTitle {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-tag);
+  font-weight: var(--fw-display);
+  letter-spacing: var(--track-eyebrow);
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+.label {
+  font-family: var(--font-mono);
+  font-size: var(--fs-tag);
+  letter-spacing: var(--track-eyebrow);
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.hint {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+  line-height: 1.4;
+}
+
+.segmented {
+  display: flex;
+  gap: var(--sp-1);
+  padding: var(--sp-1);
+  border-radius: var(--r-2);
+  background: var(--tint);
+}
+
+.segment {
+  flex: 1;
+  min-height: var(--sp-8);
+  padding-inline: var(--sp-1);
+  border-radius: var(--r-1);
+  color: var(--ink-2);
+  font-family: var(--font-sans);
+  font-size: var(--fs-tag);
+  transition:
+    background var(--t-fast) var(--ease-out),
+    color var(--t-fast) var(--ease-out);
+}
+
+.segment:hover {
+  color: var(--ink);
+}
+
+.segment[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-sheet);
+}
+
+.swatchRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1);
+}
+
+.swatch {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  min-height: var(--sp-8);
+  padding-inline: var(--sp-2);
+  border: var(--stroke-ghost) solid var(--hair);
+  border-radius: var(--r-pill);
+  color: var(--ink-2);
+  font-size: var(--fs-tag);
+}
+
+.swatch[aria-pressed="true"] {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.chip {
+  width: var(--sp-3);
+  height: var(--sp-3);
+  border-radius: var(--r-pill);
+  box-shadow: inset 0 0 0 var(--stroke-ghost) var(--hair-strong);
+}
+
+.chip[data-empty="true"] {
+  background: transparent;
+}
+
+.bar {
+  width: var(--sp-4);
+  background: var(--ink);
+  border-radius: var(--r-pill);
+}
+
+.colorRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-2);
+}
+
+.colorField {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-1);
+  padding: var(--sp-1) var(--sp-2);
+  border: var(--stroke-ghost) solid var(--hair);
+  border-radius: var(--r-1);
+  font-size: var(--fs-tag);
+  color: var(--ink-2);
+}
+
+.colorField input {
+  width: var(--sp-6);
+  height: var(--sp-6);
+  border: none;
+  padding: 0;
+  background: none;
+}
+
+/* Phones: the canvas is the product; the rail would cover it, so it waits
+   for the desktop breakpoint. */
+@media (max-width: 60rem) {
+  .rail {
+    display: none;
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin-block-start: auto;
+  padding-block-start: var(--sp-3);
+  border-block-start: var(--stroke-ghost) solid var(--hair);
+}

@@ -27,6 +27,23 @@ export const paintSchema = z
     fill: paintValueSchema.optional(),
   })
   .strict();
+
+/** Presentation choices for an element's card. Token names, never raw values. */
+export const ELEMENT_RADII = ["square", "soft", "card", "round"] as const;
+export const ELEMENT_BORDERS = ["hairline", "regular", "bold"] as const;
+export const ELEMENT_TEXT_SIZES = ["tag", "small", "body", "large"] as const;
+export const ELEMENT_TEXT_WEIGHTS = ["regular", "medium"] as const;
+export const ELEMENT_ALIGN = ["left", "center", "right"] as const;
+
+export const styleSchema = z
+  .object({
+    radius: z.enum(ELEMENT_RADII).optional(),
+    border: z.enum(ELEMENT_BORDERS).optional(),
+    textSize: z.enum(ELEMENT_TEXT_SIZES).optional(),
+    textWeight: z.enum(ELEMENT_TEXT_WEIGHTS).optional(),
+    align: z.enum(ELEMENT_ALIGN).optional(),
+  })
+  .strict();
 export const relationSchema = z.enum(RELATIONS);
 export const statusSchema = z.enum(["committed", "proposed"]);
 
@@ -43,9 +60,10 @@ export const srSchema = z
     status: statusSchema,
     proposalId: z.string().max(64).optional(),
     rel: relationSchema.optional(),
-    // Presentation only: the compiler never reads it, so colour cannot change
-    // what an agent is told to build.
+    // Presentation only: the compiler never reads these, so styling cannot
+    // change what an agent is told to build.
     paint: paintSchema.optional(),
+    style: styleSchema.optional(),
   })
   .superRefine((value, ctx) => {
     if (value.kind === "block" && !value.type) {
@@ -72,6 +90,7 @@ export const srSchema = z
   });
 
 export type SrData = z.infer<typeof srSchema>;
+export type SrStyle = z.infer<typeof styleSchema>;
 export type BlockType = z.infer<typeof blockTypeSchema>;
 export type Relation = z.infer<typeof relationSchema>;
 

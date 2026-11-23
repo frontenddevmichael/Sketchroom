@@ -38,9 +38,6 @@ Every addition needs one line here: name, pinned version (the lockfile is the pi
 
 | Package | Version | Why | Size (gzip, approx.) |
 | --- | --- | --- | --- |
-| astro | 5.16.6 | Static site for landing and legal pages; no app code in this bundle | build-time |
-| @astrojs/react | 4.4.2 | Renders the locked logo component on the server; no hydration bundle on the page | build-time |
-| gsap | 3.13.0 | ScrollTrigger reveals for landing sections, transform only | ~24 kB |
 | lenis | 1.3.11 | Smooth scrolling, disabled under reduced motion | ~4 kB |
 
 ## Build and quality
@@ -63,7 +60,7 @@ Every addition needs one line here: name, pinned version (the lockfile is the pi
 
 The presence component, Resend, Paystack and the AI provider arrive with the credentials that make them usable and get their line here first. OAuth (GitHub, Google) is part of the auth library already installed but stays switched off until its client ids exist.
 
-The landing's WebGL storyline is written against the raw `WebGLRenderingContext` (about a page of GLSL in `apps/site/src/scripts/story.ts`), so no 3D library was added: Three.js/R3F stay rejected, and the shader adds no bundle dependency.
+| grokbot-web | 0.1.0 (vendored) | The auth companion: Grok Bot avatar engine (39 states, 25 expressions, gaze/blink/spring math), BSD-3-Clause, a Canvas 2D port of nasawz/GrokBot. Not published to npm and the GitHub tarball ships no build, so its compiled ES module is vendored under `apps/app/src/vendor/grokbot/` with the upstream LICENSE; no runtime dependency, no new supply-chain surface. Consumed through `AuthBot`, never drawn by hand | ~98 kB unminified, its own lazy chunk |
 
 ## Explicitly rejected
 

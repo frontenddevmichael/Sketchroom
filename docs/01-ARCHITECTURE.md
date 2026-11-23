@@ -3,7 +3,7 @@
 Verified facts are marked (V). Items marked (SPIKE) must be proven in code before building on them.
 
 ## 1. Stack summary
-React 19 + Vite + TypeScript strict (apps/app); Astro + React islands (apps/site); Convex (database, functions, http, crons, file storage); Convex Auth; Convex components: rate-limiter, presence, crons, resend, workpool (all official, listed on convex.dev/components) (V); Excalidraw 0.18 npm component, MIT (V); Paystack for payments; AI provider behind an interface (default Gemini via OpenAI-compatible endpoint, swappable). See `02-STACK-AND-LIBRARIES.md`.
+React 19 + Vite + TypeScript strict (apps/app); Convex (database, functions, http, crons, file storage); Convex Auth; Convex components: rate-limiter, presence, crons, resend, workpool (all official, listed on convex.dev/components) (V); Excalidraw 0.18 npm component, MIT (V); Paystack for payments; AI provider behind an interface (default Gemini via OpenAI-compatible endpoint, swappable). See `02-STACK-AND-LIBRARIES.md`.
 
 ## 2. Data model (Convex tables)
 All tables use Convex validators. `ts` = ms epoch number.

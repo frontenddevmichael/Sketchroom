@@ -9,203 +9,64 @@
   color: var(--ink);
 }
 
-/* One sheet, two planes. Shadow instead of a border. */
+/* One sheet, two planes: the ink stage and the account panel. */
 .sheet {
   width: min(var(--col), 100%);
   display: grid;
-  grid-template-columns: 1.12fr 0.88fr;
-  min-height: min(40rem, calc(100dvh - var(--sp-12)));
+  grid-template-columns: 0.92fr 1.08fr;
+  min-height: min(44rem, calc(100dvh - var(--sp-12)));
   background: var(--surface);
   border-radius: var(--r-bento);
   box-shadow: var(--shadow-card);
   overflow: clip;
 }
 
-/* Left: the canvas board. */
-.board {
+/* Left: ink plane. The bot inverts against it. */
+.stage {
   display: flex;
   flex-direction: column;
   gap: var(--sp-4);
-  padding: var(--sp-6);
-  background: var(--paper);
-  background-image: var(--canvas-dot);
-  background-size: var(--canvas-dot-size);
+  padding: var(--sp-8);
+  background: var(--ink);
+  color: var(--paper);
 }
 
-.boardHead {
+.stageHead,
+.stageFoot {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--sp-4);
-}
-
-.eyebrow {
-  display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--sp-2);
+  justify-content: space-between;
+}
+
+.stageFoot {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-3);
+}
+
+.stageTag {
   font-family: var(--font-mono);
   font-size: var(--fs-tag);
   letter-spacing: var(--track-eyebrow);
   text-transform: uppercase;
-  color: var(--ink-2);
+  color: color-mix(in srgb, var(--paper) 62%, transparent);
 }
 
-.scene {
+.stageBot {
   flex: 1;
-  width: 100%;
+  display: grid;
+  place-items: center;
   min-height: 0;
 }
 
-.crosshairs path {
-  fill: none;
-  stroke: var(--hair-strong);
-  stroke-width: var(--stroke-ghost);
-}
-
-.proposedCard {
-  fill: none;
-  stroke: var(--ink-3);
-  stroke-width: var(--stroke);
-  stroke-dasharray: var(--dash);
-}
-
-.cardShadow {
-  fill: var(--hair);
-}
-
-.committedCard {
-  fill: var(--surface);
-}
-
-.sceneGlyph rect,
-.sceneGlyph path {
-  fill: none;
-  stroke: var(--ink);
-  stroke-width: var(--stroke);
-  stroke-linecap: round;
-}
-
-.connDashed {
-  fill: none;
-  stroke: var(--ink-3);
-  stroke-width: var(--stroke);
-  stroke-dasharray: var(--dash);
-}
-
-.connSolid {
-  fill: none;
-  stroke: var(--ink);
-  stroke-width: var(--stroke);
-  stroke-linejoin: round;
-}
-
-.relPill {
-  fill: var(--surface);
-}
-
-.relText {
-  fill: var(--ink-2);
-  font-family: var(--font-mono);
-  font-size: var(--fs-tag);
-  letter-spacing: var(--track-eyebrow);
-  text-anchor: middle;
-}
-
-.arc {
-  fill: none;
-  stroke: var(--ink-2);
-  stroke-width: var(--stroke);
-  stroke-linecap: round;
-}
-
-.arcFar {
-  opacity: 0.4;
-}
-
-.spear {
-  fill: var(--ink);
-  stroke: var(--paper);
-  stroke-width: var(--stroke-ghost);
-  stroke-linejoin: round;
-}
-
-.spearOutlined {
-  fill: none;
-  stroke: var(--ink-2);
-  stroke-width: var(--stroke);
-  stroke-linejoin: round;
-}
-
-.tag {
-  fill: var(--ink);
-}
-
-.tagText {
-  fill: var(--surface);
-  font-family: var(--font-mono);
-  font-size: var(--fs-tag);
-  letter-spacing: var(--track-eyebrow);
-  text-anchor: middle;
-}
-
-.specStrip {
-  fill: none;
-  stroke: var(--hair-strong);
-  stroke-width: var(--stroke-ghost);
-  stroke-dasharray: var(--dash);
-}
-
-.sceneTag {
-  fill: var(--ink-3);
-  font-family: var(--font-mono);
-  font-size: var(--fs-tag);
-  letter-spacing: var(--track-eyebrow);
-}
-
-.sceneName {
-  fill: var(--ink);
-  font-family: var(--font-sans);
-  font-size: var(--fs-lead);
-  font-weight: var(--fw-ui);
-  letter-spacing: var(--track-h);
-}
-
-.sceneMeta {
-  fill: var(--ink-3);
-  font-family: var(--font-mono);
-  font-size: var(--fs-tag);
-  letter-spacing: var(--track-eyebrow);
-}
-
-.boardFoot {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sp-4);
-}
-
-.key {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sp-2);
-  font-family: var(--font-mono);
-  font-size: var(--fs-tag);
-  letter-spacing: var(--track-eyebrow);
-  text-transform: uppercase;
-  color: var(--ink-2);
-}
-
-.keyDashed,
-.keySolid {
-  width: var(--sp-4);
-  height: var(--sp-2);
-}
-
-.keyDashed {
-  border-block-start: var(--stroke) dashed var(--ink-3);
-}
-
-.keySolid {
-  border-block-start: var(--stroke) solid var(--ink);
+.stageLine {
+  margin: 0;
+  max-width: 22rem;
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+  color: color-mix(in srgb, var(--paper) 78%, transparent);
 }
 
 /* Right: the account panel. */
@@ -217,16 +78,48 @@
   background: var(--surface);
 }
 
+.panelTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+}
+
 .brand {
+  display: inline-flex;
   color: var(--ink);
-  align-self: flex-start;
+}
+
+.topLink {
+  color: var(--ink);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-ui);
+  text-decoration: none;
+  padding: var(--sp-1) var(--sp-2);
+  border-radius: var(--r-1);
+}
+
+.topLink:hover {
+  background: var(--tint);
+}
+
+.head,
+.form,
+.providers,
+.divider,
+.legal,
+.status {
+  width: 100%;
+  max-width: 24rem;
+  margin-inline: auto;
 }
 
 .head {
   display: flex;
   flex-direction: column;
   gap: var(--sp-2);
-  margin-block-start: var(--sp-2);
+  margin-block-start: var(--sp-6);
+  text-align: center;
 }
 
 .title {
@@ -234,7 +127,7 @@
   font-size: var(--fs-h3);
   font-weight: var(--fw-display);
   letter-spacing: var(--track-h);
-  line-height: 1.1;
+  line-height: 1.15;
 }
 
 .lead {
@@ -244,84 +137,25 @@
   line-height: 1.5;
 }
 
-.modeSwitch {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--sp-1);
-  padding: var(--sp-1);
-  background: var(--tile);
-  border-radius: var(--r-pill);
-}
-
-.modeLink {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: var(--control-h);
-  border-radius: var(--r-pill);
-  color: var(--ink-2);
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-ui);
-  text-decoration: none;
-  transition: background var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out);
-}
-
-.modeLink[aria-current="true"] {
-  background: var(--ink);
-  color: var(--on-ink);
-}
-
-.providers {
+.form {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-2);
+  gap: var(--sp-3);
 }
 
-.provider {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-3);
-  width: 100%;
-  min-height: var(--target);
-  padding-inline: var(--sp-4);
-  border: none;
-  border-radius: var(--r-pill);
+.submit {
+  justify-content: center;
+  margin-block-start: var(--sp-1);
+}
+
+.status {
+  margin: 0;
+  padding: var(--sp-3);
+  border-radius: var(--r-2);
   background: var(--tile);
   color: var(--ink-2);
-  font-family: var(--font-sans);
   font-size: var(--fs-sm);
-  font-weight: var(--fw-ui);
-  text-align: start;
-}
-
-.provider:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-}
-
-.providerMark {
-  display: inline-grid;
-  place-items: center;
-  width: var(--sp-4);
-  height: var(--sp-4);
-  border-radius: var(--r-1);
-  background: var(--surface);
-  color: var(--ink-2);
-  font-family: var(--font-mono);
-  font-size: var(--fs-tag);
-  font-weight: var(--fw-ui);
-}
-
-.providerLabel {
-  flex: 1;
-}
-
-.providerState {
-  font-family: var(--font-mono);
-  font-size: var(--fs-tag);
-  letter-spacing: var(--track-eyebrow);
-  text-transform: uppercase;
-  color: var(--ink-3);
+  line-height: 1.45;
 }
 
 .divider {
@@ -339,55 +173,69 @@
 .divider::after {
   content: "";
   flex: 1;
-  border-block-start: var(--stroke-ghost) dashed var(--hair-strong);
+  border-block-start: var(--stroke-ghost) solid var(--hair-strong);
 }
 
-.form {
+.providers {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-3);
+  gap: var(--sp-2);
 }
 
-.submit {
-  justify-content: center;
-}
-
-.status {
-  margin: 0;
-  padding: var(--sp-3);
+.provider {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  width: 100%;
+  min-height: var(--control-h);
+  padding-inline: var(--sp-4);
+  border: var(--stroke-ghost) solid var(--hair-strong);
   border-radius: var(--r-2);
-  background: var(--tile);
-  color: var(--ink-2);
-  font-size: var(--fs-sm);
-  line-height: 1.45;
-}
-
-.switchNote {
-  margin: 0;
-  color: var(--ink-2);
-  font-size: var(--fs-sm);
-}
-
-.switchLink {
+  background: var(--surface);
   color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--fs-sm);
   font-weight: var(--fw-ui);
-  text-decoration: underline;
-  text-underline-offset: var(--sp-1);
+  text-align: start;
+}
+
+.provider:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.providerMark {
+  display: inline-grid;
+  place-items: center;
+  width: var(--sp-4);
+  height: var(--sp-4);
+  font-family: var(--font-sans);
+  font-size: var(--fs-body);
+  font-weight: var(--fw-ui);
+}
+
+.providerLabel {
+  flex: 1;
+}
+
+.providerState {
+  font-family: var(--font-mono);
+  font-size: var(--fs-tag);
+  letter-spacing: var(--track-eyebrow);
+  text-transform: uppercase;
+  color: var(--ink-3);
 }
 
 .legal {
-  margin-block-start: auto;
-  padding-block-start: var(--sp-3);
-  border-block-start: var(--stroke-ghost) dashed var(--hair-strong);
-  margin-inline: 0;
-  margin-bottom: 0;
+  margin-block: auto 0;
+  padding-block-start: var(--sp-4);
   color: var(--ink-2);
-  font-size: var(--fs-sm);
-  line-height: 1.45;
+  font-size: var(--fs-tag);
+  line-height: 1.5;
+  text-align: center;
 }
 
-/* Tablet and phone: no room for two planes, so the form becomes one centred
-   column on the dotted paper. The board's diagram is desktop-only. */
+/* Tablet and phone: the stage becomes a short band above the form. */
 @media (max-width: 60rem) {
   .page {
     padding: var(--sp-4);
@@ -395,28 +243,31 @@
   }
 
   .sheet {
-    display: block;
+    display: flex;
+    flex-direction: column;
     min-height: calc(100dvh - var(--sp-8));
-    background: transparent;
-    border-radius: 0;
-    box-shadow: none;
+    border-radius: var(--r-3);
   }
 
-  .board {
+  .stage {
+    gap: var(--sp-3);
+    padding: var(--sp-4);
+  }
+
+  .stageBot {
+    min-height: 10rem;
+  }
+
+  .stageFoot {
     display: none;
   }
 
   .panel {
-    width: 100%;
-    max-width: 28rem;
-    min-height: calc(100dvh - var(--sp-8));
-    margin-inline: auto;
-    padding: var(--sp-4) 0 var(--sp-8);
-    justify-content: center;
-    background: transparent;
+    flex: 1;
+    padding: var(--sp-6) var(--sp-4) var(--sp-8);
   }
 
-  .legal {
-    margin-block-start: var(--sp-4);
+  .head {
+    margin-block-start: var(--sp-3);
   }
 }
