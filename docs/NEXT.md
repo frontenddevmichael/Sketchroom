@@ -2,6 +2,25 @@
 
 State of the build after the first session. Nothing here is a claim of completeness.
 
+## Auth entry and the spearhead pointer
+
+- Landing CTAs now enter the product through auth: `Sign in` → `?next=%2F`,
+  `Start sketching` → `?mode=create&next=%2F`, `Buy credits` → `?next=%2Fcredits`.
+  The app reads `mode`/`next`, rejects off-site `next` values, and the shell's
+  Sign in link carries the current path. Origin comes from `PUBLIC_APP_ORIGIN`
+  (dev fallback `http://localhost:5173`), so the old `/app` 404 is gone locally.
+- `/signin` rebuilt as a two-pane sheet: canvas board on the left, account panel
+  (mode switch, provider rows, email code, continue-without-account) on the right.
+  See `docs/evidence/auth-entry/`.
+- Provider rows are deliberately disabled until `AUTH_GITHUB_ID/SECRET`,
+  `AUTH_GOOGLE_ID/SECRET` and `RESEND_API_KEY` exist in the Convex environment;
+  no Convex Auth tables, `auth.config.ts` or client provider are wired yet, so
+  sign-in cannot complete and the skip link says nothing is saved.
+- The pointer is a spearhead everywhere it is drawn: remote presence
+  (`CursorLayer`), the in-room canvas pointer (`CanvasPointer`, replaced only in
+  the plain-arrow state), the landing custom cursor, hero/film scene cursors and
+  the bento orbit cursors.
+
 ## Convex deployment (replaced)
 
 - The app now points at `dev:quick-cricket-301` (project `sketchroom-fe257`,

@@ -1,7 +1,8 @@
 import { useEffect, type ReactNode } from "react";
-import { NavLink } from "react-router-dom";
+import { NavLink, useLocation } from "react-router-dom";
 import { CreditMeter, Logo } from "@sketchroom/ui";
 import { Archive, CreditCard, LayoutGrid, Search, Settings, Share2 } from "lucide-react";
+import { applyTheme } from "./theme";
 import styles from "./appshell.module.css";
 
 const NAV = [
@@ -12,19 +13,10 @@ const NAV = [
   { to: "/settings", label: "Settings", Icon: Settings },
 ];
 
-function applyTheme() {
-  const requested = new URLSearchParams(window.location.search).get("theme");
-  const stored = localStorage.getItem("sr-theme");
-  const preference = requested === "dark" || requested === "light" ? requested : stored;
-  const dark =
-    preference === "dark" ||
-    (preference !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
-  document.documentElement.dataset.theme = dark ? "dark" : "light";
-  document.documentElement.style.colorScheme = dark ? "dark" : "light";
-}
-
 export function AppShell({ children }: { children: ReactNode }) {
   useEffect(applyTheme, []);
+  const { pathname } = useLocation();
+  const signInHref = `/signin?next=${encodeURIComponent(pathname)}`;
   return (
     <div className={styles.shell}>
       <aside className={styles.sidebar} aria-label="Workspace">
@@ -34,7 +26,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
         <div className={styles.account}>
           <span className={styles.accountName}>Not signed in</span>
-          <NavLink to="/signin" className={styles.accountAction}>
+          <NavLink to={signInHref} className={styles.accountAction}>
             Sign in
           </NavLink>
         </div>

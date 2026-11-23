@@ -1,11 +1,12 @@
 import { CollaboratorIcon } from "@sketchroom/ui";
+import { SPEAR_PATH } from "./cursor-shape";
 import styles from "./cursor-layer.module.css";
 
 /**
- * Remote cursors, drawn by us (docs/04 section 9): arrow + name tag + arcs.
+ * Remote cursors, drawn by us (docs/04 section 9): spearhead + name tag + arcs.
  * The engine's own renderer colours cursors from a hashed hue and ignores
  * `collaborator.color`, so presence is monochrome here and differs by grey
- * step and arrow style instead.
+ * step and weight instead.
  */
 
 export type CursorStyle = "solid" | "outlined" | "hatched" | "dotted";
@@ -50,7 +51,7 @@ export function CursorLayer({ users, view }: { users: readonly PresenceUser[]; v
             data-state={user.state}
             style={{ transform: `translate(${left}px, ${top}px)` }}
           >
-            <svg className={styles.pointer} viewBox="0 0 12 15">
+            <svg className={styles.pointer} viewBox="0 0 16 16">
               {user.style === "hatched" ? (
                 <defs>
                   <pattern id={hatchId} width="2" height="2" patternUnits="userSpaceOnUse">
@@ -59,7 +60,7 @@ export function CursorLayer({ users, view }: { users: readonly PresenceUser[]; v
                 </defs>
               ) : null}
               <path
-                d="M1 1 L1 12.4 L4.3 9.5 L6.6 13.8 L8.5 12.9 L6.2 8.7 L10.6 8.1 Z"
+                d={SPEAR_PATH}
                 fill={fill}
                 stroke={user.style === "solid" || user.style === "hatched" ? "none" : "currentColor"}
                 strokeWidth="0.8"

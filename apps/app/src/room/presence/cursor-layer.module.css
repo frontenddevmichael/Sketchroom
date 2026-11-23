@@ -29,12 +29,12 @@
   opacity: 0.45;
 }
 
+/* The tip sits on the pointer coordinate: no offset, no centring. */
 .pointer {
-  width: var(--sp-3);
+  width: var(--sp-4);
   height: var(--sp-4);
   flex: none;
-  margin-top: calc(var(--sp-3) * -1);
-  margin-left: calc(var(--sp-3) * -0.5);
+  filter: drop-shadow(0 var(--stroke-ghost) 0 var(--surface));
 }
 
 .tag {

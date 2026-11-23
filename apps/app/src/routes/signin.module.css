@@ -1,52 +1,333 @@
 .page {
   min-height: 100dvh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--sp-8);
+  display: grid;
+  place-items: center;
   padding: var(--sp-6);
   background: var(--paper);
+  background-image: var(--canvas-dot);
+  background-size: var(--canvas-dot-size);
   color: var(--ink);
+}
+
+/* One sheet, two planes. Shadow instead of a border. */
+.sheet {
+  width: min(var(--col), 100%);
+  display: grid;
+  grid-template-columns: 1.12fr 0.88fr;
+  min-height: min(40rem, calc(100dvh - var(--sp-12)));
+  background: var(--surface);
+  border-radius: var(--r-bento);
+  box-shadow: var(--shadow-card);
+  overflow: clip;
+}
+
+/* Left: the canvas board. */
+.board {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  padding: var(--sp-6);
+  background: var(--paper);
+  background-image: var(--canvas-dot);
+  background-size: var(--canvas-dot-size);
+}
+
+.boardHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-tag);
+  letter-spacing: var(--track-eyebrow);
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.scene {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+}
+
+.crosshairs path {
+  fill: none;
+  stroke: var(--hair-strong);
+  stroke-width: var(--stroke-ghost);
+}
+
+.proposedCard {
+  fill: none;
+  stroke: var(--ink-3);
+  stroke-width: var(--stroke);
+  stroke-dasharray: var(--dash);
+}
+
+.cardShadow {
+  fill: var(--hair);
+}
+
+.committedCard {
+  fill: var(--surface);
+}
+
+.sceneGlyph rect,
+.sceneGlyph path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: var(--stroke);
+  stroke-linecap: round;
+}
+
+.connDashed {
+  fill: none;
+  stroke: var(--ink-3);
+  stroke-width: var(--stroke);
+  stroke-dasharray: var(--dash);
+}
+
+.connSolid {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: var(--stroke);
+  stroke-linejoin: round;
+}
+
+.relPill {
+  fill: var(--surface);
+}
+
+.relText {
+  fill: var(--ink-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-tag);
+  letter-spacing: var(--track-eyebrow);
+  text-anchor: middle;
+}
+
+.arc {
+  fill: none;
+  stroke: var(--ink-2);
+  stroke-width: var(--stroke);
+  stroke-linecap: round;
+}
+
+.arcFar {
+  opacity: 0.4;
+}
+
+.spear {
+  fill: var(--ink);
+  stroke: var(--paper);
+  stroke-width: var(--stroke-ghost);
+  stroke-linejoin: round;
+}
+
+.spearOutlined {
+  fill: none;
+  stroke: var(--ink-2);
+  stroke-width: var(--stroke);
+  stroke-linejoin: round;
+}
+
+.tag {
+  fill: var(--ink);
+}
+
+.tagText {
+  fill: var(--surface);
+  font-family: var(--font-mono);
+  font-size: var(--fs-tag);
+  letter-spacing: var(--track-eyebrow);
+  text-anchor: middle;
+}
+
+.specStrip {
+  fill: none;
+  stroke: var(--hair-strong);
+  stroke-width: var(--stroke-ghost);
+  stroke-dasharray: var(--dash);
+}
+
+.sceneTag {
+  fill: var(--ink-3);
+  font-family: var(--font-mono);
+  font-size: var(--fs-tag);
+  letter-spacing: var(--track-eyebrow);
+}
+
+.sceneName {
+  fill: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--fs-lead);
+  font-weight: var(--fw-ui);
+  letter-spacing: var(--track-h);
+}
+
+.sceneMeta {
+  fill: var(--ink-3);
+  font-family: var(--font-mono);
+  font-size: var(--fs-tag);
+  letter-spacing: var(--track-eyebrow);
+}
+
+.boardFoot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-4);
+}
+
+.key {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-tag);
+  letter-spacing: var(--track-eyebrow);
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.keyDashed,
+.keySolid {
+  width: var(--sp-4);
+  height: var(--sp-2);
+}
+
+.keyDashed {
+  border-block-start: var(--stroke) dashed var(--ink-3);
+}
+
+.keySolid {
+  border-block-start: var(--stroke) solid var(--ink);
+}
+
+/* Right: the account panel. */
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  padding: var(--sp-8);
+  background: var(--surface);
 }
 
 .brand {
   color: var(--ink);
+  align-self: flex-start;
 }
 
-.card {
-  width: min(28rem, 100%);
+.head {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-4);
+  gap: var(--sp-2);
+  margin-block-start: var(--sp-2);
 }
 
 .title {
+  margin: 0;
   font-size: var(--fs-h3);
+  font-weight: var(--fw-display);
   letter-spacing: var(--track-h);
+  line-height: 1.1;
 }
 
-.help {
+.lead {
+  margin: 0;
   color: var(--ink-2);
   font-size: var(--fs-sm);
+  line-height: 1.5;
+}
+
+.modeSwitch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-1);
+  padding: var(--sp-1);
+  background: var(--tile);
+  border-radius: var(--r-pill);
+}
+
+.modeLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--control-h);
+  border-radius: var(--r-pill);
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-ui);
+  text-decoration: none;
+  transition: background var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out);
+}
+
+.modeLink[aria-current="true"] {
+  background: var(--ink);
+  color: var(--on-ink);
 }
 
 .providers {
   display: flex;
   flex-direction: column;
   gap: var(--sp-2);
-  margin-block-start: var(--sp-4);
 }
 
 .provider {
-  justify-content: center;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  width: 100%;
+  min-height: var(--target);
+  padding-inline: var(--sp-4);
+  border: none;
+  border-radius: var(--r-pill);
+  background: var(--tile);
+  color: var(--ink-2);
+  font-family: var(--font-sans);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-ui);
+  text-align: start;
+}
+
+.provider:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.providerMark {
+  display: inline-grid;
+  place-items: center;
+  width: var(--sp-4);
+  height: var(--sp-4);
+  border-radius: var(--r-1);
+  background: var(--surface);
+  color: var(--ink-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-tag);
+  font-weight: var(--fw-ui);
+}
+
+.providerLabel {
+  flex: 1;
+}
+
+.providerState {
+  font-family: var(--font-mono);
+  font-size: var(--fs-tag);
+  letter-spacing: var(--track-eyebrow);
+  text-transform: uppercase;
+  color: var(--ink-3);
 }
 
 .divider {
   display: flex;
   align-items: center;
   gap: var(--sp-3);
-  margin-block: var(--sp-4);
   color: var(--ink-2);
   font-family: var(--font-mono);
   font-size: var(--fs-tag);
@@ -58,8 +339,7 @@
 .divider::after {
   content: "";
   flex: 1;
-  height: var(--stroke-ghost);
-  background: var(--hair);
+  border-block-start: var(--stroke-ghost) dashed var(--hair-strong);
 }
 
 .form {
@@ -72,8 +352,72 @@
   justify-content: center;
 }
 
-.legal {
-  margin-block-start: var(--sp-2);
+.status {
+  margin: 0;
+  padding: var(--sp-3);
+  border-radius: var(--r-2);
+  background: var(--tile);
   color: var(--ink-2);
   font-size: var(--fs-sm);
+  line-height: 1.45;
+}
+
+.skipBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  margin-block-start: auto;
+  padding-block-start: var(--sp-3);
+  border-block-start: var(--stroke-ghost) dashed var(--hair-strong);
+}
+
+.skip {
+  color: var(--ink);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-ui);
+  text-decoration: underline;
+  text-underline-offset: var(--sp-1);
+}
+
+.skipNote,
+.legal {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+}
+
+/* Tablet and phone: no room for two planes, so the form becomes one centred
+   column on the dotted paper. The board's diagram is desktop-only. */
+@media (max-width: 60rem) {
+  .page {
+    padding: var(--sp-4);
+    place-items: stretch;
+  }
+
+  .sheet {
+    display: block;
+    min-height: calc(100dvh - var(--sp-8));
+    background: transparent;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .board {
+    display: none;
+  }
+
+  .panel {
+    width: 100%;
+    max-width: 28rem;
+    min-height: calc(100dvh - var(--sp-8));
+    margin-inline: auto;
+    padding: var(--sp-4) 0 var(--sp-8);
+    justify-content: center;
+    background: transparent;
+  }
+
+  .skipBlock {
+    margin-block-start: var(--sp-4);
+  }
 }

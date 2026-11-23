@@ -76,7 +76,7 @@ Meter top-right; cost tag before any AI action; zero balance replaces the prompt
 Use `--glass-fill`, `--glass-blur` (20px), `--glass-border`, `--shadow-float`, radius 12 (pills 999). Monochrome only; never animate blur (animate opacity/transform); fallback to solid under reduced transparency, unsupported backdrop-filter, and low-power devices; 4.5:1 contrast against worst-case content (test over a dark and a busy drawing); never glass on glass.
 
 ## 9. Presence
-Cursors: black arrow + name tag + small arcs; people differ by initials, arrow style (solid, outlined, hatched, dotted) and grey step, not hue. Other users' selections show as dashed outlines with their tag. Follow mode via avatar click, Esc to stop. Save status: Saved, Saving, Offline (changes kept locally, merged on reconnect). Override Excalidraw collaborator colours to grey ramp.
+Cursors: black spearhead (tip on the pointer) + name tag + small arcs; people differ by initials, head style (solid, outlined, hatched, dotted) and grey step, not hue. The plain pointer over the canvas is the same spearhead, drawn by `CanvasPointer`; the engine's crosshair, grab, resize and text cursors stay native. Other users' selections show as dashed outlines with their tag. Follow mode via avatar click, Esc to stop. Save status: Saved, Saving, Offline (changes kept locally, merged on reconnect). Override Excalidraw collaborator colours to grey ramp.
 
 ## 10. Keyboard
 Tool keys above; Cmd/Ctrl+Z/Shift+Z undo/redo; +D duplicate; +G group; Delete; ? opens shortcuts; Esc deselect/close. Everything keyboard-reachable; focus ring 2px ink + 2px paper offset.

@@ -1,0 +1,172 @@
+---
+import { Logo } from "@sketchroom/ui";
+import "@sketchroom/tokens/fonts.css";
+import "../styles/landing.css";
+import { COPYRIGHT_YEAR, SIGN_IN_URL, SIGN_UP_URL } from "../config/site";
+
+type Props = {
+  title?: string;
+  description?: string;
+};
+
+const {
+  title = "Sketchroom — The plan draws itself",
+  description = "A real-time planning canvas where teams draw systems as typed blocks, an AI collaborator proposes in dashed lines, and the plan compiles into specs coding agents can build from.",
+} = Astro.props;
+
+const siteUrl = "https://sketchroom.dev"; // canonical site origin
+const ogImage = `${siteUrl}/og.png`;
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "name": "Sketchroom",
+      "operatingSystem": "All",
+      "applicationCategory": "DeveloperApplication",
+      "description": description,
+      "url": siteUrl,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD",
+      },
+    },
+    {
+      "@type": "Organization",
+      "name": "Sketchroom",
+      "url": siteUrl,
+      "logo": `${siteUrl}/favicon.svg`,
+    },
+  ],
+};
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="canonical" href={siteUrl} />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+
+    <!-- Open Graph -->
+    <meta property="og:site_name" content="Sketchroom" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={siteUrl} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    <!-- JSON-LD -->
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  </head>
+  <body>
+    <!-- Top Progress Hairline: dashed turning solid as you scroll -->
+    <div class="sr-scroll-track" aria-hidden="true">
+      <div class="sr-scroll-bar"></div>
+    </div>
+
+    <!-- Custom Cursor: small dot + arcs ring -->
+    <div class="sr-cursor" aria-hidden="true"></div>
+    <div class="sr-cursor-ring" aria-hidden="true"></div>
+
+    <!-- Intro Overlay (under 1.2s, skipped on repeat visits) -->
+    <div class="sr-intro-veil" aria-hidden="true">
+      <svg class="sr-intro-mark" viewBox="0 0 64 64">
+        <g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path class="sr-intro-solid" d="M32 6 L49.32 16 L49.32 36 L32 46 L14.68 36" />
+          <path class="sr-intro-solid" d="M32 6 L14.68 16" />
+          <path class="sr-intro-solid" d="M14.68 16 L32 26 L49.32 16" />
+          <path class="sr-intro-solid" d="M32 26 L32 46" />
+          <path class="sr-intro-dash" d="M14.68 16 L14.68 36" stroke-dasharray="1 5.2" />
+        </g>
+        <circle class="sr-intro-dot" cx="14.68" cy="36" r="3.1" fill="currentColor" />
+      </svg>
+    </div>
+
+    <!-- Floating Navigation Bar -->
+    <header class="sr-navbar">
+      <div class="sr-navbar-pill">
+        <a class="sr-brand" href="/" aria-label="Sketchroom home">
+          <Logo variant="wordmark" size="md" />
+        </a>
+        <nav class="sr-nav-group" aria-label="Primary">
+          <a class="sr-nav-link" href="#product">Product</a>
+          <a class="sr-nav-link" href="#film">How it works</a>
+          <a class="sr-nav-link" href="#pricing">Pricing</a>
+          <a class="sr-nav-link" href="#faq">FAQ</a>
+        </nav>
+        <div class="sr-nav-group">
+          <a class="sr-nav-link" href={SIGN_IN_URL}>Sign in</a>
+          <a class="sr-nav-action" href={SIGN_UP_URL}>Start sketching →</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <!-- Footer -->
+    <footer class="sr-footer" data-surface="ink">
+      <div class="sr-container">
+        <div class="sr-footer-grid">
+          <a href="/" aria-label="Sketchroom home">
+            <Logo variant="wordmark" size="sm" />
+          </a>
+          <nav class="sr-footer-nav" aria-label="Footer">
+            <a href="#product">Product</a>
+            <a href="#pricing">Pricing</a>
+            <a href="#faq">FAQ</a>
+            <a href="/privacy">Privacy</a>
+            <a href="/terms">Terms</a>
+            <a href="/refunds">Refunds</a>
+            <a href="/open-source">Open source</a>
+            <a href="/contact">Contact</a>
+          </nav>
+          <span class="sr-eyebrow">© {COPYRIGHT_YEAR} Sketchroom. All rights reserved.</span>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Client Interactive Bundle -->
+    <script>
+      import { initIntro } from "../scripts/intro";
+      import { initPixelField } from "../scripts/pixelField";
+      import { initHero } from "../scripts/hero";
+      import { initFilm } from "../scripts/film";
+      import { initBento } from "../scripts/bento";
+      import { initTryIt } from "../scripts/tryIt";
+      import { initFaq } from "../scripts/faq";
+      import { initGlobalLayer } from "../scripts/globalLayer";
+
+      // Execute in strict sequence
+      initIntro();
+      initGlobalLayer();
+
+      const pixelCanvas = document.querySelector<HTMLCanvasElement>("[data-pixel-field]");
+      if (pixelCanvas) {
+        initPixelField(pixelCanvas);
+      }
+
+      initHero();
+      initFilm();
+      initBento();
+      initTryIt();
+      initFaq();
+    </script>
+  </body>
+</html>

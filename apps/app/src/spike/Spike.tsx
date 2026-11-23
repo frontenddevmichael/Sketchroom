@@ -54,6 +54,7 @@ import {
   readToken,
 } from "./scene";
 import { CursorLayer, type CanvasView, type PresenceUser } from "../room/presence/CursorLayer";
+import { CanvasPointer } from "./CanvasPointer";
 import { BlockLayer, TYPE_ICONS } from "./BlockLayer";
 import styles from "./spike.module.css";
 
@@ -612,6 +613,7 @@ export function Spike({
           />
         </Suspense>
         <CursorLayer users={showChecks ? PRESENCE : []} view={view} />
+        <CanvasPointer />
       </div>
 
       <header className={styles.roomHead}>

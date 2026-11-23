@@ -1,84 +1,235 @@
-import { useState } from "react";
-import { Link } from "react-router-dom";
-import { Button, Card, Input, Logo, Tabs, TabPanel } from "@sketchroom/ui";
+import { useEffect, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
+import { Button, Input, Logo } from "@sketchroom/ui";
+import { Github } from "lucide-react";
+import { SPEAR_PATH } from "../room/presence/cursor-shape";
+import { applyTheme } from "../app/theme";
 import styles from "./signin.module.css";
 
+type Mode = "sign-in" | "create";
+
+/** Only same-origin paths come back from `next`; anything else lands in Rooms. */
+function safeNext(raw: string | null): string {
+  if (!raw || !raw.startsWith("/") || raw.startsWith("//")) return "/";
+  return raw;
+}
+
+const DESTINATIONS: Record<string, string> = {
+  "/": "your workspace",
+  "/credits": "your credits",
+  "/settings": "your settings",
+};
+
 export function SignIn() {
-  const [mode, setMode] = useState("sign-in");
+  useEffect(applyTheme, []);
+
+  const [params] = useSearchParams();
+  const mode: Mode = params.get("mode") === "create" ? "create" : "sign-in";
+  const next = safeNext(params.get("next"));
+  const destination = DESTINATIONS[next] ?? "the page you came from";
   const [email, setEmail] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  const [status, setStatus] = useState<string | null>(null);
+
+  const href = (target: Mode) => {
+    const query = new URLSearchParams({ mode: target });
+    if (next !== "/") query.set("next", next);
+    return `/signin?${query.toString()}`;
+  };
 
   return (
     <main className={styles.page}>
-      <div className={styles.brand}>
-        <Link to="/" aria-label="Sketchroom home">
-          <Logo variant="wordmark" size="md" />
-        </Link>
-      </div>
+      <div className={styles.sheet}>
+        <section className={styles.board} aria-hidden="true">
+          <div className={styles.boardHead}>
+            <span className={styles.eyebrow}>/ ACCOUNT · 001</span>
+            <span className={styles.eyebrow}>SHARED CANVAS</span>
+          </div>
 
-      <Card padding="lg" className={styles.card}>
-        <h1 className={styles.title}>{mode === "sign-in" ? "Sign in" : "Create account"}</h1>
-        <p className={styles.help}>
-          Rooms stay private. Sign-in connects once the backend is live.
-        </p>
+          <svg className={styles.scene} viewBox="0 0 560 420" role="presentation">
+            <g className={styles.crosshairs}>
+              <path d="M22 32V22h10M528 22h10v10M538 388v10h-10M32 398H22v-10" />
+            </g>
 
-        <Tabs
-          tabs={[
-            { value: "sign-in", label: "Sign in" },
-            { value: "create", label: "Create account" },
-          ]}
-          value={mode}
-          onValueChange={setMode}
-          label="Sign in or create an account"
-          variant="line"
-        >
-          <TabPanel value={mode}>
-            <div className={styles.providers}>
-              <Button variant="secondary" disabled className={styles.provider}>
-                Continue with GitHub
-              </Button>
-              <Button variant="secondary" disabled className={styles.provider}>
-                Continue with Google
-              </Button>
-            </div>
+            {/* Proposed: dashed, no fill. */}
+            <g>
+              <rect className={styles.proposedCard} x="46" y="86" width="190" height="98" rx="12" />
+              <text className={styles.sceneTag} x="66" y="114">
+                QUEUE
+              </text>
+              <text className={styles.sceneName} x="66" y="140">
+                compile jobs
+              </text>
+              <text className={styles.sceneMeta} x="66" y="162">
+                proposed · dashed
+              </text>
+            </g>
 
-            <div className={styles.divider} role="separator">
-              <span>or</span>
-            </div>
+            {/* Committed: solid ink, shadow plane instead of border. */}
+            <g>
+              <rect className={styles.cardShadow} x="330" y="252" width="190" height="98" rx="12" />
+              <rect className={styles.committedCard} x="330" y="246" width="190" height="98" rx="12" />
+              <g className={styles.sceneGlyph}>
+                <rect x="350" y="268" width="22" height="16" rx="3" />
+                <path d="M355 273h12M355 278h12" />
+              </g>
+              <text className={styles.sceneTag} x="384" y="280">
+                SERVICE
+              </text>
+              <text className={styles.sceneName} x="350" y="310">
+                payments
+              </text>
+              <text className={styles.sceneMeta} x="350" y="330">
+                committed · solid
+              </text>
+            </g>
 
-            <form
-              className={styles.form}
-              onSubmit={(event) => {
-                event.preventDefault();
-                setError(
-                  "Email codes arrive with the backend. Until then no message can be sent.",
-                );
-              }}
+            {/* Connector: dashed until it commits. */}
+            <path className={styles.connDashed} d="M236 136H282V206" />
+            <path className={styles.connSolid} d="M282 206V246H330" />
+            <g>
+              <rect className={styles.relPill} x="256" y="196" width="52" height="20" rx="10" />
+              <text className={styles.relText} x="282" y="210">
+                feeds
+              </text>
+            </g>
+
+            {/* Presence: spearheads with name tags and signal arcs. */}
+            <g transform="translate(300, 78)">
+              <path className={styles.arc} d="M14 -4A13 13 0 0 1 14 12" />
+              <path className={`${styles.arc} ${styles.arcFar}`} d="M22 -8A20 20 0 0 1 22 18" />
+              <path className={styles.spear} d={SPEAR_PATH} />
+              <rect className={styles.tag} x="16" y="12" width="44" height="20" rx="10" />
+              <text className={styles.tagText} x="38" y="26">
+                ADA
+              </text>
+            </g>
+            <g transform="translate(452, 120)">
+              <path className={styles.arc} d="M14 -4A13 13 0 0 1 14 12" />
+              <path className={styles.spearOutlined} d={SPEAR_PATH} />
+              <rect className={styles.tag} x="16" y="12" width="58" height="20" rx="10" />
+              <text className={styles.tagText} x="45" y="26">
+                TUNDE
+              </text>
+            </g>
+
+            {/* What the committed canvas becomes. */}
+            <g>
+              <rect className={styles.specStrip} x="46" y="352" width="184" height="34" rx="8" />
+              <text className={styles.sceneMeta} x="62" y="374">
+                compiles → AGENTS.md
+              </text>
+            </g>
+          </svg>
+
+          <div className={styles.boardFoot}>
+            <span className={styles.key}>
+              <span className={styles.keyDashed} /> Proposed
+            </span>
+            <span className={styles.key}>
+              <span className={styles.keySolid} /> Committed
+            </span>
+          </div>
+        </section>
+
+        <section className={styles.panel} aria-labelledby="auth-title">
+          <Link to="/" className={styles.brand} aria-label="Sketchroom home">
+            <Logo variant="wordmark" size="md" />
+          </Link>
+
+          <div className={styles.head}>
+            <span className={styles.eyebrow}>
+              {mode === "create" ? "/ NEW WORKSPACE" : "/ RETURNING"}
+            </span>
+            <h1 id="auth-title" className={styles.title}>
+              {mode === "create" ? "Make a room." : "Back to the room."}
+            </h1>
+            <p className={styles.lead}>
+              {mode === "create"
+                ? "One account holds every plan you draw, the people you invite and the credits you spend."
+                : `Sign in to continue to ${destination}. Your canvas loads where you left it.`}
+            </p>
+          </div>
+
+          <div className={styles.modeSwitch} aria-label="Account">
+            <Link
+              to={href("sign-in")}
+              className={styles.modeLink}
+              aria-current={mode === "sign-in" ? "true" : undefined}
             >
-              <Input
-                label="Email"
-                type="email"
-                inputMode="email"
-                autoComplete="email"
-                placeholder="you@studio.com"
-                value={email}
-                onChange={(event) => {
-                  setEmail(event.target.value);
-                  setError(null);
-                }}
-                error={error ?? undefined}
-              />
-              <Button type="submit" className={styles.submit}>
-                Continue with email
-              </Button>
-            </form>
-          </TabPanel>
-        </Tabs>
+              Sign in
+            </Link>
+            <Link
+              to={href("create")}
+              className={styles.modeLink}
+              aria-current={mode === "create" ? "true" : undefined}
+            >
+              Create account
+            </Link>
+          </div>
 
-        <p className={styles.legal}>
-          By continuing you agree to the Terms and the Privacy notice.
-        </p>
-      </Card>
+          <div className={styles.providers}>
+            <button type="button" className={styles.provider} disabled>
+              <Github size={16} strokeWidth={1.5} aria-hidden="true" />
+              <span className={styles.providerLabel}>Continue with GitHub</span>
+              <span className={styles.providerState}>Not connected</span>
+            </button>
+            <button type="button" className={styles.provider} disabled>
+              <span className={styles.providerMark} aria-hidden="true">
+                G
+              </span>
+              <span className={styles.providerLabel}>Continue with Google</span>
+              <span className={styles.providerState}>Not connected</span>
+            </button>
+          </div>
+
+          <div className={styles.divider} role="separator">
+            <span>or a one-time email code</span>
+          </div>
+
+          <form
+            className={styles.form}
+            onSubmit={(event) => {
+              event.preventDefault();
+              setStatus(
+                "Email sign-in is not connected on this deployment. No message can be sent yet, so nothing was charged and nothing was sent.",
+              );
+            }}
+          >
+            <Input
+              label="Email"
+              type="email"
+              inputMode="email"
+              autoComplete="email"
+              placeholder="you@studio.com"
+              value={email}
+              onChange={(event) => {
+                setEmail(event.target.value);
+                setStatus(null);
+              }}
+            />
+            <Button type="submit" className={styles.submit}>
+              {mode === "create" ? "Create account" : "Email me a code"}
+            </Button>
+          </form>
+
+          {status ? (
+            <p className={styles.status} role="status">
+              {status}
+            </p>
+          ) : null}
+
+          <div className={styles.skipBlock}>
+            <Link to={next} className={styles.skip}>
+              Continue without an account
+            </Link>
+            <span className={styles.skipNote}>Rooms are not saved and credits are not granted.</span>
+          </div>
+
+          <p className={styles.legal}>
+            By continuing you agree to the Terms and the Privacy notice.
+          </p>
+        </section>
+      </div>
     </main>
   );
 }

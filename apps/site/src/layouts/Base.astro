@@ -2,7 +2,7 @@
 import { Logo } from "@sketchroom/ui";
 import "@sketchroom/tokens/fonts.css";
 import "../styles/global.css";
-import { APP_URL, COPYRIGHT_YEAR } from "../config/site";
+import { COPYRIGHT_YEAR, SIGN_IN_URL, SIGN_UP_URL } from "../config/site";
 
 type Props = {
   title: string;
@@ -56,8 +56,8 @@ const { title, description } = Astro.props;
           <a href="/#faq">FAQ</a>
         </nav>
         <div class="head-actions">
-          <a class="head-signin" href={APP_URL}>Sign in</a>
-          <a class="btn btn--ink" href={APP_URL}>Start sketching</a>
+          <a class="head-signin" href={SIGN_IN_URL}>Sign in</a>
+          <a class="btn btn--ink" href={SIGN_UP_URL}>Start sketching</a>
           <button
             class="head-menu"
             type="button"
@@ -83,8 +83,8 @@ const { title, description } = Astro.props;
           </svg>
         </button>
       </div>
-      <a class="btn btn--ink" href={APP_URL}>Start sketching</a>
-      <a class="menu-signin" href={APP_URL}>Sign in</a>
+      <a class="btn btn--ink" href={SIGN_UP_URL}>Start sketching</a>
+      <a class="menu-signin" href={SIGN_IN_URL}>Sign in</a>
       <nav class="menu-nav" aria-label="Site">
         <a href="/#product">Product</a>
         <a href="/#how">How it works</a>
@@ -105,7 +105,7 @@ const { title, description } = Astro.props;
             <a href="/#product">Product</a>
             <a href="/#pricing">Pricing</a>
             <a href="/#faq">FAQ</a>
-            <a href={APP_URL}>Start sketching</a>
+            <a href={SIGN_UP_URL}>Start sketching</a>
           </nav>
         </div>
         <div class="foot-base">
