@@ -24,6 +24,17 @@ describe("srSchema", () => {
     ).toBe(true);
   });
 
+  it("accepts a person-chosen paint and rejects anything that is not a colour", () => {
+    const base = { v: 1, kind: "block", type: "service", status: "committed" } as const;
+    expect(srSchema.safeParse({ ...base, paint: { fill: "#e8e8e4" } }).success).toBe(true);
+    expect(
+      srSchema.safeParse({ ...base, paint: { stroke: "#0b0b0c", fill: "transparent" } }).success,
+    ).toBe(true);
+    expect(srSchema.safeParse({ ...base, paint: { fill: "var(--tile)" } }).success).toBe(false);
+    expect(srSchema.safeParse({ ...base, paint: { fill: "red" } }).success).toBe(false);
+    expect(srSchema.safeParse({ ...base, paint: { glow: "#fff" } }).success).toBe(false);
+  });
+
   it("rejects unknown block types and oversized names", () => {
     expect(
       srSchema.safeParse({ v: 1, kind: "block", type: "microservice", status: "committed" }).success,

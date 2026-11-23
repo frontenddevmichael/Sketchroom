@@ -21,6 +21,10 @@
   --tint: rgb(11 11 12 / .04);         /* hover wash, derived from ink */
   --scrim: rgb(11 11 12 / .32);        /* modal overlay */
   --on-ink: #FCFCFC;
+  /* Text on a person-chosen fill. Theme-independent on purpose: the fill is
+     whatever the user picked, so contrast cannot come from the theme. */
+  --paint-on-dark: #F7F7F4;
+  --paint-on-light: #141416;
 
   --font-sans: "Geist Variable", "Geist", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Geist Mono Variable", "Geist Mono", ui-monospace, monospace;
@@ -34,7 +38,7 @@
   --r-1: 6px; --r-2: 8px; --r-3: 12px; --r-bento: 28px; --r-pill: 999px;
   --stroke: 1.25px; --stroke-ghost: 1px; --dash: 3 4;
   --col: 1200px; --gutter: clamp(16px, 4vw, 48px);
-  --control-h: 40px; --target: 44px; --sidebar-w: 264px;
+  --control-h: 40px; --target: 44px; --sidebar-w: 264px; --masthead-h: 64px;
 
   /* Canvas geometry. Numbers are parsed at runtime and handed to the engine. */
   --block-w: 200px; --block-h: 96px;

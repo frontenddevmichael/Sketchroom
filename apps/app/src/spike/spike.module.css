@@ -683,6 +683,40 @@
   border-radius: var(--r-pill);
 }
 
+.colorRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--sp-3);
+}
+
+.colorField {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  font-size: var(--fs-tag);
+  letter-spacing: var(--track-eyebrow);
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.colorField input {
+  width: var(--control-h);
+  height: var(--control-h);
+  padding: var(--sp-1);
+  border: var(--stroke-ghost) solid var(--hair);
+  border-radius: var(--r-2);
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.styleHint {
+  margin: 0;
+  font-size: var(--fs-sm);
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+
 .exportActions {
   display: flex;
   flex-wrap: wrap;

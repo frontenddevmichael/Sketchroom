@@ -15,6 +15,18 @@ export const RELATIONS = ["calls", "reads", "writes", "emits", "depends"] as con
 export const SR_KINDS = ["block", "connector", "note", "frame"] as const;
 
 export const blockTypeSchema = z.enum(BLOCK_TYPES);
+
+/** A person-chosen paint value: hex or `transparent`, never a token name. */
+export const paintValueSchema = z
+  .string()
+  .regex(/^(#[0-9a-fA-F]{3,8}|transparent)$/, "Use a hex colour or transparent.");
+
+export const paintSchema = z
+  .object({
+    stroke: paintValueSchema.optional(),
+    fill: paintValueSchema.optional(),
+  })
+  .strict();
 export const relationSchema = z.enum(RELATIONS);
 export const statusSchema = z.enum(["committed", "proposed"]);
 
@@ -31,6 +43,9 @@ export const srSchema = z
     status: statusSchema,
     proposalId: z.string().max(64).optional(),
     rel: relationSchema.optional(),
+    // Presentation only: the compiler never reads it, so colour cannot change
+    // what an agent is told to build.
+    paint: paintSchema.optional(),
   })
   .superRefine((value, ctx) => {
     if (value.kind === "block" && !value.type) {

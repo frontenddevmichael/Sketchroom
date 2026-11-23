@@ -54,7 +54,7 @@ import {
   readToken,
 } from "./scene";
 import { CursorLayer, type CanvasView, type PresenceUser } from "../room/presence/CursorLayer";
-import { CanvasPointer } from "./CanvasPointer";
+import { PointerTrail } from "./PointerTrail";
 import { BlockLayer, TYPE_ICONS } from "./BlockLayer";
 import styles from "./spike.module.css";
 
@@ -183,6 +183,10 @@ export function Spike({
     fill: "--transparent",
     width: 1.25,
   });
+  const [custom, setCustom] = useState<{ stroke: string; fill: string }>(() => ({
+    stroke: readToken("--ink"),
+    fill: readToken("--tile"),
+  }));
   const relationRef = useRef<Relation>("calls");
   relationRef.current = relation;
   const reconciling = useRef(false);
@@ -553,6 +557,61 @@ export function Spike({
     });
   };
 
+  /**
+   * A person-chosen colour. Shapes take it in engine paint; typed blocks and
+   * notes carry it in `sr.paint` because their card is drawn in the DOM. The
+   * compiler ignores it, so colour never reaches the generated spec.
+   */
+  const paintCustom = (kind: "stroke" | "fill", value: string) => {
+    setCustom((current) => ({ ...current, [kind]: value }));
+    const api = apiRef.current;
+    if (!api) return;
+    const selected = new Set(Object.keys(api.getAppState().selectedElementIds));
+    if (selected.size === 0) return;
+    const elements = api.getSceneElements().map((element) => {
+      if (!selected.has(element.id)) return element;
+      const sr = element.customData?.sr as SrData | undefined;
+      if (sr) {
+        return {
+          ...element,
+          customData: { ...element.customData, sr: { ...sr, paint: { ...sr.paint, [kind]: value } } },
+        } as OrderedExcalidrawElement;
+      }
+      return (
+        kind === "stroke"
+          ? { ...element, strokeColor: value }
+          : { ...element, backgroundColor: value }
+      ) as OrderedExcalidrawElement;
+    });
+    api.updateScene({ elements, captureUpdate: CaptureUpdateAction.IMMEDIATELY });
+  };
+
+  /** Back to the system paint: token ink, no fill on shapes, no card paint. */
+  const resetPaint = () => {
+    const api = apiRef.current;
+    if (!api) return;
+    const selected = new Set(Object.keys(api.getAppState().selectedElementIds));
+    const elements = api.getSceneElements().map((element) => {
+      if (!selected.has(element.id)) return element;
+      const sr = element.customData?.sr as SrData | undefined;
+      if (sr) {
+        if (!sr.paint) return element;
+        const rest: SrData = { ...sr };
+        delete rest.paint;
+        return {
+          ...element,
+          customData: { ...element.customData, sr: rest },
+        } as OrderedExcalidrawElement;
+      }
+      return {
+        ...element,
+        strokeColor: readToken("--ink"),
+        backgroundColor: "transparent",
+      } as OrderedExcalidrawElement;
+    });
+    api.updateScene({ elements, captureUpdate: CaptureUpdateAction.IMMEDIATELY });
+  };
+
   const applyRelation = (rel: Relation) => {
     setRelationState(rel);
     const api = apiRef.current;
@@ -613,7 +672,7 @@ export function Spike({
           />
         </Suspense>
         <CursorLayer users={showChecks ? PRESENCE : []} view={view} />
-        <CanvasPointer />
+        <PointerTrail />
       </div>
 
       <header className={styles.roomHead}>
@@ -776,6 +835,34 @@ export function Spike({
                 </button>
               ))}
             </div>
+          </fieldset>
+          <fieldset className={styles.styleGroup}>
+            <legend className={styles.styleLegend}>Custom colour</legend>
+            <div className={styles.colorRow}>
+              <label className={styles.colorField}>
+                <span>Stroke</span>
+                <input
+                  type="color"
+                  value={custom.stroke}
+                  onChange={(event) => paintCustom("stroke", event.target.value)}
+                />
+              </label>
+              <label className={styles.colorField}>
+                <span>Fill</span>
+                <input
+                  type="color"
+                  value={custom.fill}
+                  onChange={(event) => paintCustom("fill", event.target.value)}
+                />
+              </label>
+              <Button size="sm" variant="secondary" onClick={resetPaint}>
+                Reset
+              </Button>
+            </div>
+            <p className={styles.styleHint}>
+              Saved on the element. Blocks, notes and shapes take it; the compiled spec stays
+              colour-free.
+            </p>
           </fieldset>
           <fieldset className={styles.styleGroup}>
             <legend className={styles.styleLegend}>Width</legend>

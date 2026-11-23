@@ -25,336 +25,190 @@ const faqs = [
     a: "Yes. Download the spec pack as Markdown at any time, whether or not you keep the account.",
   },
 ];
+
+const chapters = [
+  {
+    id: "sketch",
+    number: "002",
+    label: "Sketch",
+    title: "Every block is a decision.",
+    body: "Services, databases, screens, queues. Each one is a typed block, not a drawing of a box: the type is what the plan is made of, and the connector between two blocks is a relationship the spec can read.",
+    items: ["Service", "Database", "Screen", "API", "Queue", "External"],
+  },
+  {
+    id: "propose",
+    number: "003",
+    label: "Propose",
+    title: "Dashes mean maybe.",
+    body: "Ask the collaborator to extend the plan and it answers in dashed lines, with its cursor beside the change. Nothing it draws is real yet, and nothing is drawn for free.",
+    items: ["Cost shown before the run", "Proposals arrive dashed", "Ignored proposals stay dashed"],
+  },
+  {
+    id: "commit",
+    number: "004",
+    label: "Commit",
+    title: "Solid means decided.",
+    body: "You accept, edit or reject each line. Accepting is the only move that turns a dashed block into solid ink, and it is the one move you can undo in a single step.",
+    items: ["Accept one item or all", "Reject leaves no trace", "One undo per proposal"],
+  },
+  {
+    id: "compile",
+    number: "005",
+    label: "Compile",
+    title: "Then it writes itself down.",
+    body: "The committed sheet compiles, without a model, into a spec a coding agent can build from. Same drawing, same document, every time: components, links and the order to build them.",
+    items: ["AGENTS.md", "One file per component", "tasks.md"],
+  },
+];
 ---
 
 <LandingBase>
-  <!-- 001 / Hero: type on the sheet, a real canvas plate beside it. -->
-  <section class="hero" id="top">
-    <canvas class="ink" data-ink aria-hidden="true"></canvas>
+  <!-- The storyline: one sticky canvas, five chapters, scroll as the timeline. -->
+  <section class="story" id="top" data-story>
+    <div class="story-stage">
+      <canvas class="story-canvas" data-story-canvas aria-hidden="true"></canvas>
+      <div class="story-wash" aria-hidden="true"></div>
 
-    <div class="wrap hero-wrap">
-      <div class="hero-intro">
-        <p class="stamp">/ 001 — Live planning canvas</p>
-        <h1 class="hero-title" data-hero-title>
-          <span class="line"><span>Draw the plan</span></span>
-          <span class="line"><span>before you build</span></span>
-          <span class="line"><span>the product.</span></span>
-        </h1>
+      <!-- The drawing the story is about. One figure, five states. -->
+      <svg
+        class="story-figure"
+        data-story-figure
+        data-stage="0"
+        viewBox="0 0 640 560"
+        role="img"
+        aria-label="A plan drawn in five states: sketch the blocks, the collaborator proposes a compile queue in dashes, you commit it to solid ink, the plan compiles into a spec document"
+      >
+        <g class="fig-base">
+          <path class="fig-wire" d="M244 124H300" />
+          <path class="fig-wire" d="M398 168V236" />
+          <path class="fig-wire" d="M398 324V360H146V392" />
+
+          <g class="fig-card">
+            <rect x="48" y="80" width="196" height="88" rx="12" />
+            <text class="fig-type" x="68" y="110">SCREEN</text>
+            <text class="fig-name" x="68" y="136">app shell</text>
+          </g>
+          <g class="fig-card">
+            <rect x="300" y="80" width="196" height="88" rx="12" />
+            <text class="fig-type" x="320" y="110">API</text>
+            <text class="fig-name" x="320" y="136">room api</text>
+          </g>
+          <g class="fig-card">
+            <rect x="300" y="236" width="196" height="88" rx="12" />
+            <text class="fig-type" x="320" y="266">DATABASE</text>
+            <text class="fig-name" x="320" y="292">elements</text>
+          </g>
+        </g>
+
+        <g class="fig-proposal">
+          <rect class="fig-dash" x="48" y="392" width="196" height="88" rx="12" />
+          <text class="fig-type" x="68" y="422">QUEUE</text>
+          <text class="fig-name" x="68" y="448">compile jobs</text>
+          <g class="fig-cursor" transform="translate(238 368)">
+            <path class="fig-arc" d="M14 -6a14 14 0 0 1 0 24M22 -12a22 22 0 0 1 0 36" />
+            <path class="fig-spear" d="M0 0 L13.6 7.2 L7.4 9.4 L4.4 15.6 Z" />
+            <rect x="14" y="18" width="58" height="20" rx="10" />
+            <text x="43" y="32">proposed</text>
+          </g>
+        </g>
+
+        <g class="fig-commit">
+          <rect class="fig-solid" x="48" y="392" width="196" height="88" rx="12" />
+          <text class="fig-type fig-type--on" x="68" y="422">QUEUE</text>
+          <text class="fig-name fig-name--on" x="68" y="448">compile jobs</text>
+          <path class="fig-check" d="M204 414l7 7 13-14" />
+          <path class="fig-wire" d="M244 436H300" />
+          <g class="fig-card">
+            <rect x="300" y="392" width="196" height="88" rx="12" />
+            <text class="fig-type" x="320" y="422">SERVICE</text>
+            <text class="fig-name" x="320" y="448">payments</text>
+          </g>
+        </g>
+
+        <g class="fig-doc">
+          <text class="fig-type" x="48" y="80">AGENTS.MD</text>
+          <path class="fig-rule" d="M48 100H592" />
+          <path class="fig-rule" d="M48 148H520" />
+          <path class="fig-rule" d="M48 172H560" />
+          <path class="fig-rule" d="M48 196H470" />
+          <path class="fig-rule" d="M48 252H592" />
+          <path class="fig-rule" d="M48 276H508" />
+          <path class="fig-rule" d="M48 300H548" />
+          <path class="fig-rule" d="M48 324H430" />
+          <text class="fig-type" x="48" y="392">TASKS.MD</text>
+          <path class="fig-rule" d="M48 412H560" />
+          <path class="fig-rule" d="M48 436H492" />
+        </g>
+      </svg>
+
+      <div class="story-hud" aria-hidden="true">
+        <span class="stamp">Sheet 001 / Live planning canvas</span>
+        <span class="story-meter">
+          <span class="story-meter-rule"></span>
+          <span class="stamp">Scroll</span>
+        </span>
       </div>
+    </div>
 
-      <div class="hero-body">
-        <div class="hero-aside">
-          <p class="hero-note">
+    <div class="chapters">
+      <article class="chapter chapter--opening" data-chapter="0">
+        <div class="wrap"><div class="chapter-inner">
+          <p class="stamp" data-rise>/ 001 — Open the sheet</p>
+          <h1 class="story-title" data-rise>
+            <span>Draw the plan</span>
+            <span>before you build</span>
+            <span>the product.</span>
+          </h1>
+          <p class="story-lead" data-rise>
             A canvas where a team draws its system as typed blocks, the collaborator proposes in
-            dashes, and every committed line compiles into a spec you can build from.
+            dashes, and the committed plan compiles into a spec you can build from.
           </p>
-          <div class="hero-actions">
+          <div class="story-actions" data-rise>
             <a class="pill pill--ink" href={SIGN_UP_URL}>Start sketching</a>
-            <a class="text-link" href="#commit">Commit something first <span aria-hidden="true">→</span></a>
+            <a class="text-link" href="#sketch">Scroll the sheet <span aria-hidden="true">↓</span></a>
           </div>
-          <ul class="hero-facts">
-            <li>No account needed to look</li>
+          <ul class="story-facts" data-rise>
             <li>Canvas works without AI</li>
             <li>Plain Markdown out</li>
+            <li>Nothing committed by itself</li>
           </ul>
-        </div>
+        </div></div>
+      </article>
 
-        <figure class="plate" data-plate aria-label="A room canvas: a screens block, a proposed compile queue and a payments service, with two collaborators">
-        <div class="plate-head">
-          <span class="stamp">Canvas / web-app</span>
-          <span class="plate-live"><i class="live-dot" aria-hidden="true"></i> 2 live</span>
-        </div>
+      {chapters.map((chapter, index) => (
+        <article class="chapter" id={chapter.id} data-chapter={String(index + 1)}>
+          <div class="wrap"><div class="chapter-inner">
+            <p class="stamp" data-rise>/ {chapter.number} — {chapter.label}</p>
+            <h2 class="story-heading" data-rise>{chapter.title}</h2>
+            <p class="story-body" data-rise>{chapter.body}</p>
+            <ul class="story-list" data-rise>
+              {chapter.items.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          </div></div>
+        </article>
+      ))}
 
-        <div class="plate-canvas">
-          <svg class="plate-wires" viewBox="0 0 600 420" preserveAspectRatio="none" aria-hidden="true">
-            <path class="wire" d="M150 118 V190 H250 V244" />
-            <path class="wire wire--dashed" d="M270 97 H312" />
-            <path class="wire wire--dashed" d="M432 134 V192 H340 V244" />
-
-            <g class="plate-pill" transform="translate(196 180)">
-              <rect x="-26" y="-10" width="52" height="20" rx="10" />
-              <text x="0" y="1">calls</text>
-            </g>
-            <g class="plate-pill" transform="translate(386 182)">
-              <rect x="-22" y="-10" width="44" height="20" rx="10" />
-              <text x="0" y="1">feeds</text>
-            </g>
-          </svg>
-
-          <article class="pblock pblock--screen" style="--x: 5%; --y: 8%; --w: 40%;" data-plate-item>
-            <span class="pblock-glyph" aria-hidden="true">
-              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4">
-                <rect x="2" y="4" width="16" height="12" rx="1.5" />
-                <path d="M2 7.5h16M4.5 5.6h.01" />
-              </svg>
-            </span>
-            <span class="pblock-body">
-              <span class="pblock-name">Browser client</span>
-              <span class="stamp">screen · committed</span>
-            </span>
-          </article>
-
-          <article class="pblock pblock--proposed" style="--x: 52%; --y: 12%; --w: 40%;" data-plate-item>
-            <span class="pblock-arcs" aria-hidden="true"></span>
-            <span class="pblock-glyph" aria-hidden="true">
-              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4">
-                <path d="M3 5h14M3 10h14M3 15h9" />
-              </svg>
-            </span>
-            <span class="pblock-body">
-              <span class="pblock-name">Compile queue</span>
-              <span class="stamp">queue · proposed</span>
-            </span>
-          </article>
-
-          <article class="pblock" style="--x: 30%; --y: 58%; --w: 42%;" data-plate-item>
-            <span class="pblock-glyph" aria-hidden="true">
-              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4">
-                <rect x="3" y="4" width="14" height="5" rx="1" />
-                <rect x="3" y="11" width="14" height="5" rx="1" />
-                <path d="M5.5 6.5h.01M5.5 13.5h.01" />
-              </svg>
-            </span>
-            <span class="pblock-body">
-              <span class="pblock-name">Payments</span>
-              <span class="stamp">service · committed</span>
-            </span>
-          </article>
-
-          <div class="presence" style="--x: 47%; --y: 34%;" data-plate-item>
-            <svg class="presence-mark" viewBox="0 0 16 16" aria-hidden="true">
-              <path d="M0 0 L13.6 7.2 L7.4 9.4 L4.4 15.6 Z" fill="currentColor" stroke="var(--surface)" stroke-width="1" stroke-linejoin="round" />
-            </svg>
-            <span class="presence-tag">Ada</span>
+      <article class="chapter chapter--end">
+        <div class="wrap"><div class="chapter-inner">
+          <p class="stamp" data-rise>/ 006 — Begin</p>
+          <h2 class="story-heading" data-rise>The plan draws itself.</h2>
+          <p class="story-body" data-rise>One sheet, one room, nothing to install.</p>
+          <div class="story-actions" data-rise>
+            <a class="pill pill--ink" href={SIGN_UP_URL}>Start sketching</a>
+            <a class="text-link" href="#price">What it costs <span aria-hidden="true">↓</span></a>
           </div>
-
-          <div class="presence presence--outlined" style="--x: 78%; --y: 42%;" data-plate-item>
-            <svg class="presence-mark" viewBox="0 0 16 16" aria-hidden="true">
-              <path d="M0 0 L13.6 7.2 L7.4 9.4 L4.4 15.6 Z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" />
-            </svg>
-            <span class="presence-tag">Tunde</span>
-          </div>
-        </div>
-
-        <div class="plate-foot">
-          <span class="stamp">3 blocks · 2 links</span>
-            <span class="plate-compile">compiles → AGENTS.md</span>
-          </div>
-        </figure>
-      </div>
+        </div></div>
+      </article>
     </div>
   </section>
 
-  <!-- 002 / Method -->
-  <section class="method" id="method">
-    <div class="wrap">
-      <header class="section-head">
-        <p class="stamp">/ 002 — Method</p>
-        <h2 class="section-title">One line weight does the talking.</h2>
-        <p class="section-note">Dashed is a proposal. Solid is committed. Nothing else changes.</p>
-      </header>
-
-      <div class="method-grid">
-        <ol class="steps" data-steps>
-          <li class="step is-active" data-stage="sketch">
-            <span class="step-number">001</span>
-            <div class="step-body">
-              <h3>Sketch</h3>
-              <p>Place services, databases and screens as typed blocks. Each one is real from the first stroke.</p>
-            </div>
-          </li>
-          <li class="step" data-stage="propose">
-            <span class="step-number">002</span>
-            <div class="step-body">
-              <h3>Propose</h3>
-              <p>Ask the collaborator to extend the plan. Its answers arrive dashed, with its own cursor beside them.</p>
-            </div>
-          </li>
-          <li class="step" data-stage="commit">
-            <span class="step-number">003</span>
-            <div class="step-body">
-              <h3>Commit</h3>
-              <p>Accept, edit or reject each proposal. Accepting is the only way a dashed line becomes solid ink.</p>
-            </div>
-          </li>
-          <li class="step" data-stage="export">
-            <span class="step-number">004</span>
-            <div class="step-body">
-              <h3>Export</h3>
-              <p>The committed canvas compiles into Markdown: components, links and an ordered task list.</p>
-            </div>
-          </li>
-        </ol>
-
-        <figure class="method-figure" data-method-figure data-stage="sketch" aria-label="The same diagram at each stage: sketch, propose, commit, export">
-          <div class="method-frame">
-            <svg viewBox="0 0 520 400" role="presentation">
-              <g class="m-grid" aria-hidden="true">
-                <path d="M40 60H480M40 140H480M40 220H480M40 300H480M40 60V340M180 60V340M320 60V340M480 60V340" />
-              </g>
-
-              <g class="m-layer m-layer--base">
-                <rect class="m-block" x="52" y="76" width="120" height="58" rx="8" />
-                <text class="m-label" x="66" y="100">SCREEN</text>
-                <text class="m-name" x="66" y="120">app shell</text>
-
-                <rect class="m-block" x="52" y="248" width="120" height="58" rx="8" />
-                <text class="m-label" x="66" y="272">SERVICE</text>
-                <text class="m-name" x="66" y="292">payments</text>
-
-                <path class="m-wire" d="M112 134V248" />
-              </g>
-
-              <g class="m-layer m-layer--propose">
-                <rect class="m-block m-block--dashed" x="300" y="128" width="140" height="58" rx="8" />
-                <text class="m-label" x="316" y="152">QUEUE</text>
-                <text class="m-name" x="316" y="172">compile jobs</text>
-
-                <path class="m-wire m-wire--dashed" d="M172 105H300" />
-                <path class="m-wire m-wire--dashed" d="M370 186V248" />
-
-                <g class="m-cursor" transform="translate(272 96)">
-                  <path class="m-arc" d="M16 -4a12 12 0 0 1 0 16M24 -8a19 19 0 0 1 0 24" />
-                  <path class="m-spear" d="M0 0 L13.6 7.2 L7.4 9.4 L4.4 15.6 Z" />
-                  <rect x="16" y="14" width="46" height="18" rx="9" />
-                  <text x="39" y="27">AI</text>
-                </g>
-              </g>
-
-              <g class="m-layer m-layer--commit">
-                <rect class="m-block m-block--solid" x="300" y="128" width="140" height="58" rx="8" />
-                <path class="m-check" d="M414 145l6 6 11-12" />
-              </g>
-
-              <g class="m-layer m-layer--export">
-                <rect class="m-doc" x="352" y="248" width="136" height="92" rx="6" />
-                <text class="m-label" x="366" y="270">SPEC</text>
-                <path class="m-rule" d="M366 280H474M366 292H474M366 304H446M366 316H462" />
-              </g>
-            </svg>
-          </div>
-          <figcaption class="method-caption">
-            <span class="stamp" data-method-state>001 · Sketch</span>
-            <span class="stamp">Same drawing, four states</span>
-          </figcaption>
-        </figure>
-      </div>
-    </div>
-  </section>
-
-  <!-- 003 / Compiler -->
-  <section class="compiler" id="compiler" data-surface="ink">
-    <div class="wrap compiler-grid">
-      <div class="compiler-copy">
-        <p class="stamp">/ 003 — Compiler</p>
-        <h2 class="section-title">What you committed, written down.</h2>
-        <p class="section-note">
-          Compiling is a pure function over the committed canvas. No model, no guessing, no drifting
-          summary: the same drawing always produces the same document.
-        </p>
-        <dl class="spec-list">
-          <div>
-            <dt>AGENTS.md</dt>
-            <dd>The rules and boundaries an agent reads first.</dd>
-          </div>
-          <div>
-            <dt>one file per component</dt>
-            <dd>Responsibility, type, connections, requirements.</dd>
-          </div>
-          <div>
-            <dt>tasks.md</dt>
-            <dd>Ordered work, derived from the links between blocks.</dd>
-          </div>
-        </dl>
-      </div>
-
-      <figure class="doc" data-doc aria-label="A compiled spec document">
-        <div class="doc-head">
-          <span class="stamp">spec / payments.md</span>
-          <span class="stamp">committed</span>
-        </div>
-        <div class="doc-page">
-          <p class="doc-kicker">Component 03 of 05</p>
-          <h3 class="doc-title">Payments service</h3>
-          <div class="doc-row"><span class="doc-margin">01</span><p><strong>Type</strong> service · owns charging, refunds and receipts.</p></div>
-          <div class="doc-row"><span class="doc-margin">02</span><p><strong>Receives</strong> <code>POST /charge</code> from the API service.</p></div>
-          <div class="doc-row"><span class="doc-margin">03</span><p><strong>Emits</strong> a receipt event onto the compile queue.</p></div>
-          <div class="doc-row"><span class="doc-margin">04</span><p><strong>Depends on</strong> the database for the ledger.</p></div>
-          <div class="doc-rule"></div>
-          <ul class="doc-tasks">
-            <li><span class="doc-box"></span> Verify the provider before fulfilling</li>
-            <li><span class="doc-box"></span> Write the ledger entry in one transaction</li>
-            <li><span class="doc-box"></span> Refund on a failed collaborator run</li>
-          </ul>
-        </div>
-      </figure>
-    </div>
-  </section>
-
-  <!-- 004 / Commit demo -->
-  <section class="commit" id="commit">
-    <div class="wrap">
-      <header class="section-head">
-        <p class="stamp">/ 004 — Commit</p>
-        <h2 class="section-title">Try the only irreversible move.</h2>
-        <p class="section-note">Nothing here is scripted on a server. Pick a proposal, then commit it.</p>
-      </header>
-
-      <div class="sandbox" data-demo>
-        <div class="sandbox-head">
-          <span class="stamp">Sandbox / nothing leaves this page</span>
-          <span class="sandbox-status" data-demo-status aria-live="polite">Choose a change to propose.</span>
-        </div>
-
-        <div class="sandbox-canvas">
-          <svg class="sandbox-wires" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-            <path class="wire" d="M26 16H40" />
-            <path class="wire" d="M60 16H74" />
-            <path class="wire wire--dashed wire-off" data-demo-wire d="M50 16V62" />
-          </svg>
-
-          <article class="pblock pblock--small" style="--x: 6%; --y: 10%; --w: 20%;">
-            <span class="pblock-body">
-              <span class="pblock-name">App shell</span>
-              <span class="stamp">screen</span>
-            </span>
-          </article>
-          <article class="pblock pblock--small" style="--x: 40%; --y: 10%; --w: 20%;">
-            <span class="pblock-body">
-              <span class="pblock-name">Room API</span>
-              <span class="stamp">api</span>
-            </span>
-          </article>
-          <article class="pblock pblock--small" style="--x: 74%; --y: 10%; --w: 20%;">
-            <span class="pblock-body">
-              <span class="pblock-name">Elements</span>
-              <span class="stamp">database</span>
-            </span>
-          </article>
-
-          <article class="pblock pblock--small pblock--proposed" data-demo-proposal style="--x: 40%; --y: 52%; --w: 20%;" hidden>
-            <span class="pblock-body">
-              <span class="pblock-name" data-demo-name>Compile queue</span>
-              <span class="stamp" data-demo-type>queue · proposed</span>
-            </span>
-          </article>
-        </div>
-
-        <div class="sandbox-controls">
-          <button class="chip" type="button" data-demo-chip="queue">Add a compile queue</button>
-          <button class="chip" type="button" data-demo-chip="auth">Add an auth service</button>
-          <button class="pill pill--ink" type="button" data-demo-accept hidden>Commit proposal</button>
-          <button class="text-link" type="button" data-demo-reset hidden>Reset</button>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 005 / Price -->
+  <!-- 007 / Price -->
   <section class="price" id="price">
     <div class="wrap">
       <header class="section-head">
-        <p class="stamp">/ 005 — Price</p>
+        <p class="stamp">/ 007 — Price</p>
         <h2 class="section-title">Pay for the collaborator. Keep the canvas.</h2>
         <p class="section-note">
           Drawing, presence and the spec export cost nothing. Credits are spent only when the
@@ -401,11 +255,11 @@ const faqs = [
     </div>
   </section>
 
-  <!-- 006 / Questions -->
+  <!-- 008 / Questions -->
   <section class="questions" id="questions">
     <div class="wrap questions-grid">
       <header class="section-head section-head--side">
-        <p class="stamp">/ 006 — Questions</p>
+        <p class="stamp">/ 008 — Questions</p>
         <h2 class="section-title">Read before you draw.</h2>
       </header>
 
@@ -420,24 +274,6 @@ const faqs = [
             <p class="ask-answer">{item.a}</p>
           </details>
         ))}
-      </div>
-    </div>
-  </section>
-
-  <!-- Closing plate -->
-  <section class="closing">
-    <div class="wrap">
-      <div class="closing-frame">
-        <span class="frame-corner frame-corner--tl" aria-hidden="true"></span>
-        <span class="frame-corner frame-corner--tr" aria-hidden="true"></span>
-        <span class="frame-corner frame-corner--bl" aria-hidden="true"></span>
-        <span class="frame-corner frame-corner--br" aria-hidden="true"></span>
-        <p class="stamp">Sheet 001 / Begin</p>
-        <h2 class="closing-title">The plan draws itself.</h2>
-        <div class="closing-actions">
-          <a class="pill pill--ink" href={SIGN_UP_URL}>Start sketching</a>
-          <span class="fine">A room, a canvas and nothing to install.</span>
-        </div>
       </div>
     </div>
   </section>

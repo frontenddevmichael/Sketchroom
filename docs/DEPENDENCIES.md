@@ -63,6 +63,8 @@ Every addition needs one line here: name, pinned version (the lockfile is the pi
 
 The presence component, Resend, Paystack and the AI provider arrive with the credentials that make them usable and get their line here first. OAuth (GitHub, Google) is part of the auth library already installed but stays switched off until its client ids exist.
 
+The landing's WebGL storyline is written against the raw `WebGLRenderingContext` (about a page of GLSL in `apps/site/src/scripts/story.ts`), so no 3D library was added: Three.js/R3F stay rejected, and the shader adds no bundle dependency.
+
 ## Explicitly rejected
 
 Tailwind, shadcn themes, tldraw, Three.js/R3F, Lottie, a second icon set, Redux, TanStack Query, Socket.IO/Firebase.

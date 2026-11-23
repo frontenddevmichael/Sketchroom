@@ -17,17 +17,17 @@
   box-sizing: border-box;
   padding: var(--sp-2) var(--sp-3);
   /* Shadows carry the surface; only proposed state draws a dashed hairline. */
-  border: 0;
+  border: var(--stroke-ghost) solid var(--block-stroke, transparent);
   border-radius: var(--r-3);
-  background: var(--surface);
+  background: var(--block-fill, var(--surface));
   box-shadow: var(--shadow-card);
-  color: var(--ink);
+  color: var(--block-ink, var(--ink));
   overflow: hidden;
 }
 
 .block[data-status="proposed"] {
-  border: var(--stroke-ghost) dashed var(--hair-strong);
-  background: transparent;
+  border: var(--stroke-ghost) dashed var(--block-stroke, var(--hair-strong));
+  background: var(--block-fill, transparent);
   box-shadow: none;
 }
 
@@ -38,13 +38,13 @@
   gap: var(--sp-1);
   padding-inline: var(--sp-2);
   border-radius: var(--r-1);
-  background: var(--tile);
+  background: var(--block-tag, var(--tile));
   font-family: var(--font-mono);
   font-size: var(--canvas-fs-tag);
   line-height: 1.4;
   letter-spacing: var(--track-eyebrow);
   text-transform: uppercase;
-  color: var(--ink-2);
+  color: var(--block-ink-2, var(--ink-2));
 }
 
 .block[data-status="proposed"] .tag {
@@ -64,7 +64,7 @@
 .responsibility {
   font-size: var(--canvas-fs-sm);
   line-height: 1.25;
-  color: var(--ink-2);
+  color: var(--block-ink-2, var(--ink-2));
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -94,7 +94,7 @@
   left: 0;
   transform-origin: top left;
   border-radius: var(--r-3);
-  background: var(--tile);
+  background: var(--block-fill, var(--tile));
   box-shadow: var(--shadow-card);
   overflow: hidden;
 }

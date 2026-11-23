@@ -18,17 +18,25 @@ State of the build after the first session. Nothing here is a claim of completen
   sign-up → `profiles.ensure` → `next` was verified in the browser. GitHub/Google
   rows stay disabled as `Awaiting key` until their client ids and
   `RESEND_API_KEY` exist.
-- The pointer is a spearhead everywhere it is drawn: remote presence
-  (`CursorLayer`), the in-room canvas pointer (`CanvasPointer`, hidden only in the
-  plain-arrow state and restored when the engine asks for a tool cursor), and the
-  landing plate and method figure.
+- Your room pointer is the native arrow again: the drawn duplicate (`CanvasPointer`)
+  sat beside the real cursor and drifted from the hot spot, so it is deleted rather
+  than tuned. Other people still get the spearhead in `CursorLayer`.
+- New on the canvas: a fading ink trail under the pointer (`PointerTrail`, 460ms,
+  off for touch and reduced motion), and per-element custom colour in Canvas style
+  (blocks/notes store it in `sr.paint`, shapes use engine paint). Card text flips to
+  the light or dark paint token from the fill's luminance. The compiled spec stays
+  colour-free; the owner accepted custom colour as the one exception to monochrome.
 
-## Landing rewrite
+## Landing storyline
 
-- The landing is a drafting sheet now: frame, masthead rule, numbered sections
-  001-006, live DOM plate, method figure, compiler page, commit sandbox, ledger
-  price table, `<details>` FAQ, title-block footer. Old engine, intro veil and
-  fragment scripts are deleted. See `docs/evidence/landing-v2/`.
+- The landing is a scroll-driven storyline now: a sticky WebGL sheet (raw GLSL,
+  no 3D library) plus one SVG figure that moves through sketch → propose → commit
+  → compile as chapters pass; price, FAQ and the title-block footer follow. The
+  drafting-sheet version and its scripts are deleted. See
+  `docs/evidence/landing-story/`.
+- Open risk: the figure is fixed-size SVG; on a phone the labels inside it render
+  around 6-7px. It is labelled for screen readers, but the small type is a real
+  limitation, not a finished state.
 - All landing conversion paths still enter `/signin` with the app origin from
   `PUBLIC_APP_ORIGIN`.
 

@@ -24,22 +24,20 @@ the auth screen, replace the pointer mark with a spearhead, and wire sign-in.
 
 ## Cursor
 
-- `SPEAR_PATH` is one glyph used by presence (`CursorLayer`), `CanvasPointer`, the
-  landing plate and the method figure: tip on the pointer coordinate, one blade, a
-  notch and a short stem.
-- `CanvasPointer` sets `data-sr-pointer` on the element whose cursor is plain; CSS
-  (`cursor: none !important`) hides the native arrow. The engine's inline cursor is
-  read every move, so crosshair, grab, resize and text tools keep their own cursor
-  and hide the spear. Time-throttled (16 ms), not rAF-throttled.
+- Your own pointer is the native arrow; the drawn duplicate was removed because it
+  sat beside the real cursor and drifted from the hot spot. Only other people get a
+  spearhead now (`CursorLayer`, `SPEAR_PATH`), and `PointerTrail` adds a fading ink
+  trail over the canvas as movement feedback.
+- The engine's own tool cursors (crosshair, grab, resize, text) are untouched.
 
 ## Checks
 
 - `pnpm typecheck`, `pnpm lint` (0 errors, 1 pre-existing warning in
   `scripts/a11y.mjs`), `pnpm test`, `pnpm check:tokens`, app and site builds.
-- Browser probe on `/room/web-app`: plain canvas → `data-sr-pointer="true"`,
-  computed `cursor: none`, spear `data-visible="true"`; inline `crosshair` →
-  attribute removed, computed `crosshair`, spear hidden; back to plain → spear
-  again.
+- Browser probe on `/room/web-app`: the canvas reports the native cursor
+  (`auto`), no cursor overlay node is mounted, and the trail canvas is present.
+  Custom fill `#2f6f4f` on a selected block paints the card and switches its text to
+  `#f7f7f4`; fill `#e9e2c9` switches it to `#141416` in the same (dark) theme.
 - Screenshots: `signin-{375,768,1280,1920}-{light,dark}.png`,
   `presence-spears-1280-{light,dark}.png`.
 

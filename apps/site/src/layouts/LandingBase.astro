@@ -15,11 +15,12 @@ const {
 } = Astro.props;
 
 const sections = [
-  { id: "method", number: "002", label: "Method" },
-  { id: "compiler", number: "003", label: "Compiler" },
+  { id: "sketch", number: "002", label: "Sketch" },
+  { id: "propose", number: "003", label: "Propose" },
   { id: "commit", number: "004", label: "Commit" },
-  { id: "price", number: "005", label: "Price" },
-  { id: "questions", number: "006", label: "Questions" },
+  { id: "compile", number: "005", label: "Compile" },
+  { id: "price", number: "007", label: "Price" },
+  { id: "questions", number: "008", label: "Questions" },
 ];
 ---
 
@@ -146,8 +147,8 @@ const sections = [
         </div>
 
         <nav class="titleblock-nav" aria-label="Footer">
-          <a href="#method">Method</a>
-          <a href="#compiler">Compiler</a>
+          <a href="#sketch">Sketch</a>
+          <a href="#compile">Compile</a>
           <a href="#price">Price</a>
           <a href="#questions">Questions</a>
           <a href="/privacy">Privacy</a>
@@ -165,12 +166,10 @@ const sections = [
 
     <script>
       import { initSheet } from "../scripts/sheet";
-      import { initInk } from "../scripts/ink";
-      import { initDemo } from "../scripts/demo";
+      import { initStory } from "../scripts/story";
 
       initSheet();
-      initInk(document.querySelector<HTMLCanvasElement>("[data-ink]"));
-      initDemo(document.querySelector<HTMLElement>("[data-demo]"));
+      initStory(document.querySelector<HTMLCanvasElement>("[data-story-canvas]"));
     </script>
   </body>
 </html>
