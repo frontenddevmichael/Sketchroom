@@ -1,0 +1,19 @@
+.gate {
+  min-height: 100dvh;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--sp-3);
+  background: var(--paper);
+  background-image: var(--canvas-dot);
+  background-size: var(--canvas-dot-size);
+  color: var(--ink);
+}
+
+.label {
+  font-family: var(--font-mono);
+  font-size: var(--fs-tag);
+  letter-spacing: var(--track-eyebrow);
+  text-transform: uppercase;
+  color: var(--ink-2);
+}

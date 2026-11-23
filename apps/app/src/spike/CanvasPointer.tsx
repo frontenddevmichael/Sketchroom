@@ -17,7 +17,7 @@ export function CanvasPointer() {
     if (matchMedia("(pointer: coarse)").matches) return;
 
     let hidden: HTMLElement | null = null;
-    let frame = 0;
+    let last = 0;
     let x = 0;
     let y = 0;
 
@@ -26,10 +26,12 @@ export function CanvasPointer() {
       el.dataset.visible = visible ? "true" : "false";
     };
 
+    // The engine writes its own inline cursor and would overwrite a plain
+    // `style.cursor = "none"`. A data attribute plus an !important rule wins,
+    // and never touches the engine's value, so tool cursors still read it.
     const restore = () => {
       if (!hidden) return;
-      // Only undo our own hiding: the engine may have set a tool cursor meanwhile.
-      if (hidden.style.cursor === "none") hidden.style.cursor = "";
+      hidden.removeAttribute("data-sr-pointer");
       hidden = null;
     };
 
@@ -38,28 +40,36 @@ export function CanvasPointer() {
       paint(false);
     };
 
+    // Time-throttled rather than rAF-throttled: it works in a background tab
+    // and keeps the read of computed style off most pointer moves.
     const measure = (event: PointerEvent) => {
       x = event.clientX;
       y = event.clientY;
-      if (frame) return;
-      frame = requestAnimationFrame(() => {
-        frame = 0;
-        const target = event.target instanceof HTMLElement ? event.target : null;
-        const cursor = target ? getComputedStyle(target).cursor : "auto";
-        // While we hide the arrow ourselves the computed value is `none`.
-        const selfHidden = target === hidden && cursor === "none";
-        const plain = selfHidden || cursor === "default" || cursor === "auto";
-        if (!target?.closest(".excalidraw") || !plain) {
-          clear();
-          return;
-        }
-        if (hidden !== target) {
-          restore();
-          hidden = target;
-          target.style.cursor = "none";
-        }
-        paint(true);
-      });
+      if (el.dataset.visible === "true") {
+        el.style.transform = `translate(${String(x)}px, ${String(y)}px)`;
+      }
+      const now = performance.now();
+      if (now - last < 16) return;
+      last = now;
+      const target = event.target instanceof HTMLElement ? event.target : null;
+      const inline = target?.style.cursor ?? "";
+      const computed = target ? getComputedStyle(target).cursor : "auto";
+      const selfHidden = target === hidden && target?.hasAttribute("data-sr-pointer");
+      // The engine's inline value is the truth; our `none` only wins while it
+      // has not asked for a tool cursor.
+      const plain = inline
+        ? inline === "default" || inline === "auto"
+        : selfHidden || computed === "default" || computed === "auto";
+      if (!target?.closest(".excalidraw") || !plain) {
+        clear();
+        return;
+      }
+      if (hidden !== target) {
+        restore();
+        hidden = target;
+        target.setAttribute("data-sr-pointer", "true");
+      }
+      paint(true);
     };
 
     const leave = () => clear();
@@ -70,7 +80,6 @@ export function CanvasPointer() {
     window.addEventListener("blur", leave);
 
     return () => {
-      if (frame) cancelAnimationFrame(frame);
       window.removeEventListener("pointermove", measure);
       window.removeEventListener("pointerdown", measure);
       document.removeEventListener("pointerleave", leave);

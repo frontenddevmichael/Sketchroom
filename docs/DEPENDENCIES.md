@@ -15,6 +15,8 @@ Every addition needs one line here: name, pinned version (the lockfile is the pi
 | @radix-ui/react-checkbox | 1.3.3 | Task checklist and consent rows | 2 kB |
 | lucide-react | 0.553.0 | The only icon set (tree-shaken; 1.5 stroke) | ~1 kB per icon |
 | sonner | 2.0.7 | Toasts, re-skinned to our tokens | 5 kB |
+| convex | 1.51.0 | `ConvexReactClient` and the query/mutation hooks in the app; auth and sync need it | ~22 kB |
+| @convex-dev/auth | 0.0.98 | Email + password sessions, JWT access tokens against the deployment, tables in our own schema. Pinned to the v0.0 line deliberately: v2's email-password method requires a Resend sender and a separate users table, while this schema already keys everything on `identity.subject`; v2 is the upgrade once Resend exists | ~14 kB server, ~9 kB client |
 | zod | 4.1.12 | Shared structure schema for client, backend and compiler | 13 kB |
 | @excalidraw/excalidraw | 0.18.0 | Canvas engine for the room; lazy-loaded, never on the dashboard or landing bundle. Self-hosted assets add 15 MB of static files under `apps/app/public/excalidraw-assets/` (13 MB CJK fallback font) | 373 kB gzip in its own chunk |
 
@@ -59,7 +61,7 @@ Every addition needs one line here: name, pinned version (the lockfile is the pi
 
 ## Deliberately not installed yet
 
-Convex Auth, the presence and crons components, Excalidraw is installed for B2; Auth, presence, Resend, Paystack and the AI provider arrive with the credentials that make them usable and get their line here first.
+The presence component, Resend, Paystack and the AI provider arrive with the credentials that make them usable and get their line here first. OAuth (GitHub, Google) is part of the auth library already installed but stays switched off until its client ids exist.
 
 ## Explicitly rejected
 

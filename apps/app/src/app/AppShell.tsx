@@ -1,7 +1,10 @@
+import { useAuthActions } from "@convex-dev/auth/react";
+import { useMutation, useQuery } from "convex/react";
 import { useEffect, type ReactNode } from "react";
-import { NavLink, useLocation } from "react-router-dom";
+import { NavLink } from "react-router-dom";
+import { api } from "../../../../convex/_generated/api";
 import { CreditMeter, Logo } from "@sketchroom/ui";
-import { Archive, CreditCard, LayoutGrid, Search, Settings, Share2 } from "lucide-react";
+import { Archive, CreditCard, LayoutGrid, LogOut, Search, Settings, Share2 } from "lucide-react";
 import { applyTheme } from "./theme";
 import styles from "./appshell.module.css";
 
@@ -15,8 +18,15 @@ const NAV = [
 
 export function AppShell({ children }: { children: ReactNode }) {
   useEffect(applyTheme, []);
-  const { pathname } = useLocation();
-  const signInHref = `/signin?next=${encodeURIComponent(pathname)}`;
+  const ensureProfile = useMutation(api.profiles.ensure);
+  const profile = useQuery(api.profiles.me);
+  const { signOut } = useAuthActions();
+
+  // The profile row is created on first entry; safe to repeat every mount.
+  useEffect(() => {
+    ensureProfile({}).catch(() => null);
+  }, [ensureProfile]);
+
   return (
     <div className={styles.shell}>
       <aside className={styles.sidebar} aria-label="Workspace">
@@ -25,10 +35,11 @@ export function AppShell({ children }: { children: ReactNode }) {
         </a>
 
         <div className={styles.account}>
-          <span className={styles.accountName}>Not signed in</span>
-          <NavLink to={signInHref} className={styles.accountAction}>
-            Sign in
-          </NavLink>
+          <span className={styles.accountName}>{profile?.name ?? "Your account"}</span>
+          <button type="button" className={styles.accountAction} onClick={() => void signOut()}>
+            <LogOut size={13} strokeWidth={1.5} aria-hidden="true" />
+            Sign out
+          </button>
         </div>
 
         <div className={styles.search}>

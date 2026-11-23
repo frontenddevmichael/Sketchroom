@@ -1,5 +1,6 @@
 import { lazy, Suspense } from "react";
 import { Route, Routes } from "react-router-dom";
+import { RequireAuth } from "./app/RequireAuth";
 import { Toaster } from "@sketchroom/ui";
 import { Collection } from "./routes/Collection";
 import { Credits } from "./routes/Credits";
@@ -17,19 +18,56 @@ export function App() {
   return (
     <>
       <Routes>
-        <Route path="/" element={<Dashboard />} />
-        <Route path="/shared" element={<Collection kind="shared" />} />
-        <Route path="/archive" element={<Collection kind="archive" />} />
-        <Route path="/credits" element={<Credits />} />
-        <Route path="/settings" element={<Settings />} />
+        <Route
+          path="/"
+          element={
+            <RequireAuth>
+              <Dashboard />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/shared"
+          element={
+            <RequireAuth>
+              <Collection kind="shared" />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/archive"
+          element={
+            <RequireAuth>
+              <Collection kind="archive" />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/credits"
+          element={
+            <RequireAuth>
+              <Credits />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/settings"
+          element={
+            <RequireAuth>
+              <Settings />
+            </RequireAuth>
+          }
+        />
         <Route path="/signin" element={<SignIn />} />
         <Route path="/dev/kit" element={<Kit />} />
         <Route
           path="/room/:roomId"
           element={
-            <Suspense fallback={null}>
-              <Room />
-            </Suspense>
+            <RequireAuth>
+              <Suspense fallback={null}>
+                <Room />
+              </Suspense>
+            </RequireAuth>
           }
         />
         <Route

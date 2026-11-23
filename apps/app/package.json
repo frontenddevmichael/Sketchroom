@@ -14,6 +14,7 @@
     "@sketchroom/spec": "workspace:*",
     "@sketchroom/tokens": "workspace:*",
     "@sketchroom/ui": "workspace:*",
+    "convex": "1.51.0",
     "lucide-react": "0.553.0",
     "react": "19.2.0",
     "react-dom": "19.2.0",

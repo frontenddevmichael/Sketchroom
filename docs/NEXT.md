@@ -12,14 +12,25 @@ State of the build after the first session. Nothing here is a claim of completen
 - `/signin` rebuilt as a two-pane sheet: canvas board on the left, account panel
   (mode switch, provider rows, email code, continue-without-account) on the right.
   See `docs/evidence/auth-entry/`.
-- Provider rows are deliberately disabled until `AUTH_GITHUB_ID/SECRET`,
-  `AUTH_GOOGLE_ID/SECRET` and `RESEND_API_KEY` exist in the Convex environment;
-  no Convex Auth tables, `auth.config.ts` or client provider are wired yet, so
-  sign-in cannot complete and the skip link says nothing is saved.
+- Auth is wired with Convex Auth `0.0.98` and its Password provider (email +
+  password, no third-party keys): auth tables and `auth.config.ts` are pushed,
+  `ConvexAuthProvider` wraps the app, `RequireAuth` guards product routes, and
+  sign-up → `profiles.ensure` → `next` was verified in the browser. GitHub/Google
+  rows stay disabled as `Awaiting key` until their client ids and
+  `RESEND_API_KEY` exist.
 - The pointer is a spearhead everywhere it is drawn: remote presence
-  (`CursorLayer`), the in-room canvas pointer (`CanvasPointer`, replaced only in
-  the plain-arrow state), the landing custom cursor, hero/film scene cursors and
-  the bento orbit cursors.
+  (`CursorLayer`), the in-room canvas pointer (`CanvasPointer`, hidden only in the
+  plain-arrow state and restored when the engine asks for a tool cursor), and the
+  landing plate and method figure.
+
+## Landing rewrite
+
+- The landing is a drafting sheet now: frame, masthead rule, numbered sections
+  001-006, live DOM plate, method figure, compiler page, commit sandbox, ledger
+  price table, `<details>` FAQ, title-block footer. Old engine, intro veil and
+  fragment scripts are deleted. See `docs/evidence/landing-v2/`.
+- All landing conversion paths still enter `/signin` with the app origin from
+  `PUBLIC_APP_ORIGIN`.
 
 ## Convex deployment (replaced)
 
@@ -35,8 +46,8 @@ State of the build after the first session. Nothing here is a claim of completen
   chosen provider) and email needs a Resend key before Convex Auth can be
   enabled.
 - `.env.local` (git-ignored) follows the new deployment.
-- The app has no Convex client, provider or session yet; that is the next B1/B2
-  step.
+- The app now has the Convex client and an auth session; `VITE_CONVEX_URL` lives
+  in `apps/app/.env.local`, and the app CSP allows the deployment origin.
 
 ## Canvas controls pass
 

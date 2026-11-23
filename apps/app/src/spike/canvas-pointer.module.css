@@ -15,6 +15,11 @@
   opacity: 1;
 }
 
+/* Attribute wins over the engine's inline cursor without editing its value. */
+:global(.excalidraw [data-sr-pointer]) {
+  cursor: none !important;
+}
+
 .mark {
   display: block;
   width: 100%;

@@ -1,5 +1,8 @@
+import { useAuthActions, useConvexAuth } from "@convex-dev/auth/react";
+import { useMutation } from "convex/react";
 import { useEffect, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
+import { api } from "../../../../convex/_generated/api";
 import { Button, Input, Logo } from "@sketchroom/ui";
 import { Github } from "lucide-react";
 import { SPEAR_PATH } from "../room/presence/cursor-shape";
@@ -24,16 +27,52 @@ export function SignIn() {
   useEffect(applyTheme, []);
 
   const [params] = useSearchParams();
+  const navigate = useNavigate();
+  const { signIn } = useAuthActions();
+  const { isAuthenticated, isLoading } = useConvexAuth();
+  const ensureProfile = useMutation(api.profiles.ensure);
+
   const mode: Mode = params.get("mode") === "create" ? "create" : "sign-in";
   const next = safeNext(params.get("next"));
   const destination = DESTINATIONS[next] ?? "the page you came from";
+
   const [email, setEmail] = useState("");
-  const [status, setStatus] = useState<string | null>(null);
+  const [name, setName] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
 
   const href = (target: Mode) => {
     const query = new URLSearchParams({ mode: target });
     if (next !== "/") query.set("next", next);
     return `/signin?${query.toString()}`;
+  };
+
+  if (!isLoading && isAuthenticated) return <Navigate to={next} replace />;
+
+  const submit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setError(null);
+    setPending(true);
+    try {
+      await signIn("password", {
+        email: email.trim(),
+        password,
+        ...(mode === "create" && name.trim() ? { name: name.trim() } : {}),
+        flow: mode === "create" ? "signUp" : "signIn",
+      });
+      await ensureProfile({}).catch(() => null);
+      navigate(next, { replace: true });
+    } catch (cause) {
+      setError(
+        mode === "create"
+          ? "That account could not be created. It may already exist, or the password is shorter than eight characters."
+          : "That email and password do not match an account.",
+      );
+      if (import.meta.env.DEV) console.warn("sign-in failed", cause);
+    } finally {
+      setPending(false);
+    }
   };
 
   return (
@@ -171,30 +210,34 @@ export function SignIn() {
             <button type="button" className={styles.provider} disabled>
               <Github size={16} strokeWidth={1.5} aria-hidden="true" />
               <span className={styles.providerLabel}>Continue with GitHub</span>
-              <span className={styles.providerState}>Not connected</span>
+              <span className={styles.providerState}>Awaiting key</span>
             </button>
             <button type="button" className={styles.provider} disabled>
               <span className={styles.providerMark} aria-hidden="true">
                 G
               </span>
               <span className={styles.providerLabel}>Continue with Google</span>
-              <span className={styles.providerState}>Not connected</span>
+              <span className={styles.providerState}>Awaiting key</span>
             </button>
           </div>
 
           <div className={styles.divider} role="separator">
-            <span>or a one-time email code</span>
+            <span>or with your email</span>
           </div>
 
-          <form
-            className={styles.form}
-            onSubmit={(event) => {
-              event.preventDefault();
-              setStatus(
-                "Email sign-in is not connected on this deployment. No message can be sent yet, so nothing was charged and nothing was sent.",
-              );
-            }}
-          >
+          <form className={styles.form} onSubmit={submit} noValidate>
+            {mode === "create" ? (
+              <Input
+                label="Name"
+                autoComplete="name"
+                placeholder="Ada Okonkwo"
+                value={name}
+                onChange={(event) => {
+                  setName(event.target.value);
+                  setError(null);
+                }}
+              />
+            ) : null}
             <Input
               label="Email"
               type="email"
@@ -204,26 +247,38 @@ export function SignIn() {
               value={email}
               onChange={(event) => {
                 setEmail(event.target.value);
-                setStatus(null);
+                setError(null);
               }}
+              required
             />
-            <Button type="submit" className={styles.submit}>
-              {mode === "create" ? "Create account" : "Email me a code"}
+            <Input
+              label="Password"
+              type="password"
+              autoComplete={mode === "create" ? "new-password" : "current-password"}
+              hint={mode === "create" ? "At least eight characters." : undefined}
+              value={password}
+              onChange={(event) => {
+                setPassword(event.target.value);
+                setError(null);
+              }}
+              required
+            />
+            {error ? (
+              <p className={styles.status} role="alert">
+                {error}
+              </p>
+            ) : null}
+            <Button type="submit" className={styles.submit} loading={pending}>
+              {mode === "create" ? "Create account" : "Sign in"}
             </Button>
           </form>
 
-          {status ? (
-            <p className={styles.status} role="status">
-              {status}
-            </p>
-          ) : null}
-
-          <div className={styles.skipBlock}>
-            <Link to={next} className={styles.skip}>
-              Continue without an account
+          <p className={styles.switchNote}>
+            {mode === "create" ? "Already have an account? " : "New here? "}
+            <Link to={href(mode === "create" ? "sign-in" : "create")} className={styles.switchLink}>
+              {mode === "create" ? "Sign in instead" : "Create an account"}
             </Link>
-            <span className={styles.skipNote}>Rooms are not saved and credits are not granted.</span>
-          </div>
+          </p>
 
           <p className={styles.legal}>
             By continuing you agree to the Terms and the Privacy notice.

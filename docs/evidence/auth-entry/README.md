@@ -1,54 +1,56 @@
 # Auth entry and spearhead pointer
 
-Task: make every landing conversion path enter the product through auth, redesign
-the auth screen, and replace the pointer mark with a spearhead.
+Task: make every landing conversion path enter the product through auth, rebuild
+the auth screen, replace the pointer mark with a spearhead, and wire sign-in.
 
-## What the screen does
+## What works today
 
-- `/signin` is one sheet with two planes: the canvas board (dashed proposed block
-  → solid committed block, dashed-to-solid `feeds` connector, two spearhead
-  cursors with name tags and arcs, `compiles → AGENTS.md` strip, Proposed /
-  Committed keys) and the account panel (mode switch, provider rows, email code,
-  inline status, continue-without-an-account, legal line).
-- `mode` selects `Back to the room.` / `Make a room.`; `next` is a same-origin
-  path only (`//host` and absolute URLs fall back to `/`).
-- Landing: `Sign in` → `?next=%2F`, `Start sketching` → `?mode=create&next=%2F`,
-  `Buy credits` → `?next=%2Fcredits`. The shell's Sign in link carries the current
-  path. Target origin comes from `PUBLIC_APP_ORIGIN`, dev fallback
-  `http://localhost:5173`.
-- Under 60rem the board is dropped and the panel becomes one centred column on
-  the dotted paper (the desktop diagram does not survive the crop).
+- Convex Auth (`@convex-dev/auth@0.0.98`) with the **Password** provider: email +
+  password, no third-party keys. `convex/auth.ts`, `convex/http.ts`,
+  `convex/auth.config.ts` and the `...authTables` set are pushed to
+  `dev:quick-cricket-301`.
+- `/signin` is one sheet with two planes: the canvas board (dashed proposed block,
+  solid committed block, dashed-to-solid `feeds` connector, two spearhead cursors
+  with tags and arcs, `compiles → AGENTS.md`) and the account panel (mode switch,
+  `Awaiting key` GitHub/Google rows, email + password, inline status, legal line).
+- Sign-up: identity created, `profiles.ensure` writes the profile, `next` opens.
+  Sign-in: session restored from the stored refresh token. Sign-out returns to
+  `/signin?next=%2F`. `RequireAuth` wraps every product route; `/signin`,
+  `/dev/kit`, `/spike` and 404 stay public.
+- `mode` selects `Back to the room.` / `Make a room.`; `next` is a same-origin path
+  only (`//host` and absolute URLs fall back to `/`).
+- CSP in `apps/app/index.html` allows `https://*.convex.cloud wss://*.convex.cloud`
+  in `connect-src`; without it the Convex HTTP client's auth calls are blocked.
 
 ## Cursor
 
-- `SPEAR_PATH` is one glyph used by the presence layer, the new `CanvasPointer`,
-  the landing custom cursor, the hero/film scene cursors and the bento orbit
-  cursors: tip on the pointer coordinate, one blade, a notch and a short stem.
-- `CanvasPointer` hides the native arrow only while the engine reports a plain
-  cursor. Crosshair, grab, resize and text cursors stay native; the hide is
-  undone by writing the inline cursor back only when it is still `none`.
+- `SPEAR_PATH` is one glyph used by presence (`CursorLayer`), `CanvasPointer`, the
+  landing plate and the method figure: tip on the pointer coordinate, one blade, a
+  notch and a short stem.
+- `CanvasPointer` sets `data-sr-pointer` on the element whose cursor is plain; CSS
+  (`cursor: none !important`) hides the native arrow. The engine's inline cursor is
+  read every move, so crosshair, grab, resize and text tools keep their own cursor
+  and hide the spear. Time-throttled (16 ms), not rAF-throttled.
 
 ## Checks
 
 - `pnpm typecheck`, `pnpm lint` (0 errors, 1 pre-existing warning in
-  `scripts/a11y.mjs`), `pnpm test` (62 passed), `pnpm check:tokens`, app and site
-  builds.
-- axe: 0 violations, 375 and 1280, light and dark.
+  `scripts/a11y.mjs`), `pnpm test`, `pnpm check:tokens`, app and site builds.
+- Browser probe on `/room/web-app`: plain canvas → `data-sr-pointer="true"`,
+  computed `cursor: none`, spear `data-visible="true"`; inline `crosshair` →
+  attribute removed, computed `crosshair`, spear hidden; back to plain → spear
+  again.
 - Screenshots: `signin-{375,768,1280,1920}-{light,dark}.png`,
   `presence-spears-1280-{light,dark}.png`.
-- Browser probes: landing nav hrefs carry the app origin and return path;
-  `?mode=create&next=%2Fcredits` shows `Make a room.` + `Create account`;
-  `?next=//evil.example` skips to `/`; room canvas reports `data-visible="true"`
-  over a plain canvas, `false` with an engine crosshair, then `true` again.
 
 ## Limits
 
-- Auth cannot complete: no Convex Auth tables, `auth.config.ts`, client provider
-  or provider keys exist yet. The provider rows are disabled and marked
-  `Not connected`; the email form explains that no message can be sent. The skip
-  link states that nothing is saved and no credits are granted.
-- Terms and Privacy are named but not linked, because the app origin and legal
-  URLs are still `TODO_OWNER`.
-- The pointer was verified by synthetic pointer events and computed styles, not
-  by a recorded human session; the native arrow shape itself is not in any
-  screenshot.
+- GitHub/Google and magic-link email still need `AUTH_GITHUB_ID/SECRET`,
+  `AUTH_GOOGLE_ID/SECRET`, `RESEND_API_KEY`; the rows are disabled rather than
+  pretending.
+- The existing test identity (`owner@sketchroom.test`) shows the name `Member`
+  because it was created before the profile callback read `identity.name`; new
+  sign-ups carry their name.
+- Terms/Privacy links point at the site's legal pages; no lawyer review yet.
+- The cursor was verified with synthetic pointer events and computed styles, not a
+  recorded human session.

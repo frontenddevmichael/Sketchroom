@@ -362,26 +362,25 @@
   line-height: 1.45;
 }
 
-.skipBlock {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-1);
-  margin-block-start: auto;
-  padding-block-start: var(--sp-3);
-  border-block-start: var(--stroke-ghost) dashed var(--hair-strong);
+.switchNote {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
 }
 
-.skip {
+.switchLink {
   color: var(--ink);
-  font-size: var(--fs-sm);
   font-weight: var(--fw-ui);
   text-decoration: underline;
   text-underline-offset: var(--sp-1);
 }
 
-.skipNote,
 .legal {
-  margin: 0;
+  margin-block-start: auto;
+  padding-block-start: var(--sp-3);
+  border-block-start: var(--stroke-ghost) dashed var(--hair-strong);
+  margin-inline: 0;
+  margin-bottom: 0;
   color: var(--ink-2);
   font-size: var(--fs-sm);
   line-height: 1.45;
@@ -417,7 +416,7 @@
     background: transparent;
   }
 
-  .skipBlock {
+  .legal {
     margin-block-start: var(--sp-4);
   }
 }

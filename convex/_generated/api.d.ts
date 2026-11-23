@@ -8,9 +8,11 @@
  * @module
  */
 
+import type * as auth from "../auth.js";
 import type * as credits from "../credits.js";
 import type * as crons from "../crons.js";
 import type * as elements from "../elements.js";
+import type * as http from "../http.js";
 import type * as invites from "../invites.js";
 import type * as lib_authz from "../lib/authz.js";
 import type * as lib_cascade from "../lib/cascade.js";
@@ -30,9 +32,11 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  auth: typeof auth;
   credits: typeof credits;
   crons: typeof crons;
   elements: typeof elements;
+  http: typeof http;
   invites: typeof invites;
   "lib/authz": typeof lib_authz;
   "lib/cascade": typeof lib_cascade;
