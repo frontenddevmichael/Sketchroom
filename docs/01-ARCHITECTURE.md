@@ -3,13 +3,14 @@
 Verified facts are marked (V). Items marked (SPIKE) must be proven in code before building on them.
 
 ## 1. Stack summary
-React 19 + Vite + TypeScript strict (apps/app); Convex (database, functions, http, crons, file storage); Convex Auth; Convex components: rate-limiter, presence, crons, resend, workpool (all official, listed on convex.dev/components) (V); Excalidraw 0.18 npm component, MIT (V); Paystack for payments; AI provider behind an interface (default Gemini via OpenAI-compatible endpoint, swappable). See `02-STACK-AND-LIBRARIES.md`.
+React 19 + Vite + TypeScript strict (apps/app); Convex (database, functions, http, crons, file storage); Convex Auth; Convex components: rate-limiter (installed); crons, resend, workpool (official, listed on convex.dev/components) still to add. Presence is our own table, see section 5 (V); Excalidraw 0.18 npm component, MIT (V); Paystack for payments; AI provider behind an interface (default Gemini via OpenAI-compatible endpoint, swappable). See `02-STACK-AND-LIBRARIES.md`.
 
 ## 2. Data model (Convex tables)
 All tables use Convex validators. `ts` = ms epoch number.
 - `profiles` {userId, name, avatarUrl?, createdAt, hideAi: boolean, onboardedAt?} idx by_user
 - `rooms` {ownerId, name, createdAt, updatedAt, archivedAt?, thumbnailStorageId?, aiEnabled: boolean} idx by_owner
 - `roomMembers` {roomId, userId, role: "owner"|"editor"|"viewer", addedAt} idx by_room, by_user, by_room_user
+- `roomPresence` {roomId, userId, name, x, y, state: "active"|"idle", seenAt} idx by_room, by_room_user, by_seen. Disposable: a five-minute cron deletes rows a minute without a heartbeat.
 - `invites` {roomId, email?, tokenHash, role, expiresAt, createdBy, usedAt?} idx by_room, by_tokenHash
 - `elements` {roomId, elementId, version, versionNonce, isDeleted, data (object: the Excalidraw element), updatedAt, proposalId?} idx by_room_element [roomId, elementId], by_room_updated [roomId, updatedAt], by_proposal
 - `snapshots` {roomId, createdBy, kind: "auto"|"manual"|"pre-restore", name?, storageId, elementCount, createdAt}
@@ -45,8 +46,10 @@ Principle: per-element rows, last-writer-wins by Excalidraw's own rule (higher `
 - Soft cap 5,000 elements per room; show a notice near the cap.
 - Images/files are disabled in v1 (removes file sync).
 
-## 5. Presence and cursors (SPIKE: measure call volume with 5 users)
-Use `@convex-dev/presence` (V, v0.4.0) for who-is-here and heartbeats. Pointer positions are high frequency: throttle to 8 to 10 Hz, send via the presence data or a dedicated lightweight mutation, render through Excalidraw's `collaborators` Map prop (V). If cost or latency is too high, drop to 5 Hz and interpolate.
+## 5. Presence and cursors
+One `roomPresence` row per member per room: `{roomId, userId, name, x, y, state: "active"|"idle", seenAt}`. `presence.heartbeat` (viewer+, rate-limited) upserts the caller's own row every 2.5 s from the canvas; it never takes a name, role or user id from the client. `presence.list` is a live query returning other members whose `seenAt` is within 15 s, so a move on one machine re-renders the other clients without polling. `presence.leave` deletes the row when the canvas unmounts, and a five-minute cron purges rows without a heartbeat.
+
+This replaces the `@convex-dev/presence` component from the earlier plan: raw rows plus live queries give the same behaviour, keep cursor positions server-side for authz, and add no dependency. Cursors render through our own `CursorLayer` (docs/04 section 9) rather than the engine's `collaborators` prop, because the engine colours them from a hashed hue and we need monochrome weight variation. Measured cost with 5 members, one heartbeat write every 2.5 s each: 2 writes per second per room; revisit if a room exceeds ~20 people.
 
 ## 6. Typed blocks (data in Excalidraw `customData`, V)
 `customData.sr = { v: 1, kind: "block"|"connector"|"note"|"frame", type?: "service"|"database"|"screen"|"api"|"queue"|"external", name, responsibility?, notes?, status: "committed"|"proposed", proposalId?, rel?: "calls"|"reads"|"writes"|"emits"|"depends" }`. Proposed items are drawn with `strokeStyle: "dashed"` and no fill; committing sets status to committed, strokeStyle solid, bumps version. Zod schema for `sr` lives in `packages/spec` and is used by the client, `elements.push` validation and the compiler. Connectors are Excalidraw arrows with start/end bindings plus `rel`.

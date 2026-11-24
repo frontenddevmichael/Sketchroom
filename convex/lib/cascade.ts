@@ -45,5 +45,11 @@ export async function deleteRoomContents(ctx: MutationCtx, roomId: Id<"rooms">) 
     .collect();
   for (const member of members) await ctx.db.delete(member._id);
 
+  const presence = await ctx.db
+    .query("roomPresence")
+    .withIndex("by_room", (q) => q.eq("roomId", roomId))
+    .collect();
+  for (const cursor of presence) await ctx.db.delete(cursor._id);
+
   await ctx.db.delete(roomId);
 }

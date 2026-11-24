@@ -38,6 +38,20 @@ export const purgeErrorLogs = internalMutation({
   },
 });
 
+/** Presence rows are disposable: a minute without a heartbeat means gone. */
+export const purgePresence = internalMutation({
+  args: {},
+  handler: async (ctx) => {
+    const cutoff = Date.now() - 60_000;
+    const stale = await ctx.db
+      .query("roomPresence")
+      .withIndex("by_seen", (q) => q.lt("seenAt", cutoff))
+      .take(500);
+    for (const row of stale) await ctx.db.delete(row._id);
+    return { deleted: stale.length };
+  },
+});
+
 export function periodOf(timestamp: number) {
   const date = new Date(timestamp);
   return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}`;

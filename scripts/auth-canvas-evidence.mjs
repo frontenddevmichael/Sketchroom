@@ -39,7 +39,7 @@ for (const [width, scheme] of [
 ]) {
   await room.setViewportSize({ width, height: width < 1280 ? 900 : 1000 });
   await room.emulateMedia({ colorScheme: scheme });
-  await room.goto(`${BASE}/room/web-app`, { waitUntil: "networkidle" });
+  await room.goto(`${BASE}/spike`, { waitUntil: "networkidle" });
   await room.waitForTimeout(1600);
   await room.mouse.move(width * 0.42, 420);
   await room.screenshot({ path: `${OUT}/room-${width}-${scheme}.png` });
@@ -48,7 +48,7 @@ for (const [width, scheme] of [
 // Interactions: cursor glyph, sticky paper and colour, trail mode, spec panel.
 await room.setViewportSize({ width: 1280, height: 800 });
 await room.emulateMedia({ colorScheme: "light" });
-await room.goto(`${BASE}/room/web-app`, { waitUntil: "networkidle" });
+await room.goto(`${BASE}/spike`, { waitUntil: "networkidle" });
 await room.waitForTimeout(1800);
 await room.mouse.move(600, 430);
 await room.mouse.move(650, 450, { steps: 8 });

@@ -168,6 +168,40 @@ describe("createRoomSync", () => {
     expect(fake.sinceCalls).toEqual([8_000]);
   });
 
+  it("does not push elements the canvas was seeded with", async () => {
+    const fake = fakeTransport();
+    const applied: Element[][] = [];
+    const sync = createRoomSync({
+      roomId: "room-1",
+      transport: fake.transport,
+      seed: [element("a", 4, 4)],
+      applyRemote: (elements) => applied.push(elements),
+    });
+
+    sync.receiveLocal([element("a", 4, 4)]);
+    await vi.advanceTimersByTimeAsync(200);
+
+    expect(fake.pushes).toEqual([]);
+    expect(applied).toEqual([]);
+  });
+
+  it("still pushes a seeded element once its version moves on", async () => {
+    const fake = fakeTransport();
+    const sync = createRoomSync({
+      roomId: "room-1",
+      transport: fake.transport,
+      seed: [element("a", 4, 4)],
+      applyRemote: () => undefined,
+    });
+
+    sync.receiveLocal([element("a", 5, 5)]);
+    await vi.advanceTimersByTimeAsync(200);
+
+    expect(fake.pushes.map((batch) => batch.map((item) => `${item.id}@${item.version}`))).toEqual([
+      ["a@5"],
+    ]);
+  });
+
   it("cancels the pending debounce on dispose", async () => {
     const fake = fakeTransport();
     const { sync } = setup(fake.transport);

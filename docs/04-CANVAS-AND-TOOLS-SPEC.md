@@ -82,6 +82,8 @@ Meter top-right; cost tag before any AI action; zero balance replaces the prompt
 Use `--glass-fill`, `--glass-blur` (20px), `--glass-border`, `--shadow-float`, radius 12 (pills 999). Monochrome only; never animate blur (animate opacity/transform); fallback to solid under reduced transparency, unsupported backdrop-filter, and low-power devices; 4.5:1 contrast against worst-case content (test over a dark and a busy drawing); never glass on glass.
 
 ## 9. Presence
+Who is here comes from `roomPresence` heartbeats (docs/01 section 5): 2.5 s per member, idle after 45 s without a pointer move, row removed on leave, rows older than 15 s hidden. The header's `Live · n` counts the members the list returns plus you; the Share dialog lists the real member rows.
+
 Cursors: other people get a black spearhead (tip on the pointer) + name tag + small arcs; people differ by initials, head style (solid, outlined, hatched, dotted) and grey step, not hue. **Your own pointer is the native arrow, always** — no second drawing of the cursor: it drifted from the hot spot and made every tool feel doubled. A short ink trail (`PointerTrail`, one canvas, 460ms fade, time-throttled) follows the pointer over the canvas as movement feedback; it is skipped for touch and reduced motion. Other users' selections show as dashed outlines with their tag. Follow mode via avatar click, Esc to stop. Save status: Saved, Saving, Offline (changes kept locally, merged on reconnect). Override Excalidraw collaborator colours to grey ramp.
 
 ## 10. Keyboard

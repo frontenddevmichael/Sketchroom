@@ -8,6 +8,8 @@ import { CANVAS_FONT } from "./scene";
 export type CanvasSurfaceProps = {
   theme: "light" | "dark";
   elements: readonly OrderedExcalidrawElement[];
+  /** Viewers watch the room but cannot change it (docs/01 section 3). */
+  viewModeEnabled?: boolean;
   onApi: (api: ExcalidrawImperativeAPI | null) => void;
   onSceneChange: (elements: readonly OrderedExcalidrawElement[], appState: AppState) => void;
 };
@@ -20,6 +22,7 @@ function token(name: string) {
 export default function CanvasSurface({
   theme,
   elements,
+  viewModeEnabled = false,
   onApi,
   onSceneChange,
 }: CanvasSurfaceProps) {
@@ -50,6 +53,7 @@ export default function CanvasSurface({
     <div ref={hostRef} style={{ height: "100%" }}>
       <Excalidraw
         theme={theme === "dark" ? THEME.DARK : THEME.LIGHT}
+        viewModeEnabled={viewModeEnabled}
         initialData={{
           elements,
           appState: {

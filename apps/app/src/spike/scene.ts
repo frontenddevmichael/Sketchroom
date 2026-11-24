@@ -1,6 +1,7 @@
 import { convertToExcalidrawElements, FONT_FAMILY } from "@excalidraw/excalidraw";
 import type { ExcalidrawElementSkeleton } from "@excalidraw/excalidraw/data/transform";
 import type { OrderedExcalidrawElement } from "@excalidraw/excalidraw/element/types";
+import { revise } from "./mutate";
 import type { BlockType, Relation, SrData } from "@sketchroom/spec";
 
 /**
@@ -377,9 +378,11 @@ export function buildTypedBlockAt(
   const blockW = tokenNumber("--block-w");
   const blockH = tokenNumber("--block-h");
   const gap = tokenNumber("--sp-6");
+  // The room header floats over the canvas, so the first block starts below it.
+  const origin = tokenNumber("--sp-24");
   const id = `spk-block-${type}-${index}`;
-  const x = Math.round((((index % 3) * (blockW + gap)) / 8) * 8);
-  const y = Math.round(((Math.floor(index / 3) * (blockH + gap)) / 8) * 8);
+  const x = Math.round((origin + (index % 3) * (blockW + gap)) / 8) * 8;
+  const y = Math.round((origin + Math.floor(index / 3) * (blockH + gap)) / 8) * 8;
   return convertToExcalidrawElements(
     [
       blockSkeleton({
@@ -522,10 +525,10 @@ export function blockPatch(
     const sr = element.customData?.sr as SrData | undefined;
     if (!sr) return element;
     const status = patch.status ?? sr.status;
-    return {
-      ...element,
+    // A new version, or sync sees no change to send.
+    return revise(element, {
       strokeStyle: status === "proposed" ? "dashed" : "solid",
       customData: { ...element.customData, sr: { ...sr, ...patch } },
-    } as OrderedExcalidrawElement;
+    });
   });
 }

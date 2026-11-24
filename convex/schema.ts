@@ -36,6 +36,19 @@ export default defineSchema({
     .index("by_user", ["userId"])
     .index("by_room_user", ["roomId", "userId"]),
 
+  roomPresence: defineTable({
+    roomId: v.id("rooms"),
+    userId: v.string(),
+    name: v.string(),
+    x: v.number(),
+    y: v.number(),
+    state: v.union(v.literal("active"), v.literal("idle")),
+    seenAt: v.number(),
+  })
+    .index("by_room", ["roomId"])
+    .index("by_room_user", ["roomId", "userId"])
+    .index("by_seen", ["seenAt"]),
+
   invites: defineTable({
     roomId: v.id("rooms"),
     email: v.optional(v.string()),

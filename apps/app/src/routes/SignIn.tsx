@@ -1,8 +1,6 @@
 import { useAuthActions, useConvexAuth } from "@convex-dev/auth/react";
-import { useMutation } from "convex/react";
 import { useEffect, useMemo, useState } from "react";
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
-import { api } from "../../../../convex/_generated/api";
 import { Button, Input, Logo } from "@sketchroom/ui";
 import { Github } from "lucide-react";
 import { applyTheme } from "../app/theme";
@@ -25,7 +23,6 @@ export function SignIn() {
   const navigate = useNavigate();
   const { signIn } = useAuthActions();
   const { isAuthenticated, isLoading } = useConvexAuth();
-  const ensureProfile = useMutation(api.profiles.ensure);
 
   const mode: Mode = params.get("mode") === "create" ? "create" : "sign-in";
   const next = safeNext(params.get("next"));
@@ -71,7 +68,8 @@ export function SignIn() {
         ...(mode === "create" && name.trim() ? { name: name.trim() } : {}),
         flow: mode === "create" ? "signUp" : "signIn",
       });
-      await ensureProfile({}).catch(() => null);
+      // The profile is created by AppShell once the session reaches the socket;
+      // a call here runs before the token attaches and fails.
       navigate(next, { replace: true });
     } catch (cause) {
       setError(

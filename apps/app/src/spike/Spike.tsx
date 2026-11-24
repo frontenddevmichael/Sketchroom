@@ -1,4 +1,13 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type PointerEvent as ReactPointerEvent,
+} from "react";
 import { Link } from "react-router-dom";
 import type { AppState, ExcalidrawImperativeAPI } from "@excalidraw/excalidraw/types";
 import type { OrderedExcalidrawElement } from "@excalidraw/excalidraw/element/types";
@@ -53,7 +62,15 @@ import {
   buildTypedBlockAt,
   readToken,
 } from "./scene";
-import { CursorLayer, type CanvasView, type PresenceUser } from "../room/presence/CursorLayer";
+import { useConvex, useQuery } from "convex/react";
+import { api } from "../../../../convex/_generated/api";
+import type { Id } from "../../../../convex/_generated/dataModel";
+import { CursorLayer, type CanvasView } from "../room/presence/CursorLayer";
+import { useRoomPresence } from "../room/presence/use-presence";
+import { createElementTransport, toElement } from "../room/sync/convex-elements";
+import { createRoomSync, type RoomSync, type SyncStatus } from "../room/sync/sync-core";
+import type { RoomContext } from "../room/room-context";
+import { revise } from "./mutate";
 import { PointerTrail } from "./PointerTrail";
 import { CanvasCursor } from "./CanvasCursor";
 import { Inspector, type PaintState, type Selection } from "./Inspector";
@@ -97,12 +114,6 @@ const SPEC_TABS = [
   { value: "export", label: "Export", Icon: Download },
 ] as const;
 
-// Sample presence until Part 2 wires real collaborators.
-const PRESENCE: PresenceUser[] = [
-  { id: "viewer", name: "Viewer", x: 424, y: 250, style: "outlined", step: 2, state: "active" },
-  { id: "reviewer", name: "Reviewer", x: 648, y: 472, style: "hatched", step: 3, state: "active" },
-];
-
 function viewOf(state: AppState): CanvasView {
   return {
     scrollX: state.scrollX,
@@ -132,13 +143,25 @@ function initialTheme(): "light" | "dark" {
 export function Spike({
   title = "Spike room",
   showChecks = true,
+  room = null,
 }: {
   title?: string;
   showChecks?: boolean;
+  /** Set on a real room; absent on the /spike scratch canvas. */
+  room?: RoomContext | null;
 }) {
+  const client = useConvex();
   const [theme, setTheme] = useState<"light" | "dark">(initialTheme);
   const scene = useMemo(buildScene, []);
-  const [elements, setElements] = useState<readonly OrderedExcalidrawElement[]>(scene.elements);
+  const initialElements = room?.initialElements ?? scene.elements;
+  const [elements, setElements] = useState<readonly OrderedExcalidrawElement[]>(initialElements);
+  const [saveStatus, setSaveStatus] = useState<SyncStatus>("saved");
+  const roomId = room?.id ?? null;
+  const roomRole = room?.role ?? null;
+  const seed = room?.initialElements;
+  const [streamSince, setStreamSince] = useState(() =>
+    Math.max(0, (room?.lastUpdated ?? 0) - 2000),
+  );
   const [zoom, setZoom] = useState(1);
   const [view, setView] = useState<CanvasView>({
     scrollX: 0,
@@ -179,11 +202,61 @@ export function Spike({
     capture: "not read",
   });
   const apiRef = useRef<ExcalidrawImperativeAPI | null>(null);
+  const syncRef = useRef<RoomSync<OrderedExcalidrawElement> | null>(null);
+  const canEditRef = useRef(true);
+  canEditRef.current = roomRole === null || roomRole !== "viewer";
+  const presence = useRoomPresence(roomId);
+  const members = useQuery(api.members.list, roomId ? { roomId } : "skip");
+  const transport = useMemo(
+    () => (roomId ? createElementTransport(client, roomId) : null),
+    [client, roomId],
+  );
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     document.documentElement.style.colorScheme = theme;
   }, [theme]);
+
+  // Local edits arrive from handleScene; remote ones come back through the live
+  // query below and are applied without entering local undo. Seeding the version
+  // map with what the route loaded keeps opening a room from re-pushing it.
+  useEffect(() => {
+    if (!roomId || !transport || !seed) return;
+    const sync = createRoomSync<OrderedExcalidrawElement>({
+      roomId,
+      transport,
+      seed,
+      applyRemote: (records) => {
+        const api = apiRef.current;
+        if (!api) return;
+        const merged = reconcileElements(
+          api.getSceneElements(),
+          records as unknown as Parameters<typeof reconcileElements>[1],
+          api.getAppState(),
+        );
+        api.updateScene({ elements: merged, captureUpdate: CaptureUpdateAction.NEVER });
+      },
+      onStatus: setSaveStatus,
+    });
+    syncRef.current = sync;
+    return () => {
+      syncRef.current = null;
+      sync.dispose();
+    };
+  }, [roomId, seed, transport]);
+
+  // Live stream: the query reruns on every write to the room, so `since` walks
+  // forward with the newest row seen and the window stays bounded.
+  const stream = useQuery(
+    api.elements.since,
+    roomId ? { roomId: roomId as Id<"rooms">, since: streamSince } : "skip",
+  );
+  useEffect(() => {
+    if (!roomId || !stream) return;
+    syncRef.current?.receiveRemote(stream.map(toElement));
+    const latest = stream.reduce((value, row) => Math.max(value, row.updatedAt), 0);
+    if (latest > streamSince + 2000) setStreamSince(latest - 2000);
+  }, [roomId, stream, streamSince]);
 
   const handleApi = useCallback(
     (api: ExcalidrawImperativeAPI | null) => {
@@ -210,6 +283,7 @@ export function Spike({
   const handleScene = useCallback(
     (next: readonly OrderedExcalidrawElement[], appState: AppState) => {
       setElements(next);
+      if (canEditRef.current) syncRef.current?.receiveLocal(next);
       const ids = Object.keys(appState.selectedElementIds);
       setSelectedIds((previous) =>
         previous.length === ids.length && ids.every((id, index) => previous[index] === id)
@@ -237,10 +311,9 @@ export function Spike({
         const text = (element.type === "text" ? element.text : labels.get(element.id) ?? sr.name ?? "").trim();
         if (text === (sr.name ?? "")) return element;
         changed = true;
-        return {
-          ...element,
+        return revise(element, {
           customData: { ...element.customData, sr: { ...sr, name: text } },
-        } as OrderedExcalidrawElement;
+        });
       });
 
       // An arrow drawn from one block to another becomes a typed connector with
@@ -287,7 +360,13 @@ export function Spike({
         }
         if (duplicate) toast(`Those blocks already have a ${relationRef.current} connection`);
         if (converted.size > 0) {
-          updated = [...updated.filter((element) => !converted.has(element.id)), ...built];
+          // Tombstone the loose arrow so other members drop it as well.
+          updated = [
+            ...updated.map((element) =>
+              converted.has(element.id) ? revise(element, { isDeleted: true }) : element,
+            ),
+            ...built,
+          ];
           changed = true;
         }
       }
@@ -411,7 +490,17 @@ export function Spike({
         onClick: () => {
           const live = apiRef.current;
           if (!live) return;
-          live.updateScene({ elements: before, captureUpdate: CaptureUpdateAction.IMMEDIATELY });
+          // Restored elements need new versions too, or the undone change stays
+          // on the server and other members keep seeing it.
+          const touched = new Set(
+            next
+              .filter((element) => before.find((old) => old.id === element.id)?.version !== element.version)
+              .map((element) => element.id),
+          );
+          live.updateScene({
+            elements: before.map((element) => (touched.has(element.id) ? revise(element, {}) : element)),
+            captureUpdate: CaptureUpdateAction.IMMEDIATELY,
+          });
           toast.dismiss(toastId);
         },
       },
@@ -434,17 +523,16 @@ export function Spike({
       const sr = element.customData?.sr as SrData | undefined;
       if (!sr) return element;
       const customData = { ...element.customData, sr: { ...sr, name } };
-      if (element.type !== "text") return { ...element, customData } as OrderedExcalidrawElement;
+      if (element.type !== "text") return revise(element, { customData });
       // Text has no layout engine here: wrap width and grow the line count.
       const perLine = Math.max(8, Math.floor(element.width / (element.fontSize * 0.55)));
       const lines = Math.max(1, Math.ceil(name.length / perLine));
-      return {
-        ...element,
+      return revise(element, {
         text: name,
         originalText: name,
         height: Math.max(element.height, lines * element.fontSize * 1.25),
         customData,
-      } as OrderedExcalidrawElement;
+      });
     });
     writeScene(null, next);
   };
@@ -475,7 +563,7 @@ export function Spike({
       const inGroup = [...groups, ...boundGroups].some(
         (group) => element.id === group || element.groupIds?.includes(group),
       );
-      return inGroup ? ({ ...element, isDeleted: true } as OrderedExcalidrawElement) : element;
+      return inGroup ? revise(element, { isDeleted: true }) : element;
     });
     writeScene(undoLabel, next);
   };
@@ -551,7 +639,7 @@ export function Spike({
       if (element.type !== "text") return element;
       const owner = (element as { containerId?: string | null }).containerId;
       const ink = owner ? inks.get(owner) : undefined;
-      return ink ? ({ ...element, strokeColor: ink } as OrderedExcalidrawElement) : element;
+      return ink ? revise(element, { strokeColor: ink }) : element;
     });
   };
 
@@ -567,8 +655,7 @@ export function Spike({
       const sr = element.customData?.sr as SrData | undefined;
       // Cards are drawn by BlockLayer; their paint lives in sr, not the engine.
       if (sr) {
-        return {
-          ...element,
+        return revise(element, {
           customData: {
             ...element.customData,
             sr: {
@@ -576,17 +663,16 @@ export function Spike({
               paint: { stroke: resolve(merged.stroke), fill: resolve(merged.fill) },
             },
           },
-        } as OrderedExcalidrawElement;
+        });
       }
       if (element.type === "text") {
-        return { ...element, strokeColor: resolve(merged.stroke) } as OrderedExcalidrawElement;
+        return revise(element, { strokeColor: resolve(merged.stroke) });
       }
-      return {
-        ...element,
+      return revise(element, {
         strokeColor: resolve(merged.stroke),
         backgroundColor: resolve(merged.fill),
         strokeWidth: merged.width,
-      } as OrderedExcalidrawElement;
+      });
     });
     api.updateScene({
       elements: withStickyInk(elements, selected),
@@ -614,16 +700,11 @@ export function Spike({
       if (!selected.has(element.id)) return element;
       const sr = element.customData?.sr as SrData | undefined;
       if (sr) {
-        return {
-          ...element,
+        return revise(element, {
           customData: { ...element.customData, sr: { ...sr, paint: { ...sr.paint, [kind]: value } } },
-        } as OrderedExcalidrawElement;
+        });
       }
-      return (
-        kind === "stroke"
-          ? { ...element, strokeColor: value }
-          : { ...element, backgroundColor: value }
-      ) as OrderedExcalidrawElement;
+      return revise(element, kind === "stroke" ? { strokeColor: value } : { backgroundColor: value });
     });
     api.updateScene({
       elements: kind === "fill" ? withStickyInk(elements, selected) : elements,
@@ -638,7 +719,7 @@ export function Spike({
     const selected = new Set(Object.keys(api.getAppState().selectedElementIds));
     const elements = api.getSceneElements().map((element) => {
       if (!selected.has(element.id) || element.customData?.sr) return element;
-      return { ...element, opacity: Math.round(value * 100) } as OrderedExcalidrawElement;
+      return revise(element, { opacity: Math.round(value * 100) });
     });
     api.updateScene({ elements, captureUpdate: CaptureUpdateAction.IMMEDIATELY });
   };
@@ -655,10 +736,9 @@ export function Spike({
       const sr = element.customData?.sr as SrData | undefined;
       if (!sr) return element;
       if (sr.kind === "note" && element.type === "rectangle") notes.add(element.id);
-      return {
-        ...element,
+      return revise(element, {
         customData: { ...element.customData, sr: { ...sr, style: { ...sr.style, ...patch } } },
-      } as OrderedExcalidrawElement;
+      });
     });
 
     // Sticky text is an engine label, so size and alignment must reach it too.
@@ -667,11 +747,10 @@ export function Spike({
       if (element.type !== "text") return element;
       const owner = (element as { containerId?: string | null }).containerId;
       if (!owner || !notes.has(owner)) return element;
-      return {
-        ...element,
+      return revise(element, {
         ...(sized ? { fontSize: sized } : {}),
         ...(patch.align ? { textAlign: patch.align } : {}),
-      } as OrderedExcalidrawElement;
+      });
     });
 
     api.updateScene({ elements: laid, captureUpdate: CaptureUpdateAction.IMMEDIATELY });
@@ -690,16 +769,12 @@ export function Spike({
         const rest: SrData = { ...sr };
         delete rest.paint;
         delete rest.style;
-        return {
-          ...element,
-          customData: { ...element.customData, sr: rest },
-        } as OrderedExcalidrawElement;
+        return revise(element, { customData: { ...element.customData, sr: rest } });
       }
-      return {
-        ...element,
+      return revise(element, {
         strokeColor: readToken("--ink"),
         backgroundColor: "transparent",
-      } as OrderedExcalidrawElement;
+      });
     });
     api.updateScene({
       elements: withStickyInk(elements, selected),
@@ -723,9 +798,7 @@ export function Spike({
     writeScene(
       "Selection deleted",
       api.getSceneElements().map((element) =>
-        selected.has(element.id)
-          ? ({ ...element, isDeleted: true } as OrderedExcalidrawElement)
-          : element,
+        selected.has(element.id) ? revise(element, { isDeleted: true }) : element,
       ),
     );
   };
@@ -739,10 +812,7 @@ export function Spike({
     const elements = api.getSceneElements().map((element) => {
       const sr = element.customData?.sr as SrData | undefined;
       if (!selected.has(element.id) || sr?.kind !== "connector") return element;
-      return {
-        ...element,
-        customData: { ...element.customData, sr: { ...sr, rel } },
-      } as OrderedExcalidrawElement;
+      return revise(element, { customData: { ...element.customData, sr: { ...sr, rel } } });
     });
     api.updateScene({ elements, captureUpdate: CaptureUpdateAction.IMMEDIATELY });
   };
@@ -776,20 +846,31 @@ export function Spike({
     api.scrollToContent(api.getSceneElements(), { fitToContent: true });
   };
 
+  /** A pointer move in scene coordinates, for this member's presence row. */
+  const trackPointer = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (!room) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    presence.point(
+      Math.round((event.clientX - rect.left - view.offsetLeft) / view.zoom - view.scrollX),
+      Math.round((event.clientY - rect.top - view.offsetTop) / view.zoom - view.scrollY),
+    );
+  };
+
   return (
     <main className={styles.shell}>
       <h1 className={styles.srOnly}>{title}</h1>
-      <div className={styles.canvas}>
+      <div className={styles.canvas} onPointerMove={trackPointer}>
         <BlockLayer elements={elements} view={view} links={links} />
         <Suspense fallback={<p className={styles.loading}>Loading canvas</p>}>
           <CanvasSurface
             theme={theme}
-            elements={scene.elements}
+            elements={initialElements}
+            viewModeEnabled={roomRole === "viewer"}
             onApi={handleApi}
             onSceneChange={handleScene}
           />
         </Suspense>
-        <CursorLayer users={showChecks ? PRESENCE : []} view={view} />
+        <CursorLayer users={presence.users} view={view} />
         <PointerTrail active={trailOn} />
         <CanvasCursor />
       </div>
@@ -803,10 +884,12 @@ export function Spike({
           </Link>
         )}
         <span className={styles.roomName}>{title}</span>
-        <span className={styles.saveTag}>Saved</span>
+        <span className={styles.saveTag} data-status={saveStatus}>
+          {saveStatus === "saving" ? "Saving" : saveStatus === "offline" ? "Offline" : "Saved"}
+        </span>
         <span className={styles.presence}>
           <ArcsIcon size={14} aria-hidden="true" />
-          Live
+          {room ? `Live · ${presence.users.length + 1}` : "Live"}
         </span>
         {showChecks ? null : (
           <button type="button" className={styles.shareButton} onClick={() => setShareOpen(true)}>
@@ -954,9 +1037,18 @@ export function Spike({
           >
             Copy room link
           </Button>
-          <p className={styles.shareNote}>
-            No members yet. Sign-in connects members, roles and presence.
-          </p>
+          {members && members.length > 0 ? (
+            <ul role="list" aria-label="Members" className={styles.memberList}>
+              {members.map((member) => (
+                <li key={member.userId} className={styles.member}>
+                  <span>{member.name}</span>
+                  <span className={styles.mono}>{member.role}</span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className={styles.shareNote}>You are the only member of this room.</p>
+          )}
         </div>
       </Dialog>
 

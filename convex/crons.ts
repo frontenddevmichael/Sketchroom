@@ -10,6 +10,13 @@ crons.daily(
   {},
 );
 
+crons.interval(
+  "purge presence",
+  { minutes: 5 },
+  internal.maintenance.purgePresence,
+  {},
+);
+
 crons.daily(
   "purge error logs",
   { hourUTC: 3, minuteUTC: 10 },

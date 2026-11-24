@@ -28,6 +28,11 @@ export type RoomSyncOptions<T extends Versioned> = {
   transport: RoomTransport<T>;
   /** Called with winners only; apply with `captureUpdate: NEVER`. */
   applyRemote: (elements: T[]) => void;
+  /**
+   * Elements the canvas already holds (loaded before mount). Their versions
+   * seed the map so opening a room does not push the whole scene back.
+   */
+  seed?: readonly T[];
   onStatus?: (status: SyncStatus) => void;
   /** docs/01: debounce 150 ms, 200 elements per push. */
   debounceMs?: number;
@@ -58,6 +63,7 @@ export function createRoomSync<T extends Versioned>({
   roomId,
   transport,
   applyRemote,
+  seed,
   onStatus,
   debounceMs = DEFAULT_DEBOUNCE_MS,
   batchSize = DEFAULT_BATCH_SIZE,
@@ -69,6 +75,8 @@ export function createRoomSync<T extends Versioned>({
   let inFlight: Promise<void> | null = null;
   let status: SyncStatus = "saved";
   let lastSeen = 0;
+
+  for (const record of seed ?? []) versions.set(record.id, record);
 
   const setStatus = (next: SyncStatus) => {
     if (status === next) return;

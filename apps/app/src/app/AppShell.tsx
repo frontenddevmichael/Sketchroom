@@ -1,4 +1,4 @@
-import { useAuthActions } from "@convex-dev/auth/react";
+import { useAuthActions, useConvexAuth } from "@convex-dev/auth/react";
 import { useMutation, useQuery } from "convex/react";
 import { useEffect, type ReactNode } from "react";
 import { NavLink } from "react-router-dom";
@@ -19,13 +19,16 @@ const NAV = [
 export function AppShell({ children }: { children: ReactNode }) {
   useEffect(applyTheme, []);
   const ensureProfile = useMutation(api.profiles.ensure);
+  const { isAuthenticated } = useConvexAuth();
   const profile = useQuery(api.profiles.me);
   const { signOut } = useAuthActions();
 
-  // The profile row is created on first entry; safe to repeat every mount.
+  // Wait for the session to reach the socket: calling before the token is
+  // attached fails with UNAUTHENTICATED and leaves the profile nameless.
   useEffect(() => {
+    if (!isAuthenticated) return;
     ensureProfile({}).catch(() => null);
-  }, [ensureProfile]);
+  }, [ensureProfile, isAuthenticated]);
 
   return (
     <div className={styles.shell}>

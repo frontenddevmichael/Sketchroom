@@ -100,6 +100,21 @@ describe("authorization matrix", () => {
     );
   });
 
+  it("treats the same account as one person across sessions", async () => {
+    const t = setup();
+    const roomId = await seedRoom(t);
+    // Convex Auth's subject is `${userId}|${sessionId}`; a new session must
+    // still own what the previous one created.
+    const firstSession = t.withIdentity({ subject: `${owner.subject}|sess-one` });
+    const secondSession = t.withIdentity({ subject: `${owner.subject}|sess-two` });
+    const created = await firstSession.mutation(api.rooms.create, { name: "Session room" });
+
+    const rooms = await secondSession.query(api.rooms.list, {});
+    expect(rooms.map((room) => room.id)).toContain(created);
+    expect(await secondSession.query(api.rooms.get, { roomId })).not.toBeNull();
+    expect((await secondSession.query(api.rooms.get, { roomId }))?.role).toBe("owner");
+  });
+
   it("keeps a room visible to every member after a role change", async () => {
     const t = setup();
     const roomId = await seedRoom(t);
@@ -525,5 +540,140 @@ describe("elements sync", () => {
       since: first.updatedAt - 10,
     });
     expect(stream.map((item) => item.id)).toEqual(["el-1", "el-2", "el-3"]);
+  });
+
+  it("round-trips the element object through data, as the canvas sends it", async () => {
+    const t = setup();
+    const roomId = await seedRoom(t);
+    const canvasElement = {
+      id: "el-canvas",
+      type: "rectangle",
+      version: 7,
+      versionNonce: 9,
+      isDeleted: false,
+      x: 120.5,
+      y: 80,
+      width: 200,
+      height: 96,
+      customData: { sr: { v: 1, kind: "block", type: "api", name: "Room API", status: "committed" } },
+    };
+    await t.withIdentity(editor).mutation(api.elements.push, {
+      roomId,
+      elements: [
+        {
+          id: canvasElement.id,
+          type: canvasElement.type,
+          version: canvasElement.version,
+          versionNonce: canvasElement.versionNonce,
+          isDeleted: canvasElement.isDeleted,
+          data: canvasElement,
+        },
+      ],
+    });
+    const page = await t.withIdentity(editor).query(api.elements.load, { roomId });
+    expect(page.elements[0]?.data).toEqual(canvasElement);
+  });
+});
+
+describe("presence", () => {
+  it("shows other members with their pointer and never the caller", async () => {
+    const t = setup();
+    const roomId = await seedRoom(t);
+    await t.withIdentity(owner).mutation(api.presence.heartbeat, {
+      roomId,
+      x: 10,
+      y: 20,
+      state: "active",
+    });
+    await t.withIdentity(editor).mutation(api.presence.heartbeat, {
+      roomId,
+      x: 30,
+      y: 40,
+      state: "idle",
+    });
+
+    const seenByOwner = await t.withIdentity(owner).query(api.presence.list, { roomId });
+    expect(seenByOwner.map((row) => row.userId)).toEqual([editor.subject]);
+    expect(seenByOwner[0]).toMatchObject({ x: 30, y: 40, state: "idle", name: "Bo" });
+
+    const seenByEditor = await t.withIdentity(editor).query(api.presence.list, { roomId });
+    expect(seenByEditor.map((row) => row.userId)).toEqual([owner.subject]);
+  });
+
+  it("keeps one row per member and updates it on heartbeat", async () => {
+    const t = setup();
+    const roomId = await seedRoom(t);
+    const editorTest = t.withIdentity(editor);
+    await editorTest.mutation(api.presence.heartbeat, { roomId, x: 1, y: 2, state: "active" });
+    await editorTest.mutation(api.presence.heartbeat, { roomId, x: 8, y: 9, state: "active" });
+
+    const rows = await t.run(async (ctx) => await ctx.db.query("roomPresence").collect());
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ x: 8, y: 9 });
+  });
+
+  it("hides stale rows, removes the row on leave and rejects non-members", async () => {
+    const t = setup();
+    const roomId = await seedRoom(t);
+    await t.withIdentity(editor).mutation(api.presence.heartbeat, {
+      roomId,
+      x: 1,
+      y: 1,
+      state: "active",
+    });
+
+    await t.run(async (ctx) => {
+      const row = await ctx.db.query("roomPresence").first();
+      if (row) await ctx.db.patch(row._id, { seenAt: Date.now() - 60_000 });
+    });
+    expect(await t.withIdentity(owner).query(api.presence.list, { roomId })).toEqual([]);
+
+    await t.withIdentity(editor).mutation(api.presence.heartbeat, {
+      roomId,
+      x: 2,
+      y: 2,
+      state: "active",
+    });
+    await t.withIdentity(editor).mutation(api.presence.leave, { roomId });
+    expect(await t.withIdentity(owner).query(api.presence.list, { roomId })).toEqual([]);
+
+    expect(await t.withIdentity(stranger).query(api.presence.list, { roomId })).toEqual([]);
+    await expectReject(
+      t.withIdentity(stranger).mutation(api.presence.heartbeat, {
+        roomId,
+        x: 0,
+        y: 0,
+        state: "active",
+      }),
+      "NOT_FOUND",
+    );
+  });
+
+  it("rate-limits heartbeats per member and room", async () => {
+    const t = setup();
+    const roomId = await seedRoom(t);
+    const editorTest = t.withIdentity(editor);
+    for (let index = 0; index < 60; index += 1) {
+      await editorTest.mutation(api.presence.heartbeat, {
+        roomId,
+        x: index,
+        y: index,
+        state: "active",
+      });
+    }
+    await expect(editorTest.mutation(api.presence.heartbeat, { roomId, x: 0, y: 0, state: "active" })).rejects.toThrow();
+  });
+
+  it("drops presence rows when the room is deleted", async () => {
+    const t = setup();
+    const roomId = await seedRoom(t);
+    await t.withIdentity(editor).mutation(api.presence.heartbeat, {
+      roomId,
+      x: 1,
+      y: 1,
+      state: "active",
+    });
+    await t.withIdentity(owner).mutation(api.rooms.remove, { roomId });
+    expect(await t.run(async (ctx) => (await ctx.db.query("roomPresence").collect()).length)).toBe(0);
   });
 });

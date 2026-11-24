@@ -14,11 +14,21 @@ export type SessionUser = {
   avatarUrl: string | null;
 };
 
+/**
+ * Convex Auth sets `subject` to `${userId}|${sessionId}`. Storing that would
+ * make every sign-in a new person, so ownership and membership use the user
+ * part only; the session part changes with each token.
+ */
+export function subjectUserId(subject: string): string {
+  const separator = subject.indexOf("|");
+  return separator === -1 ? subject : subject.slice(0, separator);
+}
+
 export async function requireUser(ctx: Ctx): Promise<SessionUser> {
   const identity = await ctx.auth.getUserIdentity();
   if (!identity) fail("UNAUTHENTICATED", "Sign in to continue.");
   return {
-    userId: identity.subject,
+    userId: subjectUserId(identity.subject),
     name: identity.name?.trim() || identity.email?.trim() || "Member",
     email: identity.email ?? null,
     avatarUrl: identity.pictureUrl ?? null,

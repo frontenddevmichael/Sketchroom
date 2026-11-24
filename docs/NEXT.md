@@ -29,8 +29,8 @@ State of the build after the first session. Nothing here is a claim of completen
   submit hover, `working` while pending, `confused` on failure, blink on submit
   and a spin when clicked. Evidence: `docs/evidence/canvas-properties/`.
 - Known gaps: the rail is desktop-only (`max-width: 60rem` hides it); engine
-  shapes have no radius control; room sync still runs on the local scene (see
-  the Convex section below).
+  shapes have no radius control; the `/spike` scratch route still exists beside
+  the real room route.
 
 ## Auth entry and the spearhead pointer
 
@@ -121,7 +121,7 @@ State of the build after the first session. Nothing here is a claim of completen
 | Prompt | What is missing | Blocker |
 | --- | --- | --- |
 | B1 | Convex Auth providers and email codes, client session wiring | Code and tests are done (schema, helpers, rooms, members, invites, credits, settings, crons, 16 tests). Deploy is blocked: the supplied deployment still carries the old app's schema and data, and schema validation stops the push. Auth needs GitHub/Google client IDs and a Resend key. |
-| B2 | Client realtime wiring, presence transport, two-context convergence, snapshots | Server half is done: `elements.load/push/since` with LWW, caps, tombstones and tests. The client hook is still unwired because the app has no Convex provider or auth session until the deployment question is settled. |
+| B2 | Client realtime wiring, presence transport, two-context convergence, snapshots | Client half is wired: `createElementTransport`, the sync core seeded from the route's load, a live `elements.since` window and `roomPresence` heartbeats. Two tabs converge (verified). Snapshots and the offline queue UI are still missing. |
 | B3 | Block palette, connectors, commit, Spec panel UI, templates | Depends on B2. Compiler half is done. |
 | B4 | AI collaborator, credits UI, Paystack | Needs owner credit costs and pack prices (`config/pricing.ts` is owner-set) plus Paystack test keys. |
 | B5 | History, comments, invite-accept, emails, real member lists | Screens for auth, dashboard, credits, settings, share, 404 are built; server-backed actions need B1. |
@@ -141,7 +141,8 @@ Credit costs and pack prices, currency, free-tier limits, analytics, AI data-use
 ## B2 Part 1 spike (canvas gate)
 
 - Cursor colour is not overridable: Excalidraw derives a saturated hue from the socket id and ignores `collaborator.color`. Resolved by drawing cursors ourselves in `apps/app/src/room/presence/CursorLayer.tsx`; the engine's own cursors stay off. See `docs/evidence/B2/README.md`.
-- Sync core (`apps/app/src/room/sync/`) is tested against a fake transport. Still to wire once B1 exists: `elements.load/push/since`, `useRoomSync` (debounce 150 ms, `captureUpdate: NEVER`), subscriptions, presence transport, two-context convergence test.
+- Sync core (`apps/app/src/room/sync/`) is wired: `apps/app/src/room/sync/convex-elements.ts` is the transport over `elements.load/push/since`, `apps/app/src/routes/Room.tsx` loads every page before the canvas mounts, and `Spike` seeds the version map with it, pushes local changes at 150 ms, applies remote records with `captureUpdate: NEVER`, and walks a live `since` window. Presence is `roomPresence` rows via `useRoomPresence` (heartbeat 2.5 s, idle after 45 s, leave on unmount).
+- Auth fix found while wiring this: Convex Auth's `subject` is `userId|sessionId`, so storing it made every sign-in a new person and no room survived a reload. `requireUser` now keeps the user part only; `backend.test.ts` covers two sessions of one account.
 - `apps/app/src/excalidraw-assets.ts` rewrites the engine's CDN font fallbacks to `/excalidraw-assets/`; keep it while the engine appends that fallback.
 - Self-hosted engine assets are 15 MB (13 MB is the CJK fallback font). If that is unacceptable, trim the CJK family and accept tofu for CJK text.
 - The `/spike` route is scaffolding; delete it when the real room route lands in Part 2.
@@ -165,6 +166,37 @@ Credit costs and pack prices, currency, free-tier limits, analytics, AI data-use
   whole-changeset undo, persistence. The room still opens the template scene on
   reload. On mobile the inspector overlaps the spec sheet.
 
+## Room persistence and real presence
+
+- `/room/:id` loads `rooms.get` and every page of `elements.load` before the
+  canvas mounts, so Excalidraw opens with the stored scene. Local changes reach
+  `elements.push` through the sync core (150 ms debounce, 200 per call); remote
+  rows arrive from a live `elements.since` window and are applied with
+  `captureUpdate: NEVER`, so another member's edit never enters your undo.
+- Every write this app performs itself now bumps the element version
+  (`apps/app/src/spike/mutate.ts`): paint, style, relation, note text, deletes,
+  connector conversion and undo restore. Without it LWW treated them as no-ops.
+  Loose arrows converted to connectors are tombstoned rather than dropped, so
+  other members lose the raw arrow too.
+- Presence is real: `useRoomPresence` writes this member's pointer to
+  `roomPresence` every 2.5 s, goes idle after 45 s, and deletes the row on
+  unmount. Other members' cursors come from the live list. `Live · n` and the
+  Share dialog's member list read from the same data.
+- Dashboard lists real rooms and creates them by name; the template picker is
+  removed until templates seed element sets (`data/templates.ts` deleted).
+- Evidence: `docs/evidence/room-sync/` (8 room states + dashboard) and
+  `scripts/room-sync-evidence.mjs`, which creates a room, adds two blocks,
+  reloads (no duplicate), receives the second block live in a second tab, and
+  reads the presence row back from the backend. Result: 2 blocks, 1 card per
+  block after reload, live tab received the write, presence row active at the
+  pointer, no console errors.
+- Known gaps: no snapshots yet, so history is per-user undo only; a viewer's
+  edits are blocked server-side and the canvas opens read-only, but there is no
+  "read only" marker in the header; cursors are labelled with the profile name,
+  which is still `Member` because the password provider's JWT carries no name
+  or email (fix is a custom JWT profile, then a backfill); rooms created before
+  the identity fix are orphaned in the dev deployment.
+
 ## B5 product UI (first pass)
 
 - Routes: `/` dashboard, `/shared`, `/archive`, `/credits`, `/settings`, `/signin`,
@@ -172,8 +204,10 @@ Credit costs and pack prices, currency, free-tier limits, analytics, AI data-use
 - Empty state is truthful: 0 rooms, 0 credits, no ledger, no members. Nothing is
   seeded or invented. Actions that need a server are disabled or explain why.
 - `/room/:roomId` reuses the spike chrome without its diagnostic rows, adds a
-  back link and a Share dialog (invite, role, copy link). Canvas is still the
-  local-only spike scene; it is not saved.
+  back link and a Share dialog (members, roles, copy link). The canvas loads its
+  elements from Convex and saves as you draw; a viewer opens it read-only.
+- Dashboard lists real rooms and creates them by name (the template picker is
+  gone until templates seed element sets).
 - Settings appearance writes `sr-theme` in `localStorage`; Hide AI is local only.
 - Credits page reads `config/pricing.ts`, so the provisional amounts are labelled
   "Prices provisional" and checkout stays disabled until Paystack exists.

@@ -1,18 +1,40 @@
+import { Button, Card, Dialog, EmptyState, Input, StatCard } from "@sketchroom/ui";
+import { useMutation, useQuery } from "convex/react";
+import { Plus } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Button, Card, Dialog, EmptyState, StatCard, Tag } from "@sketchroom/ui";
-import { Plus } from "lucide-react";
+import { toast } from "sonner";
+import { api } from "../../../../convex/_generated/api";
 import { AppShell } from "../app/AppShell";
-import { TEMPLATES, type Template } from "../data/templates";
 import styles from "./dashboard.module.css";
+
+function roleLabel(role: "owner" | "editor" | "viewer") {
+  return role === "owner" ? "Owner" : role === "editor" ? "Editor" : "Viewer";
+}
 
 export function Dashboard() {
   const navigate = useNavigate();
+  const rooms = useQuery(api.rooms.list, {});
+  const balance = useQuery(api.credits.balance, {});
+  const create = useMutation(api.rooms.create);
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [name, setName] = useState("");
+  const [busy, setBusy] = useState(false);
 
-  const openTemplate = (template: Template) => {
-    setPickerOpen(false);
-    navigate(`/room/${template.id}`);
+  const createRoom = async () => {
+    const trimmed = name.trim();
+    if (trimmed.length === 0 || busy) return;
+    setBusy(true);
+    try {
+      const id = await create({ name: trimmed });
+      setName("");
+      setPickerOpen(false);
+      navigate(`/room/${id}`);
+    } catch {
+      toast("That room could not be created");
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
@@ -27,15 +49,14 @@ export function Dashboard() {
         </Button>
       </div>
 
-      <div className={styles.notice} role="status">
-        <Tag variant="status">Backend not connected</Tag>
-        <p>Rooms are not saved yet. Anything you draw closes when you reload.</p>
-      </div>
-
       <section className={styles.stats} aria-label="Workspace numbers">
-        <StatCard label="Rooms" value="0" note="Created in this workspace" />
+        <StatCard label="Rooms" value={String(rooms?.length ?? 0)} note="In this workspace" />
         <StatCard label="Collaborators" value="0" note="People you have invited" />
-        <StatCard label="Credits" value="0" note="Used for collaborator actions" />
+        <StatCard
+          label="Credits"
+          value={String(balance ?? 0)}
+          note="Used for collaborator actions"
+        />
         <StatCard label="Proposals this month" value="0" note="Dashed items the AI suggested" />
       </section>
 
@@ -62,28 +83,32 @@ export function Dashboard() {
           <span className={styles.mono}>Grid</span>
         </div>
         <Card padding="lg">
-          <EmptyState
-            title="No rooms yet. Start from a template."
-            help="A room holds one plan: typed blocks, connectors and the spec they compile into."
-            action={
-              <Button variant="secondary" onClick={() => setPickerOpen(true)}>
-                Choose a template
-              </Button>
-            }
-          />
-          <div className={styles.templates}>
-            {TEMPLATES.map((template) => (
-              <button
-                key={template.id}
-                type="button"
-                className={styles.template}
-                onClick={() => openTemplate(template)}
-              >
-                <span className={styles.templateName}>{template.name}</span>
-                <span className={styles.templateSummary}>{template.summary}</span>
-              </button>
-            ))}
-          </div>
+          {rooms && rooms.length === 0 ? (
+            <EmptyState
+              title="No rooms yet."
+              help="A room holds one plan: typed blocks, connectors and the spec they compile into."
+              action={
+                <Button variant="secondary" onClick={() => setPickerOpen(true)}>
+                  Create a room
+                </Button>
+              }
+            />
+          ) : null}
+          {rooms && rooms.length > 0 ? (
+            <div className={styles.templates}>
+              {rooms.map((room) => (
+                <button
+                  key={room.id}
+                  type="button"
+                  className={styles.template}
+                  onClick={() => navigate(`/room/${room.id}`)}
+                >
+                  <span className={styles.templateName}>{room.name}</span>
+                  <span className={styles.templateSummary}>{roleLabel(room.role)}</span>
+                </button>
+              ))}
+            </div>
+          ) : null}
         </Card>
       </section>
 
@@ -91,18 +116,27 @@ export function Dashboard() {
         open={pickerOpen}
         onOpenChange={setPickerOpen}
         title="New room"
-        description="Pick a starting point. Templates arrive with typed blocks once the backend is connected."
+        description="Name it after the plan it holds. The canvas opens empty and saves as you draw."
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setPickerOpen(false)}>
+              Cancel
+            </Button>
+            <Button onClick={() => void createRoom()} disabled={busy || name.trim().length === 0}>
+              Create room
+            </Button>
+          </>
+        }
       >
-        <ul className={styles.templateList}>
-          {TEMPLATES.map((template) => (
-            <li key={template.id}>
-              <button type="button" className={styles.template} onClick={() => openTemplate(template)}>
-                <span className={styles.templateName}>{template.name}</span>
-                <span className={styles.templateSummary}>{template.summary}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
+        <Input
+          label="Room name"
+          placeholder="Web app architecture"
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") void createRoom();
+          }}
+        />
       </Dialog>
     </AppShell>
   );

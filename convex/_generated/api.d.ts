@@ -20,6 +20,7 @@ import type * as lib_errors from "../lib/errors.js";
 import type * as lib_tokens from "../lib/tokens.js";
 import type * as maintenance from "../maintenance.js";
 import type * as members from "../members.js";
+import type * as presence from "../presence.js";
 import type * as profiles from "../profiles.js";
 import type * as rateLimiter from "../rateLimiter.js";
 import type * as rooms from "../rooms.js";
@@ -44,6 +45,7 @@ declare const fullApi: ApiFromModules<{
   "lib/tokens": typeof lib_tokens;
   maintenance: typeof maintenance;
   members: typeof members;
+  presence: typeof presence;
   profiles: typeof profiles;
   rateLimiter: typeof rateLimiter;
   rooms: typeof rooms;

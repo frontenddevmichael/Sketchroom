@@ -4,5 +4,3 @@ export { BODY_WIDTH, EXPRESSION_COUNT, EYE_COUNT, FACE_CENTER, GrokBot, RING_POI
 var expressionIndexes = Array.from({ length: 25 }, (_, index) => index);
 
 export { expressionIndexes };
-//# sourceMappingURL=index.js.map
-//# sourceMappingURL=index.js.map
