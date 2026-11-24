@@ -28,20 +28,22 @@ export const paintSchema = z
   })
   .strict();
 
-/** Presentation choices for an element's card. Token names, never raw values. */
-export const ELEMENT_RADII = ["square", "soft", "card", "round"] as const;
-export const ELEMENT_BORDERS = ["hairline", "regular", "bold"] as const;
-export const ELEMENT_TEXT_SIZES = ["tag", "small", "body", "large"] as const;
-export const ELEMENT_TEXT_WEIGHTS = ["regular", "medium"] as const;
+/** Presentation choices for an element's card. Never read by the compiler. */
 export const ELEMENT_ALIGN = ["left", "center", "right"] as const;
 
 export const styleSchema = z
   .object({
-    radius: z.enum(ELEMENT_RADII).optional(),
-    border: z.enum(ELEMENT_BORDERS).optional(),
-    textSize: z.enum(ELEMENT_TEXT_SIZES).optional(),
-    textWeight: z.enum(ELEMENT_TEXT_WEIGHTS).optional(),
+    /** Corner radius in CSS pixels: fluid, so a slider can set it. */
+    radius: z.number().min(0).max(40).optional(),
+    /** Border width in CSS pixels. Zero means the shadow carries the edge. */
+    border: z.number().min(0).max(8).optional(),
+    /** Card text size in CSS pixels. */
+    textSize: z.number().min(8).max(48).optional(),
+    /** Font weight, 300 to 700. */
+    textWeight: z.number().min(300).max(700).optional(),
     align: z.enum(ELEMENT_ALIGN).optional(),
+    opacity: z.number().min(0.2).max(1).optional(),
+    shadow: z.boolean().optional(),
   })
   .strict();
 export const relationSchema = z.enum(RELATIONS);

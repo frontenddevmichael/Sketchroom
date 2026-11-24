@@ -476,7 +476,7 @@ export function buildStickyAt(index: number): OrderedExcalidrawElement[] {
           status: "committed",
           // Sticky paper by default; the person changes it in the rail.
           paint: { fill: token("--sticky-1") },
-          style: { radius: "soft" },
+          style: { radius: 6 },
         },
       },
       label: {

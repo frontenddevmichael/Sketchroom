@@ -57,7 +57,7 @@ import { CursorLayer, type CanvasView, type PresenceUser } from "../room/presenc
 import { PointerTrail } from "./PointerTrail";
 import { CanvasCursor } from "./CanvasCursor";
 import { Inspector, type PaintState, type Selection } from "./Inspector";
-import { readableInk, textPx } from "./element-style";
+import { readableInk } from "./element-style";
 import { BlockLayer, TYPE_ICONS } from "./BlockLayer";
 import styles from "./spike.module.css";
 
@@ -368,6 +368,14 @@ export function Spike({
     return count;
   }, [elements, selectedIds]);
 
+  const engineElement = useMemo(
+    () =>
+      elements.find(
+        (item) => !item.isDeleted && !item.customData?.sr && selectedIds.includes(item.id),
+      ) ?? null,
+    [elements, selectedIds],
+  );
+
   const selection: Selection = selectedItem
     ? { kind: selectedItem.kind, id: selectedItem.id, sr: selectedItem.sr }
     : engineCount > 0
@@ -623,6 +631,18 @@ export function Spike({
     });
   };
 
+  /** Engine elements carry their own 0-100 opacity. */
+  const applyOpacity = (value: number) => {
+    const api = apiRef.current;
+    if (!api) return;
+    const selected = new Set(Object.keys(api.getAppState().selectedElementIds));
+    const elements = api.getSceneElements().map((element) => {
+      if (!selected.has(element.id) || element.customData?.sr) return element;
+      return { ...element, opacity: Math.round(value * 100) } as OrderedExcalidrawElement;
+    });
+    api.updateScene({ elements, captureUpdate: CaptureUpdateAction.IMMEDIATELY });
+  };
+
   /** Card geometry and type: radius, border, text size and alignment. */
   const applyStyle = (patch: Partial<SrStyle>) => {
     const api = apiRef.current;
@@ -642,7 +662,7 @@ export function Spike({
     });
 
     // Sticky text is an engine label, so size and alignment must reach it too.
-    const sized = patch.textSize ? textPx(patch.textSize) : null;
+    const sized = patch.textSize ?? null;
     const laid = elements.map((element) => {
       if (element.type !== "text") return element;
       const owner = (element as { containerId?: string | null }).containerId;
@@ -990,6 +1010,8 @@ export function Spike({
           onStyle={applyStyle}
           onPaint={applyPaint}
           onPaintCustom={paintCustom}
+          onOpacity={applyOpacity}
+          engineOpacity={Math.round(engineElement?.opacity ?? 100)}
           onRelation={applyRelation}
           onDelete={deleteSelection}
           onConnect={connectBlocks}

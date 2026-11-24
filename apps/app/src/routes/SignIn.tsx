@@ -89,21 +89,8 @@ export function SignIn() {
     <main className={styles.page}>
       <div className={styles.sheet}>
         <section className={styles.stage} aria-label="Sketchroom companion">
-          <div className={styles.stageHead}>
-            <span className={styles.stageTag}>/ ACCOUNT · 001</span>
-            <span className={styles.stageTag}>SHARED CANVAS</span>
-          </div>
-
           <div className={styles.stageBot}>
             <AuthBot mood={mood} poke={poke} label="Sketchroom companion" />
-          </div>
-
-          <div className={styles.stageFoot}>
-            <p className={styles.stageLine}>
-              Line weight is state: dashed is proposed, solid is committed, arcs are the people in
-              the room.
-            </p>
-            <span className={styles.stageTag}>PRESENTED BY SKETCHROOM</span>
           </div>
         </section>
 

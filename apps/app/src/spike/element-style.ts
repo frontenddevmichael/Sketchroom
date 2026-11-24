@@ -1,52 +1,27 @@
 import type { SrStyle } from "@sketchroom/spec";
 import { readToken } from "./scene";
 
-/**
- * Presentation choices arrive as token names so the canvas stays inside the
- * design system, and the compiled spec never sees any of it.
- */
-const RADIUS: Record<NonNullable<SrStyle["radius"]>, string> = {
-  square: "0",
-  soft: "var(--r-1)",
-  card: "var(--r-3)",
-  round: "var(--r-bento)",
-};
-
-const BORDER: Record<NonNullable<SrStyle["border"]>, string> = {
-  hairline: "var(--stroke-ghost)",
-  regular: "var(--stroke)",
-  bold: "var(--stroke-bold)",
-};
-
-const TEXT_SIZE: Record<NonNullable<SrStyle["textSize"]>, string> = {
-  tag: "var(--canvas-fs-tag)",
-  small: "var(--canvas-fs-sm)",
-  body: "var(--canvas-fs)",
-  large: "var(--canvas-fs-lg)",
-};
-
-const TEXT_WEIGHT: Record<NonNullable<SrStyle["textWeight"]>, string> = {
-  regular: "var(--fw-display)",
-  medium: "var(--fw-ui)",
-};
-
 export const STYLE_DEFAULTS: Required<SrStyle> = {
-  radius: "card",
-  border: "hairline",
-  textSize: "body",
-  textWeight: "medium",
+  radius: 12,
+  border: 0,
+  textSize: 16,
+  textWeight: 500,
   align: "left",
+  opacity: 1,
+  shadow: true,
 };
 
-/** CSS vars the card reads, with the design-system default filled in. */
+/** CSS vars the card reads. Numbers stay fluid; only their unit is added here. */
 export function styleVars(style: SrStyle | undefined): Record<string, string> {
   const merged = { ...STYLE_DEFAULTS, ...style };
   return {
-    "--block-radius": RADIUS[merged.radius],
-    "--block-border": BORDER[merged.border],
-    "--block-text-size": TEXT_SIZE[merged.textSize],
-    "--block-text-weight": TEXT_WEIGHT[merged.textWeight],
+    "--block-radius": `${merged.radius}px`,
+    "--block-border": `${merged.border}px`,
+    "--block-text-size": `${merged.textSize}px`,
+    "--block-text-weight": `${merged.textWeight}`,
     "--block-align": merged.align,
+    "--block-opacity": `${merged.opacity}`,
+    "--block-shadow": merged.shadow ? "var(--shadow-card)" : "none",
   };
 }
 
@@ -63,20 +38,6 @@ export function isDark(color: string) {
   return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b) < 0.42;
 }
 
-/** Token size of a text style choice, as the engine's font size number. */
-export function textPx(size: NonNullable<SrStyle["textSize"]>) {
-  const token =
-    size === "tag"
-      ? "--canvas-fs-tag"
-      : size === "small"
-        ? "--canvas-fs-sm"
-        : size === "large"
-          ? "--canvas-fs-lg"
-          : "--canvas-fs";
-  return Number.parseFloat(readToken(token));
-}
-
-/** Ink for text sitting on a person-chosen fill. */
 export function readableInk(fill: string) {
   return readToken(isDark(fill) ? "--paint-on-dark" : "--paint-on-light");
 }

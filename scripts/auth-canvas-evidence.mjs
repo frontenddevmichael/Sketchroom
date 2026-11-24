@@ -15,12 +15,21 @@ for (const width of [375, 768, 1280, 1920]) {
   }
 }
 
+// Password focus: the companion closes its eyes.
+await signin.setViewportSize({ width: 1280, height: 800 });
+await signin.emulateMedia({ colorScheme: "light" });
+await signin.goto(`${BASE}/signin`, { waitUntil: "networkidle" });
+await signin.getByLabel("Password").focus();
+await signin.waitForTimeout(1100);
+await signin.screenshot({ path: `${OUT}/auth-password-1280.png` });
+
 const room = await browser.newPage({ viewport: { width: 1280, height: 800 } });
 await room.emulateMedia({ colorScheme: "light" });
 await room.goto(`${BASE}/signin`, { waitUntil: "networkidle" });
 await room.getByLabel("Email").fill("owner@sketchroom.test");
 await room.getByLabel("Password").fill("sketchroom-dev-1");
 await room.getByRole("button", { name: /sign in with email/i }).click();
+await room.waitForURL((url) => url.pathname === "/", { timeout: 20000 }).catch(() => null);
 await room.waitForTimeout(2000);
 
 for (const [width, scheme] of [

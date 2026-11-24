@@ -64,7 +64,7 @@ export function AuthBot({
       if (box.width === 0) return;
       const x = Math.max(-1, Math.min(1, ((event.clientX - box.left) / box.width) * 2 - 1));
       const y = Math.max(-1, Math.min(1, ((event.clientY - box.top) / box.height) * 2 - 1));
-      bot.update({ gaze: { x, y }, turn: x * 0.45 });
+      bot.update({ gaze: { x, y }, turn: x * 0.12 });
     };
     const onLeave = () => botRef.current?.update({ gaze: { x: 0, y: 0 }, turn: 0 });
     addEventListener("pointermove", onMove, { passive: true });

@@ -1,14 +1,7 @@
 import { useState } from "react";
 import type { Relation, SrData, SrStyle } from "@sketchroom/spec";
 import { Button, Input, Select, Textarea } from "@sketchroom/ui";
-import {
-  ELEMENT_ALIGN,
-  ELEMENT_BORDERS,
-  ELEMENT_RADII,
-  ELEMENT_TEXT_SIZES,
-  ELEMENT_TEXT_WEIGHTS,
-  RELATIONS,
-} from "@sketchroom/spec";
+import { ELEMENT_ALIGN, RELATIONS } from "@sketchroom/spec";
 import { readToken } from "./scene";
 import styles from "./inspector.module.css";
 
@@ -44,77 +37,95 @@ export const STICKY = [
   { name: "Paper", token: "--sticky-6" },
 ] as const;
 
-export const WIDTHS = [
-  { name: "Hairline", value: 1.25, bar: "--stroke-ghost" },
-  { name: "Medium", value: 1.75, bar: "--stroke" },
-  { name: "Bold", value: 2.5, bar: "--stroke-bold" },
-] as const;
-
-const RADIUS_LABELS: Record<(typeof ELEMENT_RADII)[number], string> = {
-  square: "Square",
-  soft: "Soft",
-  card: "Card",
-  round: "Round",
-};
-
-const BORDER_LABELS: Record<(typeof ELEMENT_BORDERS)[number], string> = {
-  hairline: "Hairline",
-  regular: "Regular",
-  bold: "Bold",
-};
-
-const TEXT_SIZE_LABELS: Record<(typeof ELEMENT_TEXT_SIZES)[number], string> = {
-  tag: "Tag",
-  small: "Small",
-  body: "Body",
-  large: "Large",
-};
-
-const TEXT_WEIGHT_LABELS: Record<(typeof ELEMENT_TEXT_WEIGHTS)[number], string> = {
-  regular: "Regular",
-  medium: "Medium",
-};
-
 const ALIGN_LABELS: Record<(typeof ELEMENT_ALIGN)[number], string> = {
   left: "Left",
   center: "Center",
   right: "Right",
 };
 
-function Segmented<T extends string>({
+/** A fluid control: drag it, or type the value in its field. */
+function Slider({
   label,
   value,
-  options,
-  labels,
+  min,
+  max,
+  step = 1,
+  unit,
   onChange,
 }: {
   label: string;
-  value: T | undefined;
-  options: readonly T[];
-  labels: Record<T, string>;
-  onChange: (next: T) => void;
+  value: number;
+  min: number;
+  max: number;
+  step?: number;
+  unit?: string;
+  onChange: (next: number) => void;
 }) {
+  // Older scenes may have stored a token name; never let that reach the field.
+  const safe = typeof value === "number" && Number.isFinite(value) ? value : min;
   return (
-    <div className={styles.field}>
-      <span className={styles.label}>{label}</span>
-      <div className={styles.segmented} role="group" aria-label={label}>
-        {options.map((option) => (
-          <button
-            key={option}
-            type="button"
-            className={styles.segment}
-            aria-pressed={value === option}
-            onClick={() => onChange(option)}
-          >
-            {labels[option]}
-          </button>
-        ))}
+    <div className={styles.slider}>
+      <div className={styles.sliderHead}>
+        <span className={styles.label}>{label}</span>
+        <input
+          className={styles.number}
+          type="number"
+          aria-label={`${label} value`}
+          min={min}
+          max={max}
+          step={step}
+          value={Number.isInteger(safe) ? safe : Number(safe.toFixed(2))}
+          onChange={(event) => {
+            const next = Number(event.target.value);
+            if (Number.isNaN(next)) return;
+            onChange(Math.min(max, Math.max(min, next)));
+          }}
+        />
+      </div>
+      <div className={styles.sliderTrack}>
+        <input
+          className={styles.range}
+          type="range"
+          aria-label={label}
+          min={min}
+          max={max}
+          step={step}
+          value={safe}
+          onChange={(event) => onChange(Number(event.target.value))}
+        />
+        {unit ? <span className={styles.unit}>{unit}</span> : null}
       </div>
     </div>
   );
 }
 
-/** Right rail: content fields first, then presentation, then destructive acts. */
+function Toggle({
+  label,
+  checked,
+  onChange,
+}: {
+  label: string;
+  checked: boolean;
+  onChange: (next: boolean) => void;
+}) {
+  return (
+    <div className={styles.toggleRow}>
+      <span className={styles.label}>{label}</span>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={checked}
+        aria-label={label}
+        className={styles.switch}
+        onClick={() => onChange(!checked)}
+      >
+        <span className={styles.knob} />
+      </button>
+    </div>
+  );
+}
+
+/** Right rail: content fields first, then appearance, then destructive acts. */
 export function Inspector({
   selection,
   paint,
@@ -125,6 +136,8 @@ export function Inspector({
   onStyle,
   onPaint,
   onPaintCustom,
+  onOpacity,
+  engineOpacity = 100,
   onRelation,
   onDelete,
   onConnect,
@@ -140,6 +153,9 @@ export function Inspector({
   onStyle: (patch: Partial<SrStyle>) => void;
   onPaint: (next: Partial<PaintState>) => void;
   onPaintCustom: (kind: "stroke" | "fill", value: string) => void;
+  onOpacity: (value: number) => void;
+  /** Selected engine element's opacity, 0-100. */
+  engineOpacity?: number;
   onRelation: (rel: Relation) => void;
   onDelete: () => void;
   onConnect: (toId: string, rel: Relation) => void;
@@ -170,7 +186,13 @@ export function Inspector({
       </header>
 
       {selection.kind === "block" ? (
-        <BlockFields key={selection.id} sr={selection.sr} targets={targets} onPatch={onPatch} onConnect={onConnect} />
+        <BlockFields
+          key={selection.id}
+          sr={selection.sr}
+          targets={targets}
+          onPatch={onPatch}
+          onConnect={onConnect}
+        />
       ) : null}
 
       {selection.kind === "note" ? (
@@ -190,10 +212,7 @@ export function Inspector({
                 aria-pressed={sr?.paint?.fill === readToken(option.token)}
                 onClick={() => onSticky(option.token)}
               >
-                <span
-                  className={styles.chip}
-                  style={{ background: readToken(option.token) }}
-                />
+                <span className={styles.chip} style={{ background: readToken(option.token) }} />
                 {option.name}
               </button>
             ))}
@@ -257,75 +276,103 @@ export function Inspector({
         </div>
       </section>
 
-      <section className={styles.section} aria-label="Geometry">
-        <h3 className={styles.sectionTitle}>Geometry</h3>
+      <section className={styles.section} aria-label="Shape">
+        <h3 className={styles.sectionTitle}>Shape</h3>
         {styled ? (
           <>
-            <Segmented
+            <Slider
               label="Radius"
-              value={style?.radius ?? "card"}
-              options={ELEMENT_RADII}
-              labels={RADIUS_LABELS}
+              value={style?.radius ?? 12}
+              min={0}
+              max={32}
+              unit="px"
               onChange={(radius) => onStyle({ radius })}
             />
             {selection.kind === "block" ? (
-              <Segmented
+              <Slider
                 label="Border"
-                value={style?.border ?? "hairline"}
-                options={ELEMENT_BORDERS}
-                labels={BORDER_LABELS}
+                value={style?.border ?? 0}
+                min={0}
+                max={6}
+                step={0.5}
+                unit="px"
                 onChange={(border) => onStyle({ border })}
               />
             ) : null}
+            <Slider
+              label="Opacity"
+              value={Math.round((style?.opacity ?? 1) * 100)}
+              min={20}
+              max={100}
+              unit="%"
+              onChange={(value) => onStyle({ opacity: value / 100 })}
+            />
+            <Toggle
+              label="Shadow"
+              checked={style?.shadow ?? true}
+              onChange={(shadow) => onStyle({ shadow })}
+            />
           </>
         ) : (
-          <div className={styles.swatchRow}>
-            {WIDTHS.map((option) => (
-              <button
-                key={option.name}
-                type="button"
-                className={styles.swatch}
-                aria-pressed={paint.width === option.value}
-                onClick={() => onPaint({ width: option.value })}
-              >
-                <span
-                  className={styles.bar}
-                  style={{ height: readToken(option.bar) }}
-                  aria-hidden="true"
-                />
-                {option.name}
-              </button>
-            ))}
-          </div>
+          <>
+            <Slider
+              label="Stroke width"
+              value={paint.width}
+              min={1}
+              max={8}
+              step={0.25}
+              unit="px"
+              onChange={(width) => onPaint({ width })}
+            />
+            <Slider
+              label="Opacity"
+              value={engineOpacity}
+              min={20}
+              max={100}
+              unit="%"
+              onChange={(value) => onOpacity(value / 100)}
+            />
+          </>
         )}
       </section>
 
       {styled ? (
         <section className={styles.section} aria-label="Type">
           <h3 className={styles.sectionTitle}>Type</h3>
-          <Segmented
+          <Slider
             label="Size"
-            value={style?.textSize ?? "body"}
-            options={ELEMENT_TEXT_SIZES}
-            labels={TEXT_SIZE_LABELS}
+            value={style?.textSize ?? 16}
+            min={10}
+            max={32}
+            unit="px"
             onChange={(textSize) => onStyle({ textSize })}
           />
           {selection.kind === "block" ? (
-            <Segmented
+            <Slider
               label="Weight"
-              value={style?.textWeight ?? "medium"}
-              options={ELEMENT_TEXT_WEIGHTS}
-              labels={TEXT_WEIGHT_LABELS}
+              value={style?.textWeight ?? 500}
+              min={300}
+              max={700}
+              step={100}
               onChange={(textWeight) => onStyle({ textWeight })}
             />
           ) : null}
-          <Segmented
-            label="Align"
-            value={style?.align ?? "left"}
-            options={ELEMENT_ALIGN}
-            labels={ALIGN_LABELS}
-            onChange={(align) => onStyle({ align })}
-          />
+          <div className={styles.field}>
+            <span className={styles.label}>Align</span>
+            <div className={styles.segmented} role="group" aria-label="Align">
+              {ELEMENT_ALIGN.map((option) => (
+                <button
+                  key={option}
+                  type="button"
+                  className={styles.segment}
+                  aria-pressed={(style?.align ?? "left") === option}
+                  onClick={() => onStyle({ align: option })}
+                >
+                  {ALIGN_LABELS[option]}
+                </button>
+              ))}
+            </div>
+          </div>
         </section>
       ) : null}
 

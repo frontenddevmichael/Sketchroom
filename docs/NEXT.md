@@ -13,14 +13,18 @@ State of the build after the first session. Nothing here is a claim of completen
 - Every selection now has a right rail (`Inspector`): content fields, sticky
   paper colours, fill/stroke/custom hex, radius, border weight, text size,
   weight and alignment, connector relation, reset and delete. Block and note
-  presentation lives in `sr.style` as token names; the compiler ignores it.
-  Engine shapes get paint and stroke width in the same rail.
+  presentation lives in `sr.style` as fluid numbers (radius, border, text size,
+  weight, opacity 20-100%, shadow on/off); the compiler ignores it. Controls are
+  range sliders with a typed number field, a switch and hex inputs. Cards carry
+  their edge as a box shadow, and the border default is 0.
+  Engine shapes get paint, stroke width and opacity in the same rail.
 - Spec moved behind a header button and opens beside the rail, not on top of it.
 - Sticky notes are paper: tinted fill, shadow, turned corner, and their engine
   label ink follows the fill's luminance.
 - `/signin` follows the owner's reference: ink stage on the left, account panel
   on the right. The stage is the `grokbot-web` avatar (vendored, not a
-  look-alike): gaze follows the pointer, head turns, eyes close while the
+  look-alike): gaze follows the pointer, head turns slightly (0.12 rad max, so both eyes stay
+  visible), eyes close while the
   password field has focus, `writing`/`listening` while typing, `curious` on the
   submit hover, `working` while pending, `confused` on failure, blink on submit
   and a spin when clicked. Evidence: `docs/evidence/canvas-properties/`.

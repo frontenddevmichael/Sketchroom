@@ -6,8 +6,8 @@ test account `owner@sketchroom.test`. Regenerate with
 
 ## Auth (`/signin`)
 
-- `auth-{375,768,1280,1920}-{light,dark}.png`: the two-plane sheet, companion on
-  the ink stage, form on the panel. Under 60rem the stage becomes a band.
+- `auth-{375,768,1280,1920}-{light,dark}.png`: the two-plane sheet, companion alone
+  on the ink stage, form on the panel. Under 60rem the stage becomes a band.
 - `auth-password-1280.png`: password field focused; the library's `sleeping`
   state closes the eyes.
 
@@ -23,6 +23,9 @@ test account `owner@sketchroom.test`. Regenerate with
 - `trail-1280.png`: trail mode on, ink trail visible (1556 non-transparent pixels
   on the overlay canvas) and the dock tile pressed.
 - `spec-1280.png`: the Spec panel opening beside the rail, not on top of it.
+- The rail's controls are fluid: radius/border/opacity/size/weight sliders with a
+  typed number field, a shadow switch, colour swatches and hex inputs; cards carry
+  their edge as a box shadow (border default is 0).
 
 ## Limits
 

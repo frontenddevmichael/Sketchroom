@@ -31,42 +31,11 @@
   color: var(--paper);
 }
 
-.stageHead,
-.stageFoot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--sp-2);
-  justify-content: space-between;
-}
-
-.stageFoot {
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--sp-3);
-}
-
-.stageTag {
-  font-family: var(--font-mono);
-  font-size: var(--fs-tag);
-  letter-spacing: var(--track-eyebrow);
-  text-transform: uppercase;
-  color: color-mix(in srgb, var(--paper) 62%, transparent);
-}
-
 .stageBot {
   flex: 1;
   display: grid;
   place-items: center;
   min-height: 0;
-}
-
-.stageLine {
-  margin: 0;
-  max-width: 22rem;
-  font-size: var(--fs-sm);
-  line-height: 1.45;
-  color: color-mix(in srgb, var(--paper) 78%, transparent);
 }
 
 /* Right: the account panel. */
@@ -189,9 +158,10 @@
   width: 100%;
   min-height: var(--control-h);
   padding-inline: var(--sp-4);
-  border: var(--stroke-ghost) solid var(--hair-strong);
+  border: none;
   border-radius: var(--r-2);
   background: var(--surface);
+  box-shadow: var(--shadow-sheet);
   color: var(--ink);
   font-family: var(--font-sans);
   font-size: var(--fs-sm);
@@ -256,10 +226,6 @@
 
   .stageBot {
     min-height: 10rem;
-  }
-
-  .stageFoot {
-    display: none;
   }
 
   .panel {

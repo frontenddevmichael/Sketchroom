@@ -10,7 +10,7 @@
   gap: var(--sp-3);
   padding: var(--sp-3);
   overflow: auto;
-  border: var(--stroke-ghost) solid var(--glass-border);
+  border: none;
   border-radius: var(--r-3);
   background: var(--glass-fill);
   backdrop-filter: blur(var(--glass-blur));
@@ -46,9 +46,10 @@
 .section {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-2);
+  gap: var(--sp-3);
   padding-block-start: var(--sp-3);
-  border-block-start: var(--stroke-ghost) solid var(--hair);
+  /* A hairline shadow separates sections; the rail itself has no border. */
+  box-shadow: inset 0 var(--stroke-ghost) 0 var(--hair);
 }
 
 .sectionTitle {
@@ -94,6 +95,7 @@
   padding: var(--sp-1);
   border-radius: var(--r-2);
   background: var(--tint);
+  box-shadow: var(--shadow-sheet);
 }
 
 .segment {
@@ -131,14 +133,16 @@
   gap: var(--sp-1);
   min-height: var(--sp-8);
   padding-inline: var(--sp-2);
-  border: var(--stroke-ghost) solid var(--hair);
+  border: none;
   border-radius: var(--r-pill);
+  background: var(--surface);
+  box-shadow: var(--shadow-sheet);
   color: var(--ink-2);
   font-size: var(--fs-tag);
 }
 
 .swatch[aria-pressed="true"] {
-  border-color: var(--ink);
+  box-shadow: 0 0 0 var(--stroke) var(--ink);
   color: var(--ink);
 }
 
@@ -171,10 +175,101 @@
   justify-content: space-between;
   gap: var(--sp-1);
   padding: var(--sp-1) var(--sp-2);
-  border: var(--stroke-ghost) solid var(--hair);
+  border: none;
   border-radius: var(--r-1);
+  background: var(--surface);
+  box-shadow: var(--shadow-sheet);
   font-size: var(--fs-tag);
   color: var(--ink-2);
+}
+
+/* Fluid controls: a range, a typed value, and a switch. */
+.slider {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+.sliderHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+}
+
+.number {
+  width: var(--sp-16);
+  min-height: var(--sp-6);
+  padding-inline: var(--sp-2);
+  border: none;
+  border-radius: var(--r-1);
+  background: var(--surface);
+  box-shadow: var(--shadow-sheet);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: var(--fs-tag);
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.sliderTrack {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.range {
+  flex: 1;
+  width: 100%;
+  height: var(--sp-4);
+  accent-color: var(--ink);
+  cursor: pointer;
+}
+
+.unit {
+  min-width: var(--sp-4);
+  font-family: var(--font-mono);
+  font-size: var(--fs-tag);
+  color: var(--ink-3);
+}
+
+.toggleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+}
+
+.switch {
+  position: relative;
+  width: var(--sp-8);
+  height: var(--sp-4);
+  padding: 0;
+  border: none;
+  border-radius: var(--r-pill);
+  background: var(--hair-strong);
+  box-shadow: var(--shadow-sheet);
+  transition: background var(--t-fast) var(--ease-out);
+}
+
+.switch[aria-checked="true"] {
+  background: var(--ink);
+}
+
+.knob {
+  position: absolute;
+  top: var(--sp-1);
+  left: var(--sp-1);
+  width: var(--sp-3);
+  height: var(--sp-3);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  box-shadow: var(--shadow-sheet);
+  transition: transform var(--t-fast) var(--ease-out);
+}
+
+.switch[aria-checked="true"] .knob {
+  transform: translateX(var(--sp-4));
 }
 
 .colorField input {
@@ -199,5 +294,5 @@
   gap: var(--sp-2);
   margin-block-start: auto;
   padding-block-start: var(--sp-3);
-  border-block-start: var(--stroke-ghost) solid var(--hair);
+  box-shadow: inset 0 var(--stroke-ghost) 0 var(--hair);
 }

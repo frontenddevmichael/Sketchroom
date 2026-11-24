@@ -35,16 +35,25 @@ describe("srSchema", () => {
     expect(srSchema.safeParse({ ...base, paint: { glow: "#fff" } }).success).toBe(false);
   });
 
-  it("accepts element style tokens and rejects raw values", () => {
+  it("accepts fluid element style numbers and rejects out-of-range values", () => {
     const base = { v: 1, kind: "block", type: "service", status: "committed" } as const;
     expect(
       srSchema.safeParse({
         ...base,
-        style: { radius: "round", border: "bold", textSize: "large", align: "center" },
+        style: {
+          radius: 18,
+          border: 0,
+          textSize: 22,
+          textWeight: 600,
+          align: "center",
+          opacity: 0.9,
+          shadow: true,
+        },
       }).success,
     ).toBe(true);
-    expect(srSchema.safeParse({ ...base, style: { radius: 12 } }).success).toBe(false);
-    expect(srSchema.safeParse({ ...base, style: { border: "2px" } }).success).toBe(false);
+    expect(srSchema.safeParse({ ...base, style: { radius: -2 } }).success).toBe(false);
+    expect(srSchema.safeParse({ ...base, style: { radius: 200 } }).success).toBe(false);
+    expect(srSchema.safeParse({ ...base, style: { textSize: "22px" } }).success).toBe(false);
     expect(srSchema.safeParse({ ...base, style: { glow: "high" } }).success).toBe(false);
   });
 
