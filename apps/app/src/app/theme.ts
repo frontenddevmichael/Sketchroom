@@ -66,3 +66,44 @@ export function setTheme(theme: Theme) {
   paint(theme);
   notify(theme);
 }
+
+type ViewTransitionDocument = Document & {
+  startViewTransition?: (callback: () => void) => { finished: Promise<void> };
+};
+
+let transitionId = 0;
+
+/**
+ * The same choice, with a circular reveal from the control that asked for it.
+ * The new appearance grows out of the toggle; the old one holds still beneath.
+ * Reduced motion and browsers without View Transitions get the plain switch.
+ */
+export function setThemeFrom(theme: Theme, origin?: { x: number; y: number }) {
+  const doc = document as ViewTransitionDocument;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!origin || reduced || typeof doc.startViewTransition !== "function") {
+    setTheme(theme);
+    return;
+  }
+
+  const root = document.documentElement;
+  const radius = Math.hypot(
+    Math.max(origin.x, window.innerWidth - origin.x),
+    Math.max(origin.y, window.innerHeight - origin.y),
+  );
+  root.style.setProperty("--theme-x", `${origin.x}px`);
+  root.style.setProperty("--theme-y", `${origin.y}px`);
+  root.style.setProperty("--theme-r", `${Math.ceil(radius)}px`);
+
+  // A skipped transition must not clear the vars of the one that replaced it.
+  const id = ++transitionId;
+  const transition = doc.startViewTransition(() => setTheme(theme));
+  transition.finished
+    .finally(() => {
+      if (id !== transitionId) return;
+      root.style.removeProperty("--theme-x");
+      root.style.removeProperty("--theme-y");
+      root.style.removeProperty("--theme-r");
+    })
+    .catch(() => {});
+}

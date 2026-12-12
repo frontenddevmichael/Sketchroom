@@ -440,6 +440,7 @@ export function Landing() {
                       {line || "\u00A0"}
                     </span>
                   ))}
+                  <span className={styles.codeCaret} aria-hidden="true" />
                 </code>
               </pre>
             </div>

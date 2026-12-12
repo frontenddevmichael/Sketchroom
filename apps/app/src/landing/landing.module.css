@@ -34,11 +34,6 @@
   filter: blur(0);
 }
 
-[data-parallax] {
-  transform: translate3d(0, var(--shift, 0), 0);
-  will-change: transform;
-}
-
 /* Masthead: quiet inside the sheet, still sticky, with a page rule. */
 .masthead {
   position: sticky;
@@ -404,6 +399,23 @@
   letter-spacing: var(--track-eyebrow);
 }
 
+.fragProposed {
+  animation: fragFloat 5.5s ease-in-out 1s infinite alternate;
+}
+
+.fragLive {
+  animation: fragFloat 6.5s ease-in-out 1.4s infinite alternate;
+}
+
+@keyframes fragFloat {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: 0 calc(var(--sp-1) * -1.5);
+  }
+}
+
 .heroInner {
   position: relative;
   z-index: 1;
@@ -633,6 +645,20 @@
   list-style: none;
 }
 
+/* The ink fill for the spine; --line comes from the scroll director. */
+.timeline::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  left: var(--sp-6);
+  z-index: 1;
+  width: var(--stroke);
+  background: var(--ink);
+  transform: scaleY(var(--line, 0));
+  transform-origin: top center;
+  pointer-events: none;
+}
+
 .step {
   position: relative;
   display: grid;
@@ -656,6 +682,7 @@
   position: absolute;
   left: calc(var(--sp-6) - var(--sp-1));
   top: var(--sp-8);
+  z-index: 2;
   width: var(--sp-2);
   height: var(--sp-2);
   border: var(--stroke) solid var(--ink-3);
@@ -1011,6 +1038,22 @@
   transform: translate3d(0, 0.75rem, 0);
 }
 
+.codeCaret {
+  display: inline-block;
+  width: var(--sp-2);
+  height: 1em;
+  margin-inline-start: var(--sp-1);
+  background: var(--band-ink);
+  vertical-align: text-bottom;
+  animation: caretBlink 1.2s steps(2, start) infinite;
+}
+
+@keyframes caretBlink {
+  50% {
+    opacity: 0;
+  }
+}
+
 .docFoot {
   display: flex;
   flex-wrap: wrap;
@@ -1048,7 +1091,8 @@
   color: var(--band-ink);
   transition:
     background-color var(--t-fast) var(--ease-out),
-    border-color var(--t-fast) var(--ease-out);
+    border-color var(--t-fast) var(--ease-out),
+    transform var(--t-fast) var(--ease-out);
 }
 
 .bandCard::before,
@@ -1074,6 +1118,7 @@
 .bandCard:hover {
   background: var(--band-2);
   border-color: var(--band-line);
+  transform: translateY(calc(var(--sp-1) * -0.75));
 }
 
 .bandCardIcon {
@@ -1235,6 +1280,10 @@
   outline-offset: calc(var(--sp-1) * -1);
 }
 
+.weightOption:active {
+  background: var(--hair);
+}
+
 .weightMark {
   width: var(--sp-6);
   height: 0;
@@ -1326,10 +1375,23 @@
   border: var(--stroke-ghost) solid transparent;
   border-radius: var(--r-pill);
   background: var(--panel-2);
+  interpolate-size: allow-keywords;
   transition:
     background-color 0.3s var(--ease-out),
     border-radius 0.3s var(--ease-out),
     border-color 0.3s var(--ease-out);
+}
+
+.faqItem::details-content {
+  block-size: 0;
+  overflow: hidden;
+  transition:
+    block-size var(--t-panel) var(--ease-out),
+    content-visibility var(--t-panel) allow-discrete;
+}
+
+.faqItem[open]::details-content {
+  block-size: auto;
 }
 
 .faqItem[open] {
@@ -1901,26 +1963,21 @@
     transition: none;
   }
 
-  [data-parallax] {
-    transform: none;
-  }
-
   .live {
     transform: none;
     transition: none;
   }
 
-  .liveDot::after {
+  .liveDot::after,
+  .fragProposed,
+  .fragLive,
+  .codeCaret {
     animation: none;
   }
 
   .plateWire,
   .plateCard {
     transition: none;
-  }
-
-  .timeline {
-    --line: 1;
   }
 
   .codeLine {
@@ -1931,8 +1988,13 @@
     animation: none;
   }
 
+  .faqItem::details-content {
+    transition: none;
+  }
+
   .faqToggle span,
   .step,
+  .bandCard,
   .weightOption,
   .specimenBlock,
   .specimenWire {

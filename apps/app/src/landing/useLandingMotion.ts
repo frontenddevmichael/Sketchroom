@@ -6,11 +6,10 @@ const clamp = (value: number, min: number, max: number) => Math.min(max, Math.ma
  * The landing's scroll director: one rAF loop writes CSS custom properties and
  * data attributes; no React re-render per frame.
  * - `[data-reveal]` gets `data-revealed` once it enters the viewport.
- * - `[data-parallax="0.12"]` gets `--shift`, from its distance to the viewport
- *   centre, so layers move at different speeds.
- * - `[data-method]` gets `data-stage` 0-2 and `--method-progress` while the
- *   pinned method section passes.
- * - `--page-progress` 0-1 drives the masthead rule.
+ * - `--page-progress` 0-1 drives the masthead rule; `data-scrolled` tightens
+ *   the masthead hairline.
+ * - `[data-timeline]` gets `--line` 0-1 and `data-active`, so the process spine
+ *   fills and the current row takes the ink node as it passes.
  * Reduced motion sets every final state and skips the loop.
  */
 export function useLandingMotion(root: RefObject<HTMLElement | null>) {
@@ -20,10 +19,13 @@ export function useLandingMotion(root: RefObject<HTMLElement | null>) {
 
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const reveals = Array.from(page.querySelectorAll<HTMLElement>("[data-reveal]"));
+    const timeline = page.querySelector<HTMLElement>("[data-timeline]");
+    const timelineSteps = timeline?.querySelectorAll("[data-step]").length ?? 0;
 
     if (reduced) {
       for (const item of reveals) item.dataset.revealed = "true";
       page.style.setProperty("--page-progress", "0");
+      if (timeline) timeline.style.setProperty("--line", "0");
       return;
     }
 
@@ -39,10 +41,6 @@ export function useLandingMotion(root: RefObject<HTMLElement | null>) {
     );
     for (const item of reveals) observer.observe(item);
 
-    const layers = Array.from(page.querySelectorAll<HTMLElement>("[data-parallax]"));
-    const method = page.querySelector<HTMLElement>("[data-method]");
-    const timeline = page.querySelector<HTMLElement>("[data-timeline]");
-    const timelineSteps = timeline?.querySelectorAll("[data-step]").length ?? 0;
     let frame = 0;
 
     const update = () => {
@@ -50,21 +48,6 @@ export function useLandingMotion(root: RefObject<HTMLElement | null>) {
       const max = document.documentElement.scrollHeight - window.innerHeight;
       page.style.setProperty("--page-progress", String(max > 0 ? clamp(window.scrollY / max, 0, 1) : 0));
       page.dataset.scrolled = window.scrollY > 32 ? "true" : "false";
-
-      for (const layer of layers) {
-        const rect = layer.getBoundingClientRect();
-        const distance = rect.top + rect.height / 2 - window.innerHeight / 2;
-        const speed = Number(layer.dataset.parallax ?? "0.1");
-        layer.style.setProperty("--shift", `${(-distance * speed).toFixed(1)}px`);
-      }
-
-      if (method) {
-        const rect = method.getBoundingClientRect();
-        const travel = rect.height - window.innerHeight;
-        const progress = travel > 0 ? clamp(-rect.top / travel, 0, 1) : 0;
-        method.style.setProperty("--method-progress", progress.toFixed(3));
-        method.dataset.stage = String(Math.min(2, Math.floor(progress * 3)));
-      }
 
       if (timeline && timelineSteps > 0) {
         const rect = timeline.getBoundingClientRect();

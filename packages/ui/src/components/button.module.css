@@ -15,7 +15,8 @@
   transition:
     opacity var(--t-fast) var(--ease-out),
     background-color var(--t-fast) var(--ease-out),
-    box-shadow var(--t-fast) var(--ease-out);
+    box-shadow var(--t-fast) var(--ease-out),
+    transform var(--t-fast) var(--ease-out);
 }
 
 .button:disabled {
@@ -25,6 +26,7 @@
 
 .button:not(:disabled):hover {
   opacity: .86;
+  transform: translateY(calc(var(--sp-1) * -0.5));
 }
 
 .button:not(:disabled):active {
@@ -80,6 +82,11 @@
   width: var(--sp-4);
   height: var(--sp-4);
   flex: none;
+  transition: transform var(--t-fast) var(--ease-out);
+}
+
+.button:not(:disabled):hover .arrow {
+  transform: translateX(var(--sp-1));
 }
 
 .loadingDot {
@@ -94,4 +101,12 @@
 @keyframes pulse {
   from { opacity: .25; }
   to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button:not(:disabled):hover,
+  .button:not(:disabled):active,
+  .button:not(:disabled):hover .arrow {
+    transform: none;
+  }
 }
