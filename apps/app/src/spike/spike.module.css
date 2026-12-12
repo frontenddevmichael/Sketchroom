@@ -18,10 +18,10 @@
 }
 
 /* The engine keeps its state model; its chrome is replaced by ours. */
-/* One cursor: ours (CanvasCursor). Engine tool cursors are hidden. */
+/* One cursor: the drawn spearhead (CanvasCursor). Every engine cursor is
+   hidden, including tool cursors set inline on the canvas. */
 .canvas,
-.canvas :global(.excalidraw),
-.canvas :global(.excalidraw canvas) {
+.canvas * {
   cursor: none;
 }
 

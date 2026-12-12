@@ -1,4 +1,4 @@
-/* Follows the pointer exactly; the arrow tip is the element's origin. */
+/* Follows the pointer exactly; the spearhead tip is the element's origin. */
 .cursor {
   position: absolute;
   top: 0;
@@ -17,15 +17,15 @@
 }
 
 .arrow {
-  width: var(--sp-6);
-  height: auto;
-  /* The ink tip meets the paper edge so the glyph reads on any fill. */
-  filter: drop-shadow(0 var(--stroke-ghost) var(--stroke-ghost) var(--glass-border));
+  flex: none;
+  width: var(--sp-4);
+  height: var(--sp-4);
+  filter: drop-shadow(0 var(--stroke-ghost) 0 var(--surface));
 }
 
 .arrow path {
   fill: var(--ink);
-  stroke: var(--paper);
+  stroke: var(--surface);
   stroke-width: var(--stroke-ghost);
   stroke-linejoin: round;
 }
