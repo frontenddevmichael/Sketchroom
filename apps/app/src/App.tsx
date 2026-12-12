@@ -4,7 +4,7 @@ import { RequireAuth } from "./app/RequireAuth";
 import { Toaster } from "@sketchroom/ui";
 import { Collection } from "./routes/Collection";
 import { Credits } from "./routes/Credits";
-import { Dashboard } from "./routes/Dashboard";
+import { Home } from "./routes/Home";
 import { Kit } from "./routes/Kit";
 import { NotFound } from "./routes/NotFound";
 import { Settings } from "./routes/Settings";
@@ -18,14 +18,7 @@ export function App() {
   return (
     <>
       <Routes>
-        <Route
-          path="/"
-          element={
-            <RequireAuth>
-              <Dashboard />
-            </RequireAuth>
-          }
-        />
+        <Route path="/" element={<Home />} />
         <Route
           path="/shared"
           element={

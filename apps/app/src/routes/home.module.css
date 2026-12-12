@@ -1,0 +1,14 @@
+.boot {
+  display: grid;
+  place-items: center;
+  min-height: 100svh;
+  background: var(--paper);
+  color: var(--ink-2);
+}
+
+.label {
+  font-family: var(--font-mono);
+  font-size: var(--fs-tag);
+  letter-spacing: var(--track-eyebrow);
+  text-transform: uppercase;
+}

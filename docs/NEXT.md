@@ -2,6 +2,21 @@
 
 State of the build after the first session. Nothing here is a claim of completeness.
 
+## Landing at the public root
+
+- The marketing sheet is back, inside the product app: `apps/app/src/landing`
+  renders at `/` for a visitor without a session, and `/` still renders the
+  dashboard for a signed-in member (`routes/Home.tsx`). This replaces the deleted
+  `apps/site`; there is still no separate site package.
+- The page follows docs/03 4.1: sticky masthead on a rule, numbered index, three
+  line H1, `PixelField` ink behind the hero, a real block plate with a working
+  `Commit proposal` control, method columns, one inverted compiler band, the
+  commit-weight cards, the price ledger from `config/pricing.ts`, numbered
+  questions, closing plate and a title-block footer.
+- Known gaps: legal pages and SEO (canonical, sitemap, robots, JSON-LD) still
+  need the domain; prices remain provisional; the WebGL storyline from the old
+  site is not rebuilt — the ink field and the static plate replace it.
+
 ## Canvas properties, custom cursor and the companion
 
 - The landing (`apps/site`) is deleted by owner decision. There is no marketing
