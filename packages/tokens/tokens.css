@@ -65,6 +65,11 @@
   --r-sheet: 32px; --r-panel: 28px; --r-tile: 16px;
   --shadow-sheet-lg: 0 40px 120px rgb(0 0 0 / .16), 0 2px 6px rgb(0 0 0 / .05);
   --shadow-panel: 0 24px 60px rgb(0 0 0 / .10);
+  --shadow-raise: 0 1px 2px rgb(0 0 0 / .05), 0 10px 26px rgb(0 0 0 / .06);
+  --shadow-lift: 0 2px 4px rgb(0 0 0 / .04), 0 24px 56px rgb(0 0 0 / .10);
+  --paper-glare: rgb(255 255 255 / .92);
+  --t-commit: 420ms;
+  --plate-lift: drop-shadow(0 2px 5px rgb(0 0 0 / .09));
 
   --ease-out: cubic-bezier(.22, 1, .36, 1);
   --t-fast: 160ms; --t-panel: 280ms; --t-reveal: 700ms;
@@ -93,6 +98,10 @@
   --line-soft: rgb(255 255 255 / .10);
   --shadow-sheet-lg: 0 40px 120px rgb(0 0 0 / .6), 0 2px 6px rgb(0 0 0 / .3);
   --shadow-panel: 0 24px 60px rgb(0 0 0 / .4);
+  --shadow-raise: 0 1px 2px rgb(0 0 0 / .4), 0 10px 26px rgb(0 0 0 / .35);
+  --shadow-lift: 0 2px 4px rgb(0 0 0 / .5), 0 24px 56px rgb(0 0 0 / .5);
+  --paper-glare: rgb(255 255 255 / .05);
+  --plate-lift: drop-shadow(0 2px 5px rgb(0 0 0 / .35));
 }
 @media (prefers-reduced-motion: reduce) { :root { --t-fast: 0ms; --t-panel: 0ms; --t-reveal: 0ms; } }
 @media (prefers-reduced-transparency: reduce) { :root { --glass-fill: var(--surface); --glass-blur: 0px; } }

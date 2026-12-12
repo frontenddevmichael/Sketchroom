@@ -1,12 +1,12 @@
-import { Button, Logo } from "@sketchroom/ui";
+import { ArcsIcon, Button, Logo } from "@sketchroom/ui";
 import {
   ArrowDown,
-  ArrowUpRight,
   Bot,
   Braces,
   Check,
   FileText,
   ListChecks,
+  Menu,
   PencilLine,
   Sparkles,
 } from "lucide-react";
@@ -15,9 +15,10 @@ import { Link, useNavigate } from "react-router-dom";
 import { ThemeToggle } from "../app/ThemeToggle";
 import { applyTheme } from "../app/theme";
 import { DitherField } from "./DitherField";
+import { Eyebrow, StepVignette } from "./parts";
 import { PixelField } from "./PixelField";
 import { SheetPlate } from "./SheetPlate";
-import { useLandingMotion } from "./useLandingMotion";
+import { useLandingMotion, usePointerTilt } from "./useLandingMotion";
 import styles from "./landing.module.css";
 
 const INDEX = [
@@ -27,29 +28,41 @@ const INDEX = [
   { id: "questions", number: "005", label: "Questions" },
 ];
 
-const STEPS = [
+type StepKind = "sketch" | "propose" | "commit" | "compile";
+
+const STEPS: {
+  number: string;
+  title: string;
+  icon: typeof PencilLine;
+  vignette: StepKind;
+  body: string;
+}[] = [
   {
     number: "01",
     title: "Sketch",
     icon: PencilLine,
+    vignette: "sketch",
     body: "Place typed blocks and labelled wires on a dotted sheet. Ink is solid because you drew it. Nothing is guessed.",
   },
   {
     number: "02",
     title: "Propose",
     icon: Sparkles,
+    vignette: "propose",
     body: "Ask the collaborator for the missing piece. It arrives dashed, tagged proposed, with the cost shown before it runs.",
   },
   {
     number: "03",
     title: "Commit",
     icon: Check,
+    vignette: "commit",
     body: "A person accepts it. The dash settles into ink, the drawing becomes a decision, and the spec changes with it.",
   },
   {
     number: "04",
     title: "Compile",
     icon: Braces,
+    vignette: "compile",
     body: "Committed blocks compile into plain Markdown. No AI, no lock-in. The same sheet always produces the same brief.",
   },
 ];
@@ -87,7 +100,15 @@ const BAND_CARDS = [
   },
 ];
 
-const WEIGHTS = [
+type WeightState = "dashed" | "solid" | "filled";
+
+const WEIGHTS: {
+  number: string;
+  state: WeightState;
+  label: string;
+  title: string;
+  body: string;
+}[] = [
   {
     number: "001",
     state: "dashed",
@@ -141,12 +162,15 @@ const step = (index: number) => ({ "--i": index }) as CSSProperties;
 export function Landing() {
   const navigate = useNavigate();
   const pageRef = useRef<HTMLElement | null>(null);
+  const plateRef = useRef<HTMLDivElement | null>(null);
   const [committed, setCommitted] = useState(false);
+  const [weight, setWeight] = useState<WeightState>("dashed");
   const [indexOpen, setIndexOpen] = useState(false);
   const year = new Date().getFullYear();
 
   useEffect(applyTheme, []);
   useLandingMotion(pageRef);
+  usePointerTilt(plateRef);
 
   useEffect(() => {
     if (!indexOpen) return;
@@ -186,17 +210,20 @@ export function Landing() {
             <Link to="/signin?next=%2F" className={styles.signIn}>
               Sign in
             </Link>
-            <Button size="sm" onClick={start}>
-              Start sketching
-            </Button>
+            <span className={styles.mastheadCta}>
+              <Button size="sm" onClick={start}>
+                Start sketching
+              </Button>
+            </span>
             <button
               type="button"
               className={styles.indexButton}
+              aria-label="Sheet index"
               aria-expanded={indexOpen}
               aria-controls="landing-index"
               onClick={() => setIndexOpen(!indexOpen)}
             >
-              Index
+              <Menu size={16} strokeWidth={1.5} aria-hidden="true" />
             </button>
           </div>
           <span className={styles.progressRule} aria-hidden="true" />
@@ -239,11 +266,15 @@ export function Landing() {
           <PixelField className={styles.field} />
           <DitherField className={styles.ditherLeft} seed={1} />
           <DitherField className={styles.ditherRight} seed={2} />
+
+          <div className={styles.heroRails} aria-hidden="true">
+            <span>SHEET 001 · PLAN</span>
+            <span>SCALE 1:1</span>
+            <span>REV 001</span>
+          </div>
+
           <div className={styles.heroInner}>
-            <p className={styles.chip} data-reveal>
-              <span className={styles.chipDot} aria-hidden="true" />
-              001 · OPEN THE SHEET
-            </p>
+            <Eyebrow number="001" label="OPEN THE SHEET" />
             <h1 id="hero-title" className={styles.heroTitle}>
               {["Draw the plan", "before you build", "the product."].map((line, index) => (
                 <span
@@ -273,14 +304,29 @@ export function Landing() {
             </div>
           </div>
 
+          <div className={styles.fragments} aria-hidden="true">
+            <div className={styles.fragProposed}>
+              <span className={styles.fragKind}>QUEUE · PROPOSED</span>
+              <span className={styles.fragName}>jobs</span>
+              <span className={styles.fragCost}>2 credits · accept to commit</span>
+            </div>
+            <div className={styles.fragLive}>
+              <ArcsIcon size={18} />
+              <span className={styles.fragLiveText}>AMARA IS HERE</span>
+            </div>
+          </div>
+
           <div className={styles.liveWrap} data-reveal style={step(2)}>
-            <div className={styles.live}>
+            <div className={styles.live} ref={plateRef} data-committed={committed}>
               <div className={styles.liveBar}>
                 <span>SHEET 001 / PLAN</span>
-                <span className={styles.liveState}>
-                  <i className={styles.liveDot} aria-hidden="true" />
-                  LIVE · 2
-                </span>
+                <div className={styles.liveTools}>
+                  <span className={styles.liveState}>
+                    <i className={styles.liveDot} aria-hidden="true" />
+                    LIVE · 2
+                  </span>
+                  <span className={styles.liveZoom}>100%</span>
+                </div>
               </div>
               <div className={styles.liveBody}>
                 <SheetPlate committed={committed} />
@@ -303,15 +349,14 @@ export function Landing() {
           </div>
         </section>
 
-        <section className={styles.section} id="method" aria-labelledby="method-title">
-          <div className={styles.sectionHead}>
-            <p className={styles.chip} data-reveal>
-              <span className={styles.chipDot} aria-hidden="true" />
-              002 · PROCESS
-            </p>
-            <h2 id="method-title" className={styles.h2} data-reveal style={step(1)}>
-              How a plan gets made.
-            </h2>
+        <section className={styles.section} id="method" data-tone="paper" aria-labelledby="method-title">
+          <div className={styles.splitHead}>
+            <div className={styles.splitTitle}>
+              <Eyebrow number="002" label="PROCESS" />
+              <h2 id="method-title" className={styles.h2} data-reveal style={step(1)}>
+                How a plan gets made.
+              </h2>
+            </div>
             <p className={styles.sectionLead} data-reveal style={step(2)}>
               A line is never just a line. Each step changes the weight of the drawing, so the
               sheet always says what is real and what is only suggested.
@@ -330,15 +375,16 @@ export function Landing() {
                   style={step(index)}
                 >
                   <div className={styles.stepText}>
-                    <p className={styles.stepTitle}>{item.title}</p>
+                    <p className={styles.stepMeta}>
+                      <span className={styles.stepIcon}>
+                        <Icon size={16} strokeWidth={1.25} aria-hidden="true" />
+                      </span>
+                      <span className={styles.stepNumber}>{item.number}</span>
+                      <span className={styles.stepTitle}>{item.title}</span>
+                    </p>
                     <p className={styles.stepBody}>{item.body}</p>
                   </div>
-                  <div className={styles.stepNode}>
-                    <span className={styles.stepNumber}>{item.number}</span>
-                    <span className={styles.stepTile}>
-                      <Icon size={20} strokeWidth={1.5} aria-hidden="true" />
-                    </span>
-                  </div>
+                  <StepVignette kind={item.vignette} />
                 </li>
               );
             })}
@@ -347,14 +393,13 @@ export function Landing() {
 
         <section className={styles.band} id="compiler" aria-labelledby="compiler-title">
           <div className={styles.bandHead}>
-            <p className={styles.bandChip} data-reveal>
-              <span className={styles.chipDot} aria-hidden="true" />
-              003 · COMPILER
-            </p>
-            <h2 id="compiler-title" className={styles.bandTitle} data-reveal style={step(1)}>
-              <span>The canvas</span>
-              <span className={styles.bandMute}>writes the brief.</span>
-            </h2>
+            <div className={styles.splitTitle}>
+              <Eyebrow number="003" label="COMPILER" tone="ink" />
+              <h2 id="compiler-title" className={styles.bandTitle} data-reveal style={step(1)}>
+                <span>The canvas</span>
+                <span className={styles.bandMute}>writes the brief.</span>
+              </h2>
+            </div>
             <p className={styles.bandLead} data-reveal style={step(2)}>
               Committed blocks and connectors compile, without AI, into a deterministic set of
               Markdown files. The same sheet always produces the same brief.
@@ -363,25 +408,45 @@ export function Landing() {
 
           <figure className={styles.doc} data-reveal style={step(2)}>
             <div className={styles.docBar}>
-              <span>AGENTS.md</span>
-              <span className={styles.docTab}>tasks.md</span>
-              <span className={styles.docState}>COMPILED</span>
+              <div className={styles.docTabs} aria-hidden="true">
+                <span className={styles.docTab} data-active="true">
+                  AGENTS.md
+                </span>
+                <span className={styles.docTab}>tasks.md</span>
+                <span className={styles.docTab}>data.md</span>
+              </div>
+              <span className={styles.docState}>
+                <Check size={12} strokeWidth={2} aria-hidden="true" />
+                COMPILED
+              </span>
             </div>
-            <pre className={styles.code}>
-              <code>
-                {CODE.map((line, index) => (
-                  <span
-                    key={`${index}-${line}`}
-                    className={styles.codeLine}
-                    data-reveal
-                    style={step(index)}
-                  >
-                    {line || "\u00A0"}
-                  </span>
-                ))}
-              </code>
-            </pre>
-            <figcaption className={styles.docFoot}>Example output · plain Markdown</figcaption>
+            <div className={styles.docBody}>
+              <ul className={styles.docTree} aria-hidden="true">
+                <li data-active="true">AGENTS.md</li>
+                <li>tasks.md</li>
+                <li>data.md</li>
+                <li>screens.md</li>
+                <li>risks.md</li>
+              </ul>
+              <pre className={styles.code}>
+                <code>
+                  {CODE.map((line, index) => (
+                    <span
+                      key={`${index}-${line}`}
+                      className={styles.codeLine}
+                      data-reveal
+                      style={step(index)}
+                    >
+                      {line || "\u00A0"}
+                    </span>
+                  ))}
+                </code>
+              </pre>
+            </div>
+            <figcaption className={styles.docFoot}>
+              <span>PLAIN MARKDOWN · NO AI, NO LOCK-IN</span>
+              <span>SAME INPUT · SAME BRIEF</span>
+            </figcaption>
           </figure>
 
           <ul className={styles.bandCards}>
@@ -389,7 +454,9 @@ export function Landing() {
               const Icon = card.icon;
               return (
                 <li className={styles.bandCard} key={card.label} data-reveal style={step(index)}>
-                  <Icon size={22} strokeWidth={1.25} aria-hidden="true" />
+                  <span className={styles.bandCardIcon}>
+                    <Icon size={20} strokeWidth={1.25} aria-hidden="true" />
+                  </span>
                   <div>
                     <p className={styles.bandCardLabel}>{card.label}</p>
                     <p className={styles.bandCardBody}>{card.body}</p>
@@ -401,43 +468,71 @@ export function Landing() {
         </section>
 
         <section className={styles.section} id="commit" aria-labelledby="commit-title">
-          <div className={styles.sectionHead}>
-            <p className={styles.chip} data-reveal>
-              <span className={styles.chipDot} aria-hidden="true" />
-              004 · COMMIT
-            </p>
-            <h2 id="commit-title" className={styles.h2} data-reveal style={step(1)}>
-              Nothing is decided
-              <br />
-              <span className={styles.muted}>by accident.</span>
-            </h2>
+          <div className={styles.splitHead}>
+            <div className={styles.splitTitle}>
+              <Eyebrow number="004" label="COMMIT" />
+              <h2 id="commit-title" className={styles.h2} data-reveal style={step(1)}>
+                Nothing is decided
+                <br />
+                <span className={styles.muted}>by accident.</span>
+              </h2>
+            </div>
             <p className={styles.sectionLead} data-reveal style={step(2)}>
               Line weight carries the decision, so the sheet can be read at a glance and the
               compiler knows what to trust.
             </p>
           </div>
 
-          <div className={styles.stack}>
-            {WEIGHTS.map((weight) => (
-              <article className={styles.weight} key={weight.title}>
-                <div className={styles.weightTop}>
-                  <span className={styles.stepNumber}>{weight.number}</span>
+          <div className={styles.specimen} data-reveal style={step(2)}>
+            <div className={styles.specimenStage}>
+              <span className={styles.specimenRails} aria-hidden="true">
+                SHEET 001 · WIRE WEIGHT
+              </span>
+              <div className={styles.specimenBoard}>
+                <div className={styles.specimenBlock} data-state="solid">
+                  <span className={styles.specimenKind}>SERVICE</span>
+                  <span className={styles.specimenName}>gateway</span>
+                </div>
+                <span className={styles.specimenWire} data-state={weight} aria-hidden="true" />
+                <div className={styles.specimenBlock} data-state={weight}>
+                  <span className={styles.specimenKind}>
+                    {weight === "filled" ? "SELECTED" : "QUEUE"}
+                  </span>
+                  <span className={styles.specimenName}>jobs</span>
+                </div>
+              </div>
+              <p className={styles.specimenNote} aria-live="polite">
+                {weight === "dashed"
+                  ? "Proposed · not in the brief yet · 2 credits"
+                  : weight === "solid"
+                    ? "Committed · compiles into the brief"
+                    : "Selected · the one thing in hand"}
+              </p>
+            </div>
+
+            <div className={styles.weights} role="group" aria-label="Line weight">
+              {WEIGHTS.map((item) => (
+                <button
+                  key={item.state}
+                  type="button"
+                  className={styles.weightOption}
+                  data-active={weight === item.state}
+                  aria-pressed={weight === item.state}
+                  onClick={() => setWeight(item.state)}
+                >
                   <span
-                    className={styles.stateMark}
-                    data-state={weight.state}
+                    className={styles.weightMark}
+                    data-state={item.state}
                     aria-hidden="true"
                   />
-                  <span className={styles.weightLabel}>{weight.label}</span>
-                </div>
-                <h3 className={styles.weightTitle}>{weight.title}</h3>
-                <p className={styles.weightBody}>{weight.body}</p>
-                <span
-                  className={styles.weightRule}
-                  data-state={weight.state}
-                  aria-hidden="true"
-                />
-              </article>
-            ))}
+                  <span className={styles.weightText}>
+                    <span className={styles.weightLabel}>{item.label}</span>
+                    <span className={styles.weightTitle}>{item.title}</span>
+                    <span className={styles.weightBody}>{item.body}</span>
+                  </span>
+                </button>
+              ))}
+            </div>
           </div>
           <p className={styles.commitNote} data-reveal>
             Owners and editors commit. Viewers open the sheet read-only and see the same state.
@@ -445,49 +540,51 @@ export function Landing() {
         </section>
 
         <section className={styles.faq} id="questions" aria-labelledby="questions-title">
-          <div className={styles.faqHead}>
-            <p className={styles.chip} data-reveal>
-              <span className={styles.chipDot} aria-hidden="true" />
-              005 · FAQS
-            </p>
-            <h2 id="questions-title" className={styles.h2} data-reveal style={step(1)}>
-              Common Questions
-            </h2>
+          <div className={styles.faqGrid}>
+            <div className={styles.faqHead}>
+              <Eyebrow number="005" label="FAQS" />
+              <h2 id="questions-title" className={styles.h2} data-reveal style={step(1)}>
+                Common questions
+              </h2>
+              <p className={styles.faqLead} data-reveal style={step(2)}>
+                The short answers. Nothing here needs an AI run.
+              </p>
+            </div>
+            <div className={styles.faqList}>
+              {QUESTIONS.map((item, index) => (
+                <details
+                  key={item.q}
+                  className={styles.faqItem}
+                  name="questions"
+                  data-reveal
+                  style={step(index)}
+                >
+                  <summary className={styles.faqSummary}>
+                    <span className={styles.faqNum}>{String(index + 1).padStart(2, "0")}</span>
+                    <span className={styles.faqQ}>{item.q}</span>
+                    <span className={styles.faqToggle} aria-hidden="true">
+                      <span />
+                      <span />
+                    </span>
+                  </summary>
+                  <div className={styles.faqAnswer}>
+                    <p>{item.a}</p>
+                  </div>
+                </details>
+              ))}
+              <p className={styles.faqFoot} data-reveal>
+                Have another question? <a href="#commit">Read how commit works</a>
+              </p>
+            </div>
           </div>
-          <div className={styles.faqList}>
-            {QUESTIONS.map((item, index) => (
-              <details
-                key={item.q}
-                className={styles.faqItem}
-                data-reveal
-                style={step(index)}
-              >
-                <summary className={styles.faqSummary}>
-                  <span className={styles.faqNum}>{String(index + 1).padStart(2, "0")}</span>
-                  <span className={styles.faqQ}>{item.q}</span>
-                  <span className={styles.faqToggle} aria-hidden="true" />
-                </summary>
-                <div className={styles.faqAnswer}>
-                  <p>{item.a}</p>
-                </div>
-              </details>
-            ))}
-          </div>
-          <p className={styles.faqFoot} data-reveal>
-            Have another question?{" "}
-            <a href="#commit">Read how commit works</a>
-          </p>
         </section>
 
         <section className={styles.closing} aria-labelledby="closing-title">
           <div className={styles.closingInner}>
-            <span className={styles.closingMark} aria-hidden="true">
-              <ArrowUpRight size={22} strokeWidth={1.5} />
+            <span className={styles.closingArcs} aria-hidden="true">
+              <ArcsIcon size={44} />
             </span>
-            <p className={styles.chip} data-reveal>
-              <span className={styles.chipDot} aria-hidden="true" />
-              START WITH AN EMPTY SHEET
-            </p>
+            <Eyebrow label="START WITH AN EMPTY SHEET" />
             <h2 id="closing-title" className={styles.closingTitle}>
               The plan
               <br />
@@ -547,9 +644,15 @@ export function Landing() {
               <h3 className={styles.footerLabel}>Sheet</h3>
               <ul className={styles.footerList}>
                 <li>Revision 001</li>
-                <li>© {year} Sketchroom</li>
+                <li>Plain Markdown</li>
+                <li>No AI required</li>
               </ul>
             </div>
+          </div>
+          <div className={styles.footerBase}>
+            <span>© {year} Sketchroom</span>
+            <span>Lagos, Nigeria</span>
+            <span>Revision 001</span>
           </div>
         </footer>
       </div>
