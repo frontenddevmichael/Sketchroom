@@ -19,6 +19,8 @@ Every addition needs one line here: name, pinned version (the lockfile is the pi
 | @convex-dev/auth | 0.0.98 | Email + password sessions, JWT access tokens against the deployment, tables in our own schema. Pinned to the v0.0 line deliberately: v2's email-password method requires a Resend sender and a separate users table, while this schema already keys everything on `identity.subject`; v2 is the upgrade once Resend exists | ~14 kB server, ~9 kB client |
 | zod | 4.1.12 | Shared structure schema for client, backend and compiler | 13 kB |
 | @excalidraw/excalidraw | 0.18.0 | Canvas engine for the room; lazy-loaded, never on the dashboard or landing bundle. Self-hosted assets add 15 MB of static files under `apps/app/public/excalidraw-assets/` (13 MB CJK fallback font) | 373 kB gzip in its own chunk |
+| @dicebear/core | 9.4.3 | Generates the auth companion SVG (`createAvatar`) at render time | ~14 kB gzip, sign-in chunk only |
+| @dicebear/bottts-neutral | 9.4.3 | The companion robot face (seed "Sketchroom"), rendered monochrome by CSS filter; replaces the vendored grokbot engine, removed with its ~98 kB chunk | ~4 kB gzip (one seed's paths), sign-in chunk only |
 
 ## Runtime: backend
 
@@ -59,8 +61,6 @@ Every addition needs one line here: name, pinned version (the lockfile is the pi
 ## Deliberately not installed yet
 
 The presence component, Resend, Paystack and the AI provider arrive with the credentials that make them usable and get their line here first. OAuth (GitHub, Google) is part of the auth library already installed but stays switched off until its client ids exist.
-
-| grokbot-web | 0.1.0 (vendored) | The auth companion: Grok Bot avatar engine (39 states, 25 expressions, gaze/blink/spring math), BSD-3-Clause, a Canvas 2D port of nasawz/GrokBot. Not published to npm and the GitHub tarball ships no build, so its compiled ES module is vendored under `apps/app/src/vendor/grokbot/` with the upstream LICENSE; no runtime dependency, no new supply-chain surface. Consumed through `AuthBot`, never drawn by hand | ~98 kB unminified, its own lazy chunk |
 
 ## Explicitly rejected
 

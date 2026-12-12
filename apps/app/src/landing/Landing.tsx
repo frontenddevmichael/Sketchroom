@@ -5,6 +5,7 @@ import {
   Braces,
   Check,
   FileText,
+  Github,
   ListChecks,
   Menu,
   PencilLine,
@@ -26,6 +27,30 @@ const INDEX = [
   { id: "compiler", number: "003", label: "Compiler" },
   { id: "commit", number: "004", label: "Commit" },
   { id: "questions", number: "005", label: "Questions" },
+];
+
+/**
+ * The footer skyline: typed blocks standing on the sheet's edge, in a
+ * 1440×170 view box cropped by `slice` on narrow screens. Heights/dots are
+ * layout, not data; one block stays dashed — proposed, like everything here
+ * until a person commits it. The companion block peeks at centre (x 648).
+ */
+const SKYLINE: {
+  x: number;
+  w: number;
+  h: number;
+  ghost?: boolean;
+  dots?: [number, number][];
+}[] = [
+  { x: -10, w: 175, h: 82, dots: [[60, 118], [110, 96]] },
+  { x: 178, w: 112, h: 54 },
+  { x: 302, w: 192, h: 118, dots: [[350, 92], [420, 122]] },
+  { x: 506, w: 122, h: 64, dots: [[560, 140]] },
+  { x: 742, w: 152, h: 96, dots: [[800, 116], [850, 132]] },
+  { x: 906, w: 182, h: 58 },
+  { x: 1100, w: 124, h: 128, ghost: true },
+  { x: 1236, w: 174, h: 74, dots: [[1300, 128]] },
+  { x: 1422, w: 180, h: 92 },
 ];
 
 type StepKind = "sketch" | "propose" | "commit" | "compile";
@@ -611,49 +636,93 @@ export function Landing() {
         </section>
 
         <footer className={styles.footer}>
-          <div className={styles.footerGrid}>
-            <div className={styles.footerBrand}>
-              <Logo variant="wordmark" size="md" />
-              <p className={styles.footerLine}>
-                A live planning canvas.
-                <br />
-                Built in Lagos.
-              </p>
-            </div>
-            <div>
-              <h3 className={styles.footerLabel}>Index</h3>
+          <div className={styles.skyline} aria-hidden="true">
+            <svg
+              className={styles.skylineSvg}
+              viewBox="0 0 1440 170"
+              preserveAspectRatio="xMidYMax slice"
+            >
+              <g>
+                <path
+                  className={`${styles.skyWire} ${styles.skyWireGhost}`}
+                  d="M628 128 C 640 116, 644 108, 650 104"
+                />
+                <path className={styles.skyWire} d="M736 118 C 742 106, 744 96, 748 88" />
+                <circle className={styles.skyDotGhost} cx="640" cy="128" r="4" />
+                <circle className={styles.skyDotGhost} cx="744" cy="88" r="4" />
+              </g>
+              {SKYLINE.map((block, index) => (
+                <g
+                  key={block.x}
+                  data-reveal
+                  style={{ "--i": index } as CSSProperties}
+                >
+                  <rect
+                    className={block.ghost ? styles.skyGhost : styles.skyBlock}
+                    x={block.x}
+                    y={170 - block.h}
+                    width={block.w}
+                    height={block.h}
+                    rx="8"
+                  />
+                  {block.dots?.map(([cx, cy]) => (
+                    <circle key={`${cx}-${cy}`} className={styles.skyDot} cx={cx} cy={cy} r="5" />
+                  ))}
+                </g>
+              ))}
+              <g data-reveal style={{ "--i": 4 } as CSSProperties}>
+                <rect className={styles.skyBlock} x="648" y="90" width="86" height="80" rx="10" />
+                <circle className={styles.skyDot} cx="678" cy="120" r="6" />
+                <circle className={styles.skyDot} cx="706" cy="120" r="6" />
+              </g>
+            </svg>
+          </div>
+
+          <div className={styles.footerMain}>
+            <nav aria-labelledby="footer-index-title">
+              <h3 id="footer-index-title" className={styles.footerLabel}>
+                Index
+              </h3>
               <ul className={styles.footerList}>
                 {INDEX.map((item) => (
                   <li key={item.id}>
                     <a href={`#${item.id}`}>{item.label}</a>
                   </li>
                 ))}
-              </ul>
-            </div>
-            <div>
-              <h3 className={styles.footerLabel}>Account</h3>
-              <ul className={styles.footerList}>
                 <li>
                   <Link to="/signin?next=%2F">Sign in</Link>
                 </li>
-                <li>
-                  <Link to="/signin?mode=create&next=%2F">Start sketching</Link>
-                </li>
               </ul>
+            </nav>
+
+            <div className={styles.footerCta} data-reveal>
+              <p className={styles.footerCtaTitle}>Draw your first plan.</p>
+              <p className={styles.footerCtaBody}>
+                Name the system, place the first block, commit.
+              </p>
+              <Button variant="secondary" size="lg" arrow onClick={start}>
+                Start sketching
+              </Button>
             </div>
-            <div>
-              <h3 className={styles.footerLabel}>Sheet</h3>
-              <ul className={styles.footerList}>
-                <li>Revision 001</li>
-                <li>Plain Markdown</li>
-                <li>No AI required</li>
-              </ul>
+
+            <div className={styles.footerMeta} data-reveal style={step(1)}>
+              <a
+                className={styles.footerSocial}
+                href="https://github.com/frontenddevmichael/Sketchroom"
+                target="_blank"
+                rel="noreferrer"
+                aria-label="Sketchroom on GitHub"
+              >
+                <Github size={16} strokeWidth={1.5} aria-hidden="true" />
+              </a>
+              <p>© {year} Sketchroom</p>
+              <p>Lagos, Nigeria</p>
+              <p>Revision 001 · Plain Markdown</p>
             </div>
           </div>
-          <div className={styles.footerBase}>
-            <span>© {year} Sketchroom</span>
-            <span>Lagos, Nigeria</span>
-            <span>Revision 001</span>
+
+          <div className={styles.giantWrap} aria-hidden="true">
+            <span className={styles.giant}>sketchroom</span>
           </div>
         </footer>
       </div>
