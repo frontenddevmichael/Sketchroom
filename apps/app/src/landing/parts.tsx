@@ -1,26 +1,5 @@
 import styles from "./landing.module.css";
 
-/**
- * Section eyebrow: a numbered mono chip. One component so every band speaks
- * with the same voice and the dot stays a dot.
- */
-export function Eyebrow({
-  number,
-  label,
-  tone = "paper",
-}: {
-  number?: string;
-  label: string;
-  tone?: "paper" | "ink";
-}) {
-  return (
-    <p className={tone === "ink" ? styles.bandChip : styles.chip} data-reveal>
-      <span className={styles.chipDot} aria-hidden="true" />
-      {number ? `${number} · ` : null}
-      {label}
-    </p>
-  );
-}
 
 /**
  * The small proof inside each process row: a fragment of the real sheet at that

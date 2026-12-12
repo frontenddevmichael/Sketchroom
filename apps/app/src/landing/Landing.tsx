@@ -15,7 +15,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { ThemeToggle } from "../app/ThemeToggle";
 import { applyTheme } from "../app/theme";
 import { DitherField } from "./DitherField";
-import { Eyebrow, StepVignette } from "./parts";
+import { StepVignette } from "./parts";
 import { PixelField } from "./PixelField";
 import { SheetPlate } from "./SheetPlate";
 import { useLandingMotion, usePointerTilt } from "./useLandingMotion";
@@ -284,7 +284,6 @@ export function Landing() {
           </div>
 
           <div className={styles.heroInner}>
-            <Eyebrow number="001" label="OPEN THE SHEET" />
             <h1 id="hero-title" className={styles.heroTitle}>
               {["Draw the plan", "before you build", "the product."].map((line, index) => (
                 <span
@@ -362,7 +361,6 @@ export function Landing() {
         <section className={styles.section} id="method" data-tone="paper" aria-labelledby="method-title">
           <div className={styles.splitHead}>
             <div className={styles.splitTitle}>
-              <Eyebrow number="002" label="PROCESS" />
               <h2 id="method-title" className={styles.h2} data-reveal style={step(1)}>
                 How a plan gets made.
               </h2>
@@ -404,7 +402,6 @@ export function Landing() {
         <section className={styles.band} id="compiler" aria-labelledby="compiler-title">
           <div className={styles.bandHead}>
             <div className={styles.splitTitle}>
-              <Eyebrow number="003" label="COMPILER" tone="ink" />
               <h2 id="compiler-title" className={styles.bandTitle} data-reveal style={step(1)}>
                 <span>The canvas</span>
                 <span className={styles.bandMute}>writes the brief.</span>
@@ -481,7 +478,6 @@ export function Landing() {
         <section className={styles.section} id="commit" aria-labelledby="commit-title">
           <div className={styles.splitHead}>
             <div className={styles.splitTitle}>
-              <Eyebrow number="004" label="COMMIT" />
               <h2 id="commit-title" className={styles.h2} data-reveal style={step(1)}>
                 Nothing is decided
                 <br />
@@ -553,7 +549,6 @@ export function Landing() {
         <section className={styles.faq} id="questions" aria-labelledby="questions-title">
           <div className={styles.faqGrid}>
             <div className={styles.faqHead}>
-              <Eyebrow number="005" label="FAQS" />
               <h2 id="questions-title" className={styles.h2} data-reveal style={step(1)}>
                 Common questions
               </h2>

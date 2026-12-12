@@ -230,8 +230,7 @@
 }
 
 /* Shared small parts. */
-.chip,
-.bandChip {
+.chip {
   display: inline-flex;
   align-items: center;
   gap: var(--sp-2);
@@ -245,13 +244,6 @@
   text-transform: uppercase;
   color: var(--ink-2);
   white-space: nowrap;
-}
-
-.chipDot {
-  width: var(--sp-1);
-  height: var(--sp-1);
-  border-radius: var(--r-pill);
-  background: var(--ink);
 }
 
 .stepNumber {
@@ -887,16 +879,6 @@
   align-items: end;
   max-width: var(--col);
   margin-inline: auto;
-}
-
-.bandChip {
-  background: transparent;
-  border-color: var(--band-line);
-  color: var(--band-ink-2);
-}
-
-.bandChip .chipDot {
-  background: var(--band-ink);
 }
 
 .bandTitle {
@@ -1795,8 +1777,7 @@
     display: none;
   }
 
-  .chip,
-  .bandChip {
+  .chip {
     white-space: normal;
   }
 }
