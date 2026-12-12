@@ -50,10 +50,8 @@ export function Skyline({ svgRef }: { svgRef: RefObject<SVGSVGElement | null> })
         </g>
       </defs>
 
-      {/* gantry frame */}
+      {/* gantry beam (side uprights removed on owner request) */}
       <g className={S.frame}>
-        <line x1={6} y1={14} x2={6} y2={VB_H} />
-        <line x1={VB_W - 6} y1={14} x2={VB_W - 6} y2={VB_H} />
         <line x1={0} y1={14} x2={VB_W} y2={14} className={S.beam} />
       </g>
 
