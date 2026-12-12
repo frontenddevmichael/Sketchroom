@@ -4,10 +4,11 @@ import { SPEAR_PATH, SPEAR_VIEWBOX } from "./spear";
 import styles from "./canvas-pointer.module.css";
 
 /**
- * The one canvas pointer (docs/04 section 9). The canvas hides the system
- * cursor, so this holds the only pointer: our arrowhead at the hot spot, which
- * gives way to the engine's own cursor on a handle, a tool or a text caret.
- * Position is written from the pointer event in a rAF, so the tip never lags.
+ * The one room pointer (docs/04 section 9). The room shell hides the system
+ * cursor, so this holds the only pointer: our arrowhead at the hot spot, on the
+ * canvas and both bars, which gives way to the engine's own cursor on a handle,
+ * a tool or a text caret. Position is written from the pointer event in a rAF,
+ * so the tip never lags. Mount it as the last child of the room shell.
  */
 export function CanvasPointer({ label = "You" }: { label?: string }) {
   const ref = useRef<HTMLDivElement | null>(null);
@@ -36,15 +37,20 @@ export function CanvasPointer({ label = "You" }: { label?: string }) {
       schedule();
     };
 
+    // Only text entry owns the caret. A range, colour or check input keeps the
+    // drawn pointer, because the system cursor is hidden on the bars too.
     const isEditable = (target: EventTarget | null) =>
-      target instanceof Element && target.closest("textarea, input, [contenteditable='true']") !== null;
+      target instanceof Element &&
+      target.closest(
+        "textarea, input:not([type='range'], [type='color'], [type='checkbox'], [type='radio'], [type='button'], [type='submit']), [contenteditable='true']",
+      ) !== null;
 
     const onMove = (event: PointerEvent) => {
       if (event.pointerType === "touch") return;
       const target = document.elementFromPoint(event.clientX, event.clientY);
       const box = surface.getBoundingClientRect();
       mode = pointerMode({
-        onCanvas: target !== null && surface.contains(target),
+        onSurface: target !== null && surface.contains(target),
         editing: isEditable(event.target) || isEditable(document.activeElement),
         cursor: target ? getComputedStyle(target).cursor : "none",
       });

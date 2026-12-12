@@ -872,7 +872,6 @@ export function Spike({
         </Suspense>
         <CursorLayer users={presence.users} view={view} />
         <PointerTrail active={trailOn} />
-        <CanvasPointer />
       </div>
 
       <header className={styles.roomHead}>
@@ -1424,6 +1423,8 @@ export function Spike({
         ) : null}
       </aside>
       ) : null}
+      {/* Last child of the shell: one pointer over the canvas and both bars. */}
+      <CanvasPointer />
     </main>
   );
 }

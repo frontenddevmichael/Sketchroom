@@ -18,18 +18,20 @@
 }
 
 /* The engine keeps its state model; its chrome is replaced by ours. */
-/* One cursor: the drawn spearhead (CanvasPointer). Its class cursor hides the
-   idle system arrow, but any cursor the engine writes inline (resize, rotate,
-   pan, text, crosshair) still wins, and CanvasPointer then hides the drawn one,
-   so feedback for those spots stays and never doubles. */
-.canvas,
-.canvas * {
+/* One pointer for the whole room: the drawn spearhead (CanvasPointer). The
+   shell hides the system arrow on the canvas and on both bars, so they match.
+   Any cursor the engine writes inline (resize, rotate, pan, crosshair) still
+   wins, and CanvasPointer then hides the drawn one, so feedback for those
+   spots stays and never doubles. Text fields keep the caret. */
+.shell,
+.shell * {
   cursor: none;
 }
 
-.canvas :global(textarea),
-.canvas :global(input),
-.canvas :global(.excalidraw__text-editor) {
+.shell :global(textarea),
+.shell :global(input:not([type="range"], [type="color"], [type="checkbox"], [type="radio"])),
+.shell :global([contenteditable="true"]),
+.shell :global(.excalidraw__text-editor) {
   cursor: text;
 }
 
@@ -75,6 +77,14 @@
   align-items: center;
   gap: var(--sp-3);
   z-index: var(--z-panel);
+  /* The header floats over the canvas. A block card can sit under it, so the
+     bar itself must not swallow a click that belongs to the card. Only its
+     controls take the pointer; text passes the click through to the canvas. */
+  pointer-events: none;
+}
+
+.roomHead :is(a, button) {
+  pointer-events: auto;
 }
 
 .roomName {
@@ -783,7 +793,6 @@
   border: var(--stroke-ghost) solid var(--hair);
   border-radius: var(--r-2);
   background: var(--surface);
-  cursor: pointer;
 }
 
 .styleHint {
