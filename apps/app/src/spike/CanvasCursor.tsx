@@ -29,6 +29,23 @@ export function CanvasCursor({ label = "You" }: { label?: string }) {
       node.dataset.visible = "false";
     };
 
+    /** Text fields own the caret; the arrowhead would cover it. */
+    const isEditable = (target: EventTarget | null) =>
+      target instanceof Element && target.closest("textarea, input, [contenteditable='true']") !== null;
+
+    /**
+     * The canvas hides the system cursor, but the engine still writes the cursor
+     * it needs for resizing, rotating, panning and typing. When one is set, that
+     * cursor is the feedback for this spot: shown by the browser, and this drawn
+     * arrowhead steps aside so there is never a pair.
+     */
+    const engineWantsCursor = (x: number, y: number) => {
+      const target = document.elementFromPoint(x, y);
+      if (!target) return false;
+      const cursor = getComputedStyle(target).cursor;
+      return cursor !== "" && cursor !== "none" && cursor !== "auto" && cursor !== "default";
+    };
+
     const onMove = (event: PointerEvent) => {
       if (event.pointerType === "touch") return;
       const box = surface.getBoundingClientRect();
@@ -37,8 +54,8 @@ export function CanvasCursor({ label = "You" }: { label?: string }) {
         event.clientX <= box.right &&
         event.clientY >= box.top &&
         event.clientY <= box.bottom;
-      const editable = event.target instanceof Element && event.target.closest("textarea, input");
-      if (!inside || editable) {
+      const editable = isEditable(event.target) || isEditable(document.activeElement);
+      if (!inside || editable || engineWantsCursor(event.clientX, event.clientY)) {
         hide();
         return;
       }
@@ -47,14 +64,21 @@ export function CanvasCursor({ label = "You" }: { label?: string }) {
       if (!frame) frame = requestAnimationFrame(place);
     };
 
+    /** A text editor opening under a still pointer must not wait for a move. */
+    const onFocusIn = (event: FocusEvent) => {
+      if (isEditable(event.target)) hide();
+    };
+
     addEventListener("pointermove", onMove, { passive: true });
     addEventListener("pointerdown", onMove, { passive: true });
+    addEventListener("focusin", onFocusIn);
     addEventListener("blur", hide);
     addEventListener("pointerleave", hide);
     return () => {
       if (frame) cancelAnimationFrame(frame);
       removeEventListener("pointermove", onMove);
       removeEventListener("pointerdown", onMove);
+      removeEventListener("focusin", onFocusIn);
       removeEventListener("blur", hide);
       removeEventListener("pointerleave", hide);
     };

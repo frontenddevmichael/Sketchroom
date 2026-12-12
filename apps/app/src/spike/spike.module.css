@@ -18,8 +18,10 @@
 }
 
 /* The engine keeps its state model; its chrome is replaced by ours. */
-/* One cursor: the drawn spearhead (CanvasCursor). Every engine cursor is
-   hidden, including tool cursors set inline on the canvas. */
+/* One cursor: the drawn spearhead (CanvasCursor). Its class cursor hides the
+   idle system arrow, but any cursor the engine writes inline (resize, rotate,
+   pan, text, crosshair) still wins, and CanvasCursor then hides the drawn one,
+   so feedback for those spots stays and never doubles. */
 .canvas,
 .canvas * {
   cursor: none;
