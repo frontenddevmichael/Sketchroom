@@ -33,7 +33,8 @@
 }
 
 /* ---------------- skyline ---------------- */
-.skyline { display: block; width: 100%; height: clamp(7.5rem, 18.06vw, 16.25rem); overflow: hidden; }
+.skyline { display: flex; align-items: flex-end; width: 100%; min-height: 7.5rem; overflow: hidden; }
+.skyline svg { flex: none; width: 100%; height: auto; display: block; }
 .steel { fill: var(--f-ink); }
 .rib { stroke: var(--f-rib); stroke-width: 1.5; }
 .casting { fill: color-mix(in srgb, var(--f-paper) 28%, var(--f-ink)); }
