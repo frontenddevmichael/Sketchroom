@@ -10,7 +10,7 @@ All tables use Convex validators. `ts` = ms epoch number.
 - `profiles` {userId, name, avatarUrl?, createdAt, hideAi: boolean, onboardedAt?} idx by_user
 - `rooms` {ownerId, name, createdAt, updatedAt, archivedAt?, thumbnailStorageId?, aiEnabled: boolean} idx by_owner
 - `roomMembers` {roomId, userId, role: "owner"|"editor"|"viewer", addedAt} idx by_room, by_user, by_room_user
-- `roomPresence` {roomId, userId, name, x, y, state: "active"|"idle", seenAt} idx by_room, by_room_user, by_seen. Disposable: a five-minute cron deletes rows a minute without a heartbeat.
+- `roomPresence` {roomId, userId, clientId, name, x, y, state: "active"|"idle", seenAt} idx by_room, by_room_member_tab [roomId, userId, clientId], by_seen. One row per open tab. Disposable: a five-minute cron deletes rows a minute without a heartbeat.
 - `invites` {roomId, email?, tokenHash, role, expiresAt, createdBy, usedAt?} idx by_room, by_tokenHash
 - `elements` {roomId, elementId, version, versionNonce, isDeleted, data (object: the Excalidraw element), updatedAt, proposalId?} idx by_room_element [roomId, elementId], by_room_updated [roomId, updatedAt], by_proposal
 - `snapshots` {roomId, createdBy, kind: "auto"|"manual"|"pre-restore", name?, storageId, elementCount, createdAt}
@@ -47,7 +47,7 @@ Principle: per-element rows, last-writer-wins by Excalidraw's own rule (higher `
 - Images/files are disabled in v1 (removes file sync).
 
 ## 5. Presence and cursors
-One `roomPresence` row per member per room: `{roomId, userId, name, x, y, state: "active"|"idle", seenAt}`. `presence.heartbeat` (viewer+, rate-limited) upserts the caller's own row every 2.5 s from the canvas; it never takes a name, role or user id from the client. `presence.list` is a live query returning other members whose `seenAt` is within 15 s, so a move on one machine re-renders the other clients without polling. `presence.leave` deletes the row when the canvas unmounts, and a five-minute cron purges rows without a heartbeat.
+One `roomPresence` row per open tab per room: `{roomId, userId, clientId, name, x, y, state: "active"|"idle", seenAt}`, where `clientId` is a random id this page load makes once. Presence is per tab, not per account, so two tabs or two devices signed in as the same person see each other, each drawn under its own name. `presence.heartbeat` (viewer+, rate-limited per tab) upserts the caller's own row every 2.5 s, including from a background tab, which is still in the room; it never takes a name, role or user id from the client. `presence.list` is a live query returning every row whose `seenAt` is within 15 s except the caller's own tab, so a move on one machine re-renders the other tabs without polling. `presence.leave` deletes that tab's row when the canvas unmounts. A closed tab skips React cleanup, so its row leaves the list after the 15 s TTL and a five-minute cron deletes it.
 
 This replaces the `@convex-dev/presence` component from the earlier plan: raw rows plus live queries give the same behaviour, keep cursor positions server-side for authz, and add no dependency. Cursors render through our own `CursorLayer` (docs/04 section 9) rather than the engine's `collaborators` prop, because the engine colours them from a hashed hue and we need monochrome weight variation. Measured cost with 5 members, one heartbeat write every 2.5 s each: 2 writes per second per room; revisit if a room exceeds ~20 people.
 

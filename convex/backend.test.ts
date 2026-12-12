@@ -576,49 +576,92 @@ describe("elements sync", () => {
 });
 
 describe("presence", () => {
-  it("shows other members with their pointer and never the caller", async () => {
+  it("shows other members and other tabs of the same member, never the caller's tab", async () => {
     const t = setup();
     const roomId = await seedRoom(t);
-    await t.withIdentity(owner).mutation(api.presence.heartbeat, {
+    const ownerTest = t.withIdentity(owner);
+    await ownerTest.mutation(api.presence.heartbeat, {
       roomId,
+      clientId: "owner-tab-1",
       x: 10,
       y: 20,
       state: "active",
     });
+    await ownerTest.mutation(api.presence.heartbeat, {
+      roomId,
+      clientId: "owner-tab-2",
+      x: 11,
+      y: 21,
+      state: "active",
+    });
     await t.withIdentity(editor).mutation(api.presence.heartbeat, {
       roomId,
+      clientId: "editor-tab",
       x: 30,
       y: 40,
       state: "idle",
     });
 
-    const seenByOwner = await t.withIdentity(owner).query(api.presence.list, { roomId });
-    expect(seenByOwner.map((row) => row.userId)).toEqual([editor.subject]);
-    expect(seenByOwner[0]).toMatchObject({ x: 30, y: 40, state: "idle", name: "Bo" });
+    const seenByOwnerTab1 = await ownerTest.query(api.presence.list, {
+      roomId,
+      clientId: "owner-tab-1",
+    });
+    expect(seenByOwnerTab1.map((row) => row.clientId)).toEqual(["owner-tab-2", "editor-tab"]);
+    expect(seenByOwnerTab1[1]).toMatchObject({ x: 30, y: 40, state: "idle", name: "Bo" });
 
-    const seenByEditor = await t.withIdentity(editor).query(api.presence.list, { roomId });
-    expect(seenByEditor.map((row) => row.userId)).toEqual([owner.subject]);
+    const seenByOwnerTab2 = await ownerTest.query(api.presence.list, {
+      roomId,
+      clientId: "owner-tab-2",
+    });
+    expect(seenByOwnerTab2.map((row) => row.clientId)).toEqual(["owner-tab-1", "editor-tab"]);
+
+    const seenByEditor = await t.withIdentity(editor).query(api.presence.list, {
+      roomId,
+      clientId: "editor-tab",
+    });
+    expect(seenByEditor.map((row) => row.clientId)).toEqual(["owner-tab-1", "owner-tab-2"]);
   });
 
-  it("keeps one row per member and updates it on heartbeat", async () => {
+  it("keeps one row per tab and updates it on heartbeat", async () => {
     const t = setup();
     const roomId = await seedRoom(t);
     const editorTest = t.withIdentity(editor);
-    await editorTest.mutation(api.presence.heartbeat, { roomId, x: 1, y: 2, state: "active" });
-    await editorTest.mutation(api.presence.heartbeat, { roomId, x: 8, y: 9, state: "active" });
+    await editorTest.mutation(api.presence.heartbeat, {
+      roomId,
+      clientId: "tab-a",
+      x: 1,
+      y: 2,
+      state: "active",
+    });
+    await editorTest.mutation(api.presence.heartbeat, {
+      roomId,
+      clientId: "tab-a",
+      x: 8,
+      y: 9,
+      state: "active",
+    });
 
     const rows = await t.run(async (ctx) => await ctx.db.query("roomPresence").collect());
     expect(rows).toHaveLength(1);
-    expect(rows[0]).toMatchObject({ x: 8, y: 9 });
+    expect(rows[0]).toMatchObject({ x: 8, y: 9, clientId: "tab-a" });
   });
 
-  it("hides stale rows, removes the row on leave and rejects non-members", async () => {
+  it("hides stale rows, removes only the leaving tab and rejects non-members", async () => {
     const t = setup();
     const roomId = await seedRoom(t);
-    await t.withIdentity(editor).mutation(api.presence.heartbeat, {
+    const editorTest = t.withIdentity(editor);
+    await editorTest.mutation(api.presence.heartbeat, {
       roomId,
+      clientId: "tab-a",
       x: 1,
       y: 1,
+      state: "active",
+    });
+    await editorTest.mutation(api.presence.heartbeat, {
+      roomId,
+      clientId: "tab-b",
+      x: 2,
+      y: 2,
       state: "active",
     });
 
@@ -626,21 +669,25 @@ describe("presence", () => {
       const row = await ctx.db.query("roomPresence").first();
       if (row) await ctx.db.patch(row._id, { seenAt: Date.now() - 60_000 });
     });
-    expect(await t.withIdentity(owner).query(api.presence.list, { roomId })).toEqual([]);
-
-    await t.withIdentity(editor).mutation(api.presence.heartbeat, {
+    const afterStale = await t.withIdentity(owner).query(api.presence.list, {
       roomId,
-      x: 2,
-      y: 2,
-      state: "active",
+      clientId: "owner-tab",
     });
-    await t.withIdentity(editor).mutation(api.presence.leave, { roomId });
-    expect(await t.withIdentity(owner).query(api.presence.list, { roomId })).toEqual([]);
+    expect(afterStale.map((row) => row.clientId)).toEqual(["tab-b"]);
 
-    expect(await t.withIdentity(stranger).query(api.presence.list, { roomId })).toEqual([]);
+    await editorTest.mutation(api.presence.leave, { roomId, clientId: "tab-b" });
+    expect(
+      await t.withIdentity(owner).query(api.presence.list, { roomId, clientId: "owner-tab" }),
+    ).toEqual([]);
+    expect(await t.run(async (ctx) => (await ctx.db.query("roomPresence").collect()).length)).toBe(1);
+
+    expect(
+      await t.withIdentity(stranger).query(api.presence.list, { roomId, clientId: "tab-a" }),
+    ).toEqual([]);
     await expectReject(
       t.withIdentity(stranger).mutation(api.presence.heartbeat, {
         roomId,
+        clientId: "tab-x",
         x: 0,
         y: 0,
         state: "active",
@@ -649,19 +696,53 @@ describe("presence", () => {
     );
   });
 
-  it("rate-limits heartbeats per member and room", async () => {
+  it("rejects a missing or oversized tab id", async () => {
+    const t = setup();
+    const roomId = await seedRoom(t);
+    await expectReject(
+      t.withIdentity(editor).mutation(api.presence.heartbeat, {
+        roomId,
+        clientId: "",
+        x: 0,
+        y: 0,
+        state: "active",
+      }),
+      "INVALID",
+    );
+    await expectReject(
+      t.withIdentity(editor).mutation(api.presence.heartbeat, {
+        roomId,
+        clientId: "x".repeat(65),
+        x: 0,
+        y: 0,
+        state: "active",
+      }),
+      "INVALID",
+    );
+  });
+
+  it("rate-limits heartbeats per tab and room", async () => {
     const t = setup();
     const roomId = await seedRoom(t);
     const editorTest = t.withIdentity(editor);
     for (let index = 0; index < 60; index += 1) {
       await editorTest.mutation(api.presence.heartbeat, {
         roomId,
+        clientId: "tab-a",
         x: index,
         y: index,
         state: "active",
       });
     }
-    await expect(editorTest.mutation(api.presence.heartbeat, { roomId, x: 0, y: 0, state: "active" })).rejects.toThrow();
+    await expect(
+      editorTest.mutation(api.presence.heartbeat, {
+        roomId,
+        clientId: "tab-a",
+        x: 0,
+        y: 0,
+        state: "active",
+      }),
+    ).rejects.toThrow();
   });
 
   it("drops presence rows when the room is deleted", async () => {
@@ -669,6 +750,7 @@ describe("presence", () => {
     const roomId = await seedRoom(t);
     await t.withIdentity(editor).mutation(api.presence.heartbeat, {
       roomId,
+      clientId: "tab-a",
       x: 1,
       y: 1,
       state: "active",

@@ -39,6 +39,7 @@ export default defineSchema({
   roomPresence: defineTable({
     roomId: v.id("rooms"),
     userId: v.string(),
+    clientId: v.string(),
     name: v.string(),
     x: v.number(),
     y: v.number(),
@@ -46,7 +47,7 @@ export default defineSchema({
     seenAt: v.number(),
   })
     .index("by_room", ["roomId"])
-    .index("by_room_user", ["roomId", "userId"])
+    .index("by_room_member_tab", ["roomId", "userId", "clientId"])
     .index("by_seen", ["seenAt"]),
 
   invites: defineTable({
