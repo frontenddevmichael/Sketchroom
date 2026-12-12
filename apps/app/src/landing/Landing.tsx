@@ -1,5 +1,3 @@
-import { createAvatar } from "@dicebear/core";
-import * as openPeeps from "@dicebear/open-peeps";
 import { ArcsIcon, Button, Logo } from "@sketchroom/ui";
 import {
   ArrowDown,
@@ -7,7 +5,6 @@ import {
   Braces,
   Check,
   FileText,
-  Github,
   ListChecks,
   Menu,
   PencilLine,
@@ -23,6 +20,16 @@ import { PixelField } from "./PixelField";
 import { SheetPlate } from "./SheetPlate";
 import { useLandingMotion, usePointerTilt } from "./useLandingMotion";
 import styles from "./landing.module.css";
+import { Footer } from "./Footer";
+
+const FOOTER_LINKS = [
+  { label: "How it works", href: "#method" },
+  { label: "Pricing", href: "/credits" },
+  { label: "Questions", href: "#questions" },
+  { label: "Sign in", href: "/signin?next=%2F" },
+  { label: "Privacy", href: "/privacy" },
+  { label: "Terms", href: "/terms" },
+];
 
 const INDEX = [
   { id: "method", number: "002", label: "Process" },
@@ -31,38 +38,6 @@ const INDEX = [
   { id: "questions", number: "005", label: "Questions" },
 ];
   
-/**
- * The footer skyline: shipping containers stacked Tetris-fashion on the
- * sheet's edge — ribbed steel, corner castings, typed labels — in a
- * 1440x240 view box cropped by `slice` on narrow screens. One container
- * stays dashed: proposed, like everything here until a person commits it.
- * The companion block peeks at centre over the proposed container.
- */
-const CONTAINERS: {
-  x: number;
-  y: number;
-  w: number;
-  label: string;
-  num: string;
-  ghost?: boolean;
-}[] = [
-  { x: -16, y: 156, w: 330, label: "SERVICE", num: "SRKU 001" },
-  { x: 326, y: 156, w: 330, label: "DATABASE", num: "SRKU 027" },
-  { x: 668, y: 156, w: 330, label: "PROPOSED", num: "SRKU 118", ghost: true },
-  { x: 1010, y: 156, w: 330, label: "API", num: "SRKU 204" },
-  { x: 1352, y: 156, w: 330, label: "QUEUE", num: "SRKU 173" },
-  { x: 155, y: 62, w: 330, label: "EXTERNAL", num: "SRKU 064" },
-  { x: 881, y: 62, w: 330, label: "SERVICE", num: "SRKU 041" },
-  { x: 1223, y: 62, w: 330, label: "DATABASE", num: "SRKU 233" },
-];
-
-/** The companion peeking over the container stack — same face as sign-in. */
-const PEEK_SVG = createAvatar(openPeeps, {
-  seed: "companion",
-  backgroundColor: [],
-  accessories: [],
-  face: ["calm"],
-}).toString();
 
 type StepKind = "sketch" | "propose" | "commit" | "compile";
 
@@ -202,7 +177,6 @@ export function Landing() {
   const [committed, setCommitted] = useState(false);
   const [weight, setWeight] = useState<WeightState>("dashed");
   const [indexOpen, setIndexOpen] = useState(false);
-  const year = new Date().getFullYear();
 
   useEffect(applyTheme, []);
   useLandingMotion(pageRef);
@@ -616,141 +590,7 @@ export function Landing() {
           </div>
           </section>
   
-          <footer className={styles.footer}>
-            <div className={styles.skyline} aria-hidden="true">
-              <div className={styles.peekWrap}>
-                <div
-                  className={styles.peekArt}
-                  data-reveal
-                  style={{ "--i": 6 } as CSSProperties}
-                  dangerouslySetInnerHTML={{ __html: PEEK_SVG }}
-                />
-              </div>
-              <svg
-              className={styles.skylineSvg}
-              viewBox="0 0 1440 240"
-              preserveAspectRatio="xMidYMax slice"
-            >
-              <path
-                className={`${styles.skyWire} ${styles.skyWireGhost}`}
-                d="M656 196 C 668 186, 676 176, 684 164"
-              />
-              <circle className={styles.skyDotGhost} cx="656" cy="196" r="4" />
-              <circle className={styles.skyDotGhost} cx="684" cy="164" r="4" />
-              {CONTAINERS.map((box, index) => (
-                <g
-                  key={`${box.label}-${box.x}`}
-                  data-reveal
-                  style={{ "--i": index } as CSSProperties}
-                >
-                  <rect
-                    className={box.ghost ? styles.containerGhost : styles.containerBody}
-                    x={box.x}
-                    y={box.y}
-                    width={box.w}
-                    height="84"
-                    rx="4"
-                  />
-                  {box.ghost ? null : (
-                    <>
-                      {[0.18, 0.38, 0.58, 0.78].map((f) => (
-                        <rect
-                          key={f}
-                          className={styles.rod}
-                          x={box.x + box.w * f}
-                          y={box.y + 8}
-                          width="6"
-                          height="68"
-                        />
-                      ))}
-                      <rect
-                        className={styles.containerEdge}
-                        x={box.x}
-                        y={box.y + 6}
-                        width={box.w}
-                        height="2"
-                      />
-                      <circle className={styles.casting} cx={box.x + 14} cy={box.y + 14} r="4" />
-                      <circle className={styles.casting} cx={box.x + box.w - 14} cy={box.y + 14} r="4" />
-                      <circle className={styles.casting} cx={box.x + 14} cy={box.y + 70} r="4" />
-                      <circle className={styles.casting} cx={box.x + box.w - 14} cy={box.y + 70} r="4" />
-                    </>
-                  )}
-                  <text
-                    className={
-                      box.ghost
-                        ? `${styles.containerNum} ${styles.containerNumGhost}`
-                        : styles.containerNum
-                    }
-                    x={box.x + 14}
-                    y={box.y + 24}
-                  >
-                    {box.num}
-                  </text>
-                  <text
-                    className={
-                      box.ghost
-                        ? `${styles.containerLabel} ${styles.containerLabelGhost}`
-                        : styles.containerLabel
-                    }
-                    x={box.x + box.w / 2}
-                    y={box.y + 50}
-                    textAnchor="middle"
-                  >
-                    {box.label}
-                  </text>
-                </g>
-              ))}
-            </svg>
-          </div>
-
-          <div className={styles.footerMain}>
-            <nav aria-labelledby="footer-index-title">
-              <h3 id="footer-index-title" className={styles.footerLabel}>
-                Index
-              </h3>
-              <ul className={styles.footerList}>
-                {INDEX.map((item) => (
-                  <li key={item.id}>
-                    <a href={`#${item.id}`}>{item.label}</a>
-                  </li>
-                ))}
-                <li>
-                  <Link to="/signin?next=%2F">Sign in</Link>
-                </li>
-              </ul>
-            </nav>
-
-            <div className={styles.footerCta} data-reveal>
-              <p className={styles.footerCtaTitle}>Draw your first plan.</p>
-              <p className={styles.footerCtaBody}>
-                Name the system, place the first block, commit.
-              </p>
-              <Button variant="secondary" size="lg" arrow onClick={start}>
-                Start sketching
-              </Button>
-            </div>
-
-            <div className={styles.footerMeta} data-reveal style={step(1)}>
-              <a
-                className={styles.footerSocial}
-                href="https://github.com/frontenddevmichael/Sketchroom"
-                target="_blank"
-                rel="noreferrer"
-                aria-label="Sketchroom on GitHub"
-              >
-                <Github size={16} strokeWidth={1.5} aria-hidden="true" />
-              </a>
-              <p>© {year} Sketchroom</p>
-              <p>Lagos, Nigeria</p>
-              <p>Revision 001 · Plain Markdown</p>
-            </div>
-          </div>
-
-          <div className={styles.giantWrap} aria-hidden="true">
-            <Logo variant="wordmark" size="lg" />
-          </div>
-        </footer>
+          <Footer links={FOOTER_LINKS} />
       </div>
     </main>
   );

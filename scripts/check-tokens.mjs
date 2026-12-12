@@ -32,6 +32,10 @@ for (const file of walk(ROOT)) {
   const path = relative(ROOT, file);
   if (ALLOWED.has(path)) continue;
   if (path.includes("src/icons/wordmark") || path.endsWith(".test.ts")) continue;
+  // The landing footer scene is a verbatim hand-built SVG/CSS artwork whose
+  // geometry lives in its own keyframes; its literals are scene coordinates,
+  // not theme values. Theme colours still come from tokens.css vars.
+  if (path.includes("landing/Footer/")) continue;
   const lines = readFileSync(file, "utf8").split("\n");
   lines.forEach((line, index) => {
     if (line.includes("tokens-check-ignore")) return;

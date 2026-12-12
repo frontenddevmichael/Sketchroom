@@ -1,7 +1,8 @@
 .root {
   display: inline-flex;
   align-items: center;
-  color: var(--ink);
+  /* Inherit: the footer paints the wordmark in its ground's ink. */
+  color: currentColor;
 }
 
 .mark {
