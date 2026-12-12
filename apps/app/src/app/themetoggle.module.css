@@ -1,0 +1,69 @@
+.button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--target);
+  height: var(--target);
+  border: var(--stroke-ghost) solid var(--hair-strong);
+  border-radius: var(--r-pill);
+  background: var(--sheet);
+  color: var(--ink);
+  transition:
+    border-color var(--t-fast) var(--ease-out),
+    background-color var(--t-fast) var(--ease-out);
+}
+
+.button:hover {
+  border-color: var(--ink-2);
+  background: var(--tile);
+}
+
+.button:focus-visible {
+  outline: var(--stroke-bold) solid var(--focus);
+  outline-offset: var(--sp-1);
+}
+
+.icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--sp-4);
+  height: var(--sp-4);
+}
+
+.sun,
+.moon {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  transition:
+    opacity var(--t-fast) var(--ease-out),
+    transform var(--t-panel) var(--ease-out);
+}
+
+.icon[data-dark="true"] .sun {
+  opacity: 0;
+  transform: rotate(-90deg) scale(0.6);
+}
+
+.icon[data-dark="true"] .moon {
+  opacity: 1;
+  transform: none;
+}
+
+.icon[data-dark="false"] .sun {
+  opacity: 1;
+  transform: none;
+}
+
+.icon[data-dark="false"] .moon {
+  opacity: 0;
+  transform: rotate(90deg) scale(0.6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sun,
+  .moon {
+    transition: none;
+  }
+}

@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { ThemeToggle } from "../app/ThemeToggle";
 import { applyTheme } from "../app/theme";
 import { DitherField } from "./DitherField";
 import { PixelField } from "./PixelField";
@@ -173,11 +174,15 @@ export function Landing() {
           <nav className={styles.indexNav} aria-label="Sheet index">
             {INDEX.map((item) => (
               <a key={item.id} href={`#${item.id}`} className={styles.indexLink}>
+                <span className={styles.indexNum} aria-hidden="true">
+                  {item.number}
+                </span>
                 {item.label}
               </a>
             ))}
           </nav>
           <div className={styles.mastheadActions}>
+            <ThemeToggle />
             <Link to="/signin?next=%2F" className={styles.signIn}>
               Sign in
             </Link>

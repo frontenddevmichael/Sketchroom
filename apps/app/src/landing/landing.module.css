@@ -70,10 +70,15 @@
   align-items: center;
   gap: var(--sp-6);
   min-height: var(--masthead-h);
-  padding: var(--sp-4) clamp(var(--sp-6), 4vw, var(--sp-12));
+  padding: var(--sp-3) clamp(var(--sp-6), 4vw, var(--sp-12));
   border-radius: var(--r-sheet) var(--r-sheet) 0 0;
-  background: color-mix(in srgb, var(--sheet) 86%, transparent);
-  backdrop-filter: blur(var(--glass-blur));
+  border-block-end: var(--stroke-ghost) solid transparent;
+  background: var(--sheet);
+  transition: border-color var(--t-fast) var(--ease-out);
+}
+
+.page[data-scrolled="true"] .masthead {
+  border-block-end-color: var(--hair);
 }
 
 .brand {
@@ -102,6 +107,10 @@
 }
 
 .indexLink {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--sp-2);
+  min-height: var(--target);
   padding-block: var(--sp-2);
   font-size: var(--fs-sm);
   font-weight: var(--fw-ui);
@@ -110,8 +119,20 @@
   transition: color var(--t-fast) var(--ease-out);
 }
 
+.indexNum {
+  font-family: var(--font-mono);
+  font-size: var(--fs-tag);
+  letter-spacing: 0;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
 .indexLink:hover {
   color: var(--ink);
+}
+
+.indexLink:hover .indexNum {
+  color: var(--ink-2);
 }
 
 .mastheadActions {

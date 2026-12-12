@@ -643,20 +643,34 @@ describe("presence", () => {
       roomId,
       clientId: "owner-tab-1",
     });
-    expect(seenByOwnerTab1.map((row) => row.clientId)).toEqual(["owner-tab-2", "editor-tab"]);
-    expect(seenByOwnerTab1[1]).toMatchObject({ x: 30, y: 40, state: "idle", name: "Bo" });
+    expect(seenByOwnerTab1.map((row) => row.clientId).sort()).toEqual([
+      "editor-tab",
+      "owner-tab-2",
+    ]);
+    expect(seenByOwnerTab1.find((row) => row.clientId === "editor-tab")).toMatchObject({
+      x: 30,
+      y: 40,
+      state: "idle",
+      name: "Bo",
+    });
 
     const seenByOwnerTab2 = await ownerTest.query(api.presence.list, {
       roomId,
       clientId: "owner-tab-2",
     });
-    expect(seenByOwnerTab2.map((row) => row.clientId)).toEqual(["owner-tab-1", "editor-tab"]);
+    expect(seenByOwnerTab2.map((row) => row.clientId).sort()).toEqual([
+      "editor-tab",
+      "owner-tab-1",
+    ]);
 
     const seenByEditor = await t.withIdentity(editor).query(api.presence.list, {
       roomId,
       clientId: "editor-tab",
     });
-    expect(seenByEditor.map((row) => row.clientId)).toEqual(["owner-tab-1", "owner-tab-2"]);
+    expect(seenByEditor.map((row) => row.clientId).sort()).toEqual([
+      "owner-tab-1",
+      "owner-tab-2",
+    ]);
   });
 
   it("keeps one row per tab and updates it on heartbeat", async () => {

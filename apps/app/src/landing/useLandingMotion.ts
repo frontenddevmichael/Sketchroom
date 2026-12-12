@@ -49,6 +49,7 @@ export function useLandingMotion(root: RefObject<HTMLElement | null>) {
       frame = 0;
       const max = document.documentElement.scrollHeight - window.innerHeight;
       page.style.setProperty("--page-progress", String(max > 0 ? clamp(window.scrollY / max, 0, 1) : 0));
+      page.dataset.scrolled = window.scrollY > 32 ? "true" : "false";
 
       for (const layer of layers) {
         const rect = layer.getBoundingClientRect();

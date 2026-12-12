@@ -12,6 +12,23 @@
     <script>
       // Self-hosted canvas fonts: must exist before the engine chunk evaluates.
       window.EXCALIDRAW_ASSET_PATH = "/excalidraw-assets/";
+      // Resolve the sheet before first paint: URL, then stored, then light.
+      (function () {
+        try {
+          var requested = new URLSearchParams(location.search).get("theme");
+          var stored = localStorage.getItem("sr-theme");
+          var theme =
+            requested === "dark" || requested === "light"
+              ? requested
+              : stored === "dark" || stored === "light"
+                ? stored
+                : "light";
+          document.documentElement.dataset.theme = theme;
+          document.documentElement.style.colorScheme = theme;
+        } catch (error) {
+          document.documentElement.dataset.theme = "light";
+        }
+      })();
     </script>
     <title>Sketchroom</title>
     <meta name="description" content="Draw the plan before you build the product." />
