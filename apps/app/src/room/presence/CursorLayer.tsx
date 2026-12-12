@@ -1,5 +1,5 @@
 import { CollaboratorIcon } from "@sketchroom/ui";
-import { SPEAR_PATH } from "./cursor-shape";
+import { SPEAR_PATH, SPEAR_VIEWBOX } from "../pointer/spear";
 import styles from "./cursor-layer.module.css";
 
 /**
@@ -51,7 +51,7 @@ export function CursorLayer({ users, view }: { users: readonly PresenceUser[]; v
             data-state={user.state}
             style={{ transform: `translate(${left}px, ${top}px)` }}
           >
-            <svg className={styles.pointer} viewBox="0 0 16 16">
+            <svg className={styles.pointer} viewBox={SPEAR_VIEWBOX}>
               {user.style === "hatched" ? (
                 <defs>
                   <pattern id={hatchId} width="2" height="2" patternUnits="userSpaceOnUse">

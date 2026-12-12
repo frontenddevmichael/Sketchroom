@@ -1,9 +1,9 @@
 /* Follows the pointer exactly; the spearhead tip is the element's origin. */
-.cursor {
+.pointer {
   position: absolute;
   top: 0;
   left: 0;
-  z-index: 3;
+  z-index: var(--z-panel);
   display: flex;
   align-items: flex-start;
   gap: var(--sp-1);
@@ -12,18 +12,19 @@
   will-change: transform;
 }
 
-.cursor[data-visible="true"] {
+/* Only the arrowhead state draws; "engine" and "hidden" leave the spot alone. */
+.pointer[data-mode="spear"] {
   opacity: 1;
 }
 
-.arrow {
+.glyph {
   flex: none;
   width: var(--sp-4);
   height: var(--sp-4);
   filter: drop-shadow(0 var(--stroke-ghost) 0 var(--surface));
 }
 
-.arrow path {
+.glyph path {
   fill: var(--ink);
   stroke: var(--surface);
   stroke-width: var(--stroke-ghost);
@@ -31,7 +32,7 @@
 }
 
 .tag {
-  margin-block-start: var(--sp-4);
+  margin-block-start: var(--sp-2);
   padding: var(--sp-1) var(--sp-2);
   border-radius: var(--r-pill);
   background: var(--ink);

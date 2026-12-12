@@ -72,7 +72,7 @@ import { createRoomSync, type RoomSync, type SyncStatus } from "../room/sync/syn
 import type { RoomContext } from "../room/room-context";
 import { revise } from "./mutate";
 import { PointerTrail } from "./PointerTrail";
-import { CanvasCursor } from "./CanvasCursor";
+import { CanvasPointer } from "../room/pointer/CanvasPointer";
 import { Inspector, type PaintState, type Selection } from "./Inspector";
 import { readableInk } from "./element-style";
 import { BlockLayer, TYPE_ICONS } from "./BlockLayer";
@@ -872,7 +872,7 @@ export function Spike({
         </Suspense>
         <CursorLayer users={presence.users} view={view} />
         <PointerTrail active={trailOn} />
-        <CanvasCursor />
+        <CanvasPointer />
       </div>
 
       <header className={styles.roomHead}>
