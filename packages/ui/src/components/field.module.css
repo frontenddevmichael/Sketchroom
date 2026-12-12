@@ -16,12 +16,13 @@
   min-height: var(--control-h);
   padding: var(--sp-2) var(--sp-3);
   background: var(--surface);
-  border: none;
+  border: var(--stroke-ghost) solid var(--hair-strong);
   border-radius: var(--r-1);
   box-shadow: var(--shadow-sheet);
   color: var(--ink);
   font-size: var(--fs-body);
   transition:
+    border-color var(--t-fast) var(--ease-out),
     box-shadow var(--t-fast) var(--ease-out),
     background-color var(--t-fast) var(--ease-out);
 }
@@ -31,12 +32,16 @@
 }
 
 .control:hover {
-  box-shadow: 0 0 0 var(--stroke-ghost) var(--hair-strong);
+  border-color: var(--ink-2);
 }
 
 .control:focus-visible {
   outline: none;
   box-shadow: 0 0 0 var(--stroke) var(--ink);
+}
+
+.invalid:focus-visible {
+  box-shadow: 0 0 0 var(--stroke) var(--danger);
 }
 
 .textarea {

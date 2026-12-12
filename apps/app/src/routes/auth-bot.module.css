@@ -5,10 +5,17 @@
   place-items: center;
   width: 100%;
   aspect-ratio: 1;
-  max-width: calc(var(--sp-32) * 2);
+  max-width: 26rem;
   padding: 0;
   border: none;
+  border-radius: var(--r-2);
   background: none;
+}
+
+@media (max-width: 60rem) {
+  .bot {
+    max-width: 12rem;
+  }
 }
 
 .canvas {

@@ -2,13 +2,57 @@ import { useAuthActions, useConvexAuth } from "@convex-dev/auth/react";
 import { useEffect, useMemo, useState } from "react";
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { Button, Input, Logo } from "@sketchroom/ui";
-import { Github } from "lucide-react";
+import { TriangleAlert } from "lucide-react";
 import { applyTheme } from "../app/theme";
+import { ThemeToggle } from "../app/ThemeToggle";
 import { AuthBot, type AuthMood } from "./AuthBot";
 import styles from "./signin.module.css";
 
 type Mode = "sign-in" | "create";
 type Field = "none" | "name" | "email" | "password";
+
+/** The stage caption: the companion's current state, said out loud. */
+const MOOD_LABELS: Record<AuthMood, string> = {
+  idle: "Idle",
+  listening: "Listening",
+  writing: "Writing",
+  working: "Working",
+  curious: "Curious",
+  confused: "Try again",
+  sleeping: "Eyes closed",
+  waking: "Waking",
+  thinking: "Thinking",
+  searching: "Searching",
+  excited: "Excited",
+  surprised: "Surprised",
+  suspicious: "Suspicious",
+  angry: "Angry",
+  drowsy: "Drowsy",
+  happy: "Happy",
+  bored: "Bored",
+  proud: "Proud",
+  shy: "Shy",
+  sad: "Sad",
+  laughing: "Laughing",
+  scared: "Scared",
+  playful: "Playful",
+  celebrate: "Celebrating",
+  orbit: "Orbiting",
+  radar: "Scanning",
+  progress: "Working",
+  spawning: "Spawning",
+  humming: "Humming",
+  loading: "Loading",
+  dictating: "Listening",
+  sending: "Sending",
+  receiving: "Receiving",
+  uploading: "Uploading",
+  notifying: "Notifying",
+  alerting: "Alert",
+  dragging: "Moving",
+  bouncing: "Bouncing",
+  "powering-down": "Powering down",
+};
 
 /** Only same-origin paths come back from `next`; anything else lands in Rooms. */
 function safeNext(raw: string | null): string {
@@ -87,8 +131,21 @@ export function SignIn() {
     <main className={styles.page}>
       <div className={styles.sheet}>
         <section className={styles.stage} aria-label="Sketchroom companion">
+          <div className={styles.stageRow} aria-hidden="true">
+            <span>Companion / 001</span>
+            <span>Sheet</span>
+          </div>
           <div className={styles.stageBot}>
-            <AuthBot mood={mood} poke={poke} label="Sketchroom companion" />
+            <AuthBot
+              mood={mood}
+              poke={poke}
+              label="Sketchroom companion"
+              lookAtForm={field === "name" || field === "email"}
+            />
+          </div>
+          <div className={styles.stageRow} aria-hidden="true">
+            <span>{MOOD_LABELS[mood]}</span>
+            <span>Poke to spin</span>
           </div>
         </section>
 
@@ -97,9 +154,12 @@ export function SignIn() {
             <Link to="/" className={styles.brand} aria-label="Sketchroom home">
               <Logo variant="wordmark" size="md" />
             </Link>
-            <Link to={href(mode === "create" ? "sign-in" : "create")} className={styles.topLink}>
-              {mode === "create" ? "Log in" : "Create account"}
-            </Link>
+            <div className={styles.panelTopRight}>
+              <ThemeToggle />
+              <Link to={href(mode === "create" ? "sign-in" : "create")} className={styles.topLink}>
+                {mode === "create" ? "Log in" : "Create account"}
+              </Link>
+            </div>
           </div>
 
           <div className={styles.head}>
@@ -159,7 +219,8 @@ export function SignIn() {
             />
             {error ? (
               <p className={styles.status} role="alert">
-                {error}
+                <TriangleAlert size={16} strokeWidth={1.5} aria-hidden="true" />
+                <span>{error}</span>
               </p>
             ) : null}
             <Button
@@ -168,33 +229,15 @@ export function SignIn() {
               loading={pending}
               onMouseEnter={() => setHover(true)}
               onMouseLeave={() => setHover(false)}
+              onFocus={() => setHover(true)}
+              onBlur={() => setHover(false)}
             >
               {mode === "create" ? "Sign up with email" : "Sign in with email"}
             </Button>
           </form>
 
-          <div className={styles.divider} role="separator">
-            <span>or continue with</span>
-          </div>
-
-          <div className={styles.providers}>
-            <button type="button" className={styles.provider} disabled>
-              <Github size={16} strokeWidth={1.5} aria-hidden="true" />
-              <span className={styles.providerLabel}>GitHub</span>
-              <span className={styles.providerState}>Awaiting key</span>
-            </button>
-            <button type="button" className={styles.provider} disabled>
-              <span className={styles.providerMark} aria-hidden="true">
-                G
-              </span>
-              <span className={styles.providerLabel}>Google</span>
-              <span className={styles.providerState}>Awaiting key</span>
-            </button>
-          </div>
-
           <p className={styles.legal}>
-            By clicking continue you agree to the Terms and the Privacy notice. The companion
-            closes its eyes while you type a password.
+            By continuing you agree to the Terms and the Privacy notice.
           </p>
         </section>
       </div>
