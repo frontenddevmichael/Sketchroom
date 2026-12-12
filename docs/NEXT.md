@@ -8,11 +8,18 @@ State of the build after the first session. Nothing here is a claim of completen
   renders at `/` for a visitor without a session, and `/` still renders the
   dashboard for a signed-in member (`routes/Home.tsx`). This replaces the deleted
   `apps/site`; there is still no separate site package.
-- The page follows docs/03 4.1: sticky masthead on a rule, numbered index, three
-  line H1, `PixelField` ink behind the hero, a real block plate with a working
-  `Commit proposal` control, method columns, one inverted compiler band, the
-  commit-weight cards, the price ledger from `config/pricing.ts`, numbered
-  questions, closing plate and a title-block footer.
+- The page follows docs/03 4.1: sticky masthead with a page-progress rule,
+  numbered index, three line H1, `PixelField` ink behind the hero, a real block
+  plate with a working `Commit proposal` control and pointer tilt, a pinned
+  three-stage method whose SVG figure moves sketch → propose → commit, one
+  inverted compiler band with a line-by-line code reveal, stacking commit-weight
+  cards, the price ledger from `config/pricing.ts`, numbered questions, a
+  stretching dashed closing rule and a title-block footer.
+- Motion is one scroll director (`useLandingMotion`, one rAF loop, CSS vars and
+  data attributes) with blur/translate reveals, parallax, the pinned method, the
+  card stack and a slow state tape. No animation library, no scroll hijacking;
+  reduced motion keeps only final states. Evidence in
+  `docs/evidence/landing/`.
 - Known gaps: legal pages and SEO (canonical, sitemap, robots, JSON-LD) still
   need the domain; prices remain provisional; the WebGL storyline from the old
   site is not rebuilt — the ink field and the static plate replace it.
