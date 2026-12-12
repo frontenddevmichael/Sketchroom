@@ -7,6 +7,20 @@ import { convexAuth } from "@convex-dev/auth/server";
  * exist. Add the OAuth providers to this list once their client ids are set.
  */
 export const { auth, signIn, signOut, store, isAuthenticated } = convexAuth({
+  /**
+   * `ctx.auth.getUserIdentity()` only carries the claims written into the
+   * token, and by default that is the subject alone. The display name and
+   * email live on the auth user row, so copy them into every token; without
+   * this, cursors, presence and the member list have nothing to show.
+   */
+  jwt: {
+    customClaims: async (ctx, { userId }) => {
+      const user = await ctx.db.get(userId);
+      const email = typeof user?.email === "string" ? user.email : undefined;
+      const typed = typeof user?.name === "string" ? user.name.trim() : "";
+      return { name: typed || email, email };
+    },
+  },
   providers: [
     Password({
       // The sign-up form's name becomes the profile name; never required.

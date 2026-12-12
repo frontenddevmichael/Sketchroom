@@ -35,16 +35,29 @@ export async function requireUser(ctx: Ctx): Promise<SessionUser> {
   };
 }
 
-/** Creates the profile row on first sign-in. Never trusts a client-sent name. */
+/**
+ * Creates the profile row on first sign-in, from the token claims only (never a
+ * client-sent name). A row that still holds the old placeholder, or that has no
+ * email, is filled in on the next sign-in, so accounts created before the token
+ * carried a name repair themselves. A name the person set in settings is kept.
+ */
 export async function ensureProfile(ctx: MutationCtx, user: SessionUser) {
   const existing = await ctx.db
     .query("profiles")
     .withIndex("by_user", (q) => q.eq("userId", user.userId))
     .unique();
-  if (existing) return existing._id as Id<"profiles">;
+  if (existing) {
+    const placeholder = existing.name.trim() === "" || existing.name === "Member";
+    const patch: { name?: string; email?: string } = {};
+    if (placeholder && user.name) patch.name = user.name;
+    if (!existing.email && user.email) patch.email = user.email;
+    if (Object.keys(patch).length > 0) await ctx.db.patch(existing._id, patch);
+    return existing._id as Id<"profiles">;
+  }
   return await ctx.db.insert("profiles", {
     userId: user.userId,
     name: user.name,
+    ...(user.email ? { email: user.email } : {}),
     ...(user.avatarUrl ? { avatarUrl: user.avatarUrl } : {}),
     createdAt: Date.now(),
     hideAi: false,

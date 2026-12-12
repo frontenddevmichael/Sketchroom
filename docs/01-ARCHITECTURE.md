@@ -7,7 +7,7 @@ React 19 + Vite + TypeScript strict (apps/app); Convex (database, functions, htt
 
 ## 2. Data model (Convex tables)
 All tables use Convex validators. `ts` = ms epoch number.
-- `profiles` {userId, name, avatarUrl?, createdAt, hideAi: boolean, onboardedAt?} idx by_user
+- `profiles` {userId, name, email?, avatarUrl?, createdAt, hideAi: boolean, onboardedAt?} idx by_user
 - `rooms` {ownerId, name, createdAt, updatedAt, archivedAt?, thumbnailStorageId?, aiEnabled: boolean} idx by_owner
 - `roomMembers` {roomId, userId, role: "owner"|"editor"|"viewer", addedAt} idx by_room, by_user, by_room_user
 - `roomPresence` {roomId, userId, clientId, name, x, y, state: "active"|"idle", seenAt} idx by_room, by_room_member_tab [roomId, userId, clientId], by_seen. One row per open tab. Disposable: a five-minute cron deletes rows a minute without a heartbeat.
@@ -79,6 +79,8 @@ Tests: bad signature, replayed event, wrong amount, unknown reference, webhook b
 
 ## 11. Auth
 Convex Auth with GitHub and Google OAuth plus email code via Resend (default; if a blocker appears, the official Better Auth component is the fallback). Session handling and redirects follow the Convex Auth docs read at build time. Profile row created on first sign-in.
+
+`ctx.auth.getUserIdentity()` carries only the claims written into the session token, so `convex/auth.ts` sets `jwt.customClaims` to copy the auth user's `name` (or its email when no name was typed) and `email` into every token. Without those claims `requireUser` has no name to show and every cursor and member row reads "Member". A profile that still holds that placeholder, or has no email, is repaired on the next sign-in; a name the person set in settings is never overwritten.
 
 ## 12. Rate limits (`@convex-dev/rate-limiter`, V)
 elements.push (token bucket per user), ai.run (6/min), invites (20/hour), auth-adjacent endpoints, comments (30/min), snapshot create (10/hour). Fails closed.

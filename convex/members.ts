@@ -22,6 +22,7 @@ export const list = query({
       rows.push({
         userId: member.userId,
         name: profile?.name ?? "Member",
+        email: profile?.email ?? null,
         avatarUrl: profile?.avatarUrl ?? null,
         role: member.userId === access.room.ownerId ? ("owner" as const) : member.role,
         addedAt: member.addedAt,

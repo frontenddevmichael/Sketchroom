@@ -1041,7 +1041,12 @@ export function Spike({
             <ul role="list" aria-label="Members" className={styles.memberList}>
               {members.map((member) => (
                 <li key={member.userId} className={styles.member}>
-                  <span>{member.name}</span>
+                  <span className={styles.memberWho}>
+                    <span>{member.name}</span>
+                    {member.email && member.email !== member.name ? (
+                      <span className={styles.memberEmail}>{member.email}</span>
+                    ) : null}
+                  </span>
                   <span className={styles.mono}>{member.role}</span>
                 </li>
               ))}

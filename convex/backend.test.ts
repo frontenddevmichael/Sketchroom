@@ -367,6 +367,43 @@ describe("settings", () => {
     expect(profile?.hideAi).toBe(true);
   });
 
+  it("repairs a placeholder profile from the token claims on sign-in", async () => {
+    const t = setup();
+    const roomId = await seedRoom(t);
+    await t.run(async (ctx) => {
+      await ctx.db.insert("profiles", {
+        userId: editor.subject,
+        name: "Member",
+        createdAt: Date.now(),
+        hideAi: false,
+      });
+    });
+
+    await t.withIdentity(editor).mutation(api.profiles.ensure, {});
+    expect((await t.withIdentity(editor).query(api.profiles.me, {}))?.name).toBe("Bo");
+    const rows = await t.withIdentity(owner).query(api.members.list, { roomId });
+    expect(rows.find((row) => row.userId === editor.subject)).toMatchObject({
+      name: "Bo",
+      email: "bo@example.com",
+    });
+  });
+
+  it("keeps a name the person set and still reports the email", async () => {
+    const t = setup();
+    const roomId = await seedRoom(t);
+    const editorTest = t.withIdentity(editor);
+    await editorTest.mutation(api.profiles.ensure, {});
+    await editorTest.mutation(api.settings.updateProfile, { name: "Bo T" });
+    await editorTest.mutation(api.profiles.ensure, {});
+
+    expect((await editorTest.query(api.profiles.me, {}))?.name).toBe("Bo T");
+    const rows = await t.withIdentity(owner).query(api.members.list, { roomId });
+    expect(rows.find((row) => row.userId === editor.subject)).toMatchObject({
+      name: "Bo T",
+      email: "bo@example.com",
+    });
+  });
+
   it("exports only the caller's data", async () => {
     const t = setup();
     const roomId = await seedRoom(t);
