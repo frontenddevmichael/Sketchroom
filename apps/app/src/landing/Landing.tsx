@@ -1,3 +1,5 @@
+import { createAvatar } from "@dicebear/core";
+import * as openPeeps from "@dicebear/open-peeps";
 import { ArcsIcon, Button, Logo } from "@sketchroom/ui";
 import {
   ArrowDown,
@@ -36,16 +38,31 @@ const INDEX = [
  * stays dashed: proposed, like everything here until a person commits it.
  * The companion block peeks at centre over the proposed container.
  */
-const CONTAINERS: { x: number; y: number; w: number; label: string; ghost?: boolean }[] = [
-  { x: -16, y: 156, w: 330, label: "SERVICE" },
-  { x: 326, y: 156, w: 330, label: "DATABASE" },
-  { x: 668, y: 156, w: 330, label: "PROPOSED", ghost: true },
-  { x: 1010, y: 156, w: 330, label: "API" },
-  { x: 1352, y: 156, w: 330, label: "QUEUE" },
-  { x: 155, y: 62, w: 330, label: "EXTERNAL" },
-  { x: 881, y: 62, w: 330, label: "SERVICE" },
-  { x: 1223, y: 62, w: 330, label: "DATABASE" },
+const CONTAINERS: {
+  x: number;
+  y: number;
+  w: number;
+  label: string;
+  num: string;
+  ghost?: boolean;
+}[] = [
+  { x: -16, y: 156, w: 330, label: "SERVICE", num: "SRKU 001" },
+  { x: 326, y: 156, w: 330, label: "DATABASE", num: "SRKU 027" },
+  { x: 668, y: 156, w: 330, label: "PROPOSED", num: "SRKU 118", ghost: true },
+  { x: 1010, y: 156, w: 330, label: "API", num: "SRKU 204" },
+  { x: 1352, y: 156, w: 330, label: "QUEUE", num: "SRKU 173" },
+  { x: 155, y: 62, w: 330, label: "EXTERNAL", num: "SRKU 064" },
+  { x: 881, y: 62, w: 330, label: "SERVICE", num: "SRKU 041" },
+  { x: 1223, y: 62, w: 330, label: "DATABASE", num: "SRKU 233" },
 ];
+
+/** The companion peeking over the container stack — same face as sign-in. */
+const PEEK_SVG = createAvatar(openPeeps, {
+  seed: "companion",
+  backgroundColor: [],
+  accessories: [],
+  face: ["calm"],
+}).toString();
 
 type StepKind = "sketch" | "propose" | "commit" | "compile";
 
@@ -601,16 +618,19 @@ export function Landing() {
   
           <footer className={styles.footer}>
             <div className={styles.skyline} aria-hidden="true">
+              <div className={styles.peekWrap}>
+                <div
+                  className={styles.peekArt}
+                  data-reveal
+                  style={{ "--i": 6 } as CSSProperties}
+                  dangerouslySetInnerHTML={{ __html: PEEK_SVG }}
+                />
+              </div>
               <svg
               className={styles.skylineSvg}
               viewBox="0 0 1440 240"
               preserveAspectRatio="xMidYMax slice"
             >
-              <defs>
-                <pattern id="containerRibs" width="16" height="84" patternUnits="userSpaceOnUse">
-                  <rect className={styles.rib} x="11" width="3" height="84" />
-                </pattern>
-              </defs>
               <path
                 className={`${styles.skyWire} ${styles.skyWireGhost}`}
                 d="M656 196 C 668 186, 676 176, 684 164"
@@ -632,16 +652,41 @@ export function Landing() {
                     rx="4"
                   />
                   {box.ghost ? null : (
-                    <rect x={box.x} y={box.y} width={box.w} height="84" fill="url(#containerRibs)" />
-                  )}
-                  {box.ghost ? null : (
                     <>
+                      {[0.18, 0.38, 0.58, 0.78].map((f) => (
+                        <rect
+                          key={f}
+                          className={styles.rod}
+                          x={box.x + box.w * f}
+                          y={box.y + 8}
+                          width="6"
+                          height="68"
+                        />
+                      ))}
+                      <rect
+                        className={styles.containerEdge}
+                        x={box.x}
+                        y={box.y + 6}
+                        width={box.w}
+                        height="2"
+                      />
                       <circle className={styles.casting} cx={box.x + 14} cy={box.y + 14} r="4" />
                       <circle className={styles.casting} cx={box.x + box.w - 14} cy={box.y + 14} r="4" />
                       <circle className={styles.casting} cx={box.x + 14} cy={box.y + 70} r="4" />
                       <circle className={styles.casting} cx={box.x + box.w - 14} cy={box.y + 70} r="4" />
                     </>
                   )}
+                  <text
+                    className={
+                      box.ghost
+                        ? `${styles.containerNum} ${styles.containerNumGhost}`
+                        : styles.containerNum
+                    }
+                    x={box.x + 14}
+                    y={box.y + 24}
+                  >
+                    {box.num}
+                  </text>
                   <text
                     className={
                       box.ghost
@@ -656,11 +701,6 @@ export function Landing() {
                   </text>
                 </g>
               ))}
-              <g data-reveal style={{ "--i": 6 } as CSSProperties}>
-                <rect className={styles.containerBody} x="690" y="88" width="72" height="152" rx="10" />
-                <circle className={styles.skyDot} cx="714" cy="118" r="6" />
-                <circle className={styles.skyDot} cx="738" cy="118" r="6" />
-              </g>
             </svg>
           </div>
 

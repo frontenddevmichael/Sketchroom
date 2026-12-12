@@ -1542,9 +1542,26 @@
   stroke-dasharray: 5 5;
 }
 
-.rib {
+.rod {
   fill: var(--paper);
-  opacity: 0.16;
+  opacity: 0.28;
+}
+
+.containerEdge {
+  fill: var(--paper);
+  opacity: 0.35;
+}
+
+.containerNum {
+  font-family: var(--font-mono);
+  font-size: var(--fs-tag);
+  letter-spacing: 0.14em;
+  fill: var(--paper);
+  opacity: 0.55;
+}
+
+.containerNumGhost {
+  fill: var(--ink);
 }
 
 .casting {
@@ -1564,9 +1581,36 @@
 }
 
 .skylineSvg {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   display: block;
+}
+
+/* The companion peeking over the stack: centred, behind the front
+   containers, monochrome for whichever ground sits above the footer. */
+.peekWrap {
+  position: absolute;
+  left: 50%;
+  bottom: 14%;
+  transform: translateX(-50%);
+  width: clamp(6.5rem, 12vw, 10rem);
+  pointer-events: none;
+}
+
+.skyline .peekArt {
+  filter: grayscale(1);
+}
+
+.peekArt svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+:global([data-theme="dark"]) .skyline .peekArt {
+  filter: grayscale(1) invert(1);
 }
 
 .skyDot {
