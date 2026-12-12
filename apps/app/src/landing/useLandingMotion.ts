@@ -41,6 +41,8 @@ export function useLandingMotion(root: RefObject<HTMLElement | null>) {
 
     const layers = Array.from(page.querySelectorAll<HTMLElement>("[data-parallax]"));
     const method = page.querySelector<HTMLElement>("[data-method]");
+    const timeline = page.querySelector<HTMLElement>("[data-timeline]");
+    const timelineSteps = timeline?.querySelectorAll("[data-step]").length ?? 0;
     let frame = 0;
 
     const update = () => {
@@ -61,6 +63,15 @@ export function useLandingMotion(root: RefObject<HTMLElement | null>) {
         const progress = travel > 0 ? clamp(-rect.top / travel, 0, 1) : 0;
         method.style.setProperty("--method-progress", progress.toFixed(3));
         method.dataset.stage = String(Math.min(2, Math.floor(progress * 3)));
+      }
+
+      if (timeline && timelineSteps > 0) {
+        const rect = timeline.getBoundingClientRect();
+        const progress = clamp((window.innerHeight * 0.62 - rect.top) / rect.height, 0, 1);
+        timeline.style.setProperty("--line", progress.toFixed(3));
+        timeline.dataset.active = String(
+          Math.min(timelineSteps - 1, Math.floor(progress * timelineSteps)),
+        );
       }
     };
 

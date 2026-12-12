@@ -53,6 +53,19 @@
   --canvas-dot: radial-gradient(var(--dot) 1px, transparent 1px);
   --canvas-dot-size: 16px 16px;
 
+  /* Landing surface system: one sheet floating on a grainy field. */
+  --field: #D7D7D4; --field-deep: #C9C9C6;
+  --sheet: #FFFFFF; --panel: #F1F1EE; --panel-2: #E7E7E4;
+  --band: #0B0B0C; --band-2: #151518;
+  --band-ink: #F7F7F4; --band-ink-2: #A9A9A6; --band-mute: #6E6E72;
+  --band-line: rgb(255 255 255 / .16);
+  --mute: #B9B9B6; --mute-soft: #D6D6D3;
+  --grain: rgb(11 11 12 / .05); --halo: rgb(11 11 12 / .14);
+  --line-soft: #E4E4E1;
+  --r-sheet: 32px; --r-panel: 28px; --r-tile: 16px;
+  --shadow-sheet-lg: 0 40px 120px rgb(0 0 0 / .16), 0 2px 6px rgb(0 0 0 / .05);
+  --shadow-panel: 0 24px 60px rgb(0 0 0 / .10);
+
   --ease-out: cubic-bezier(.22, 1, .36, 1);
   --t-fast: 160ms; --t-panel: 280ms; --t-reveal: 700ms;
   /* Scroll reveal blur radii. */
@@ -72,6 +85,14 @@
   --dot: rgb(255 255 255 / .07); --canvas-hit: rgb(255 255 255 / .01); --danger: #F97066; --shadow-sheet: none; --shadow-card: 0 2px 4px rgb(0 0 0 / .3), 0 12px 28px rgb(0 0 0 / .45); --shadow-float: 0 8px 24px rgb(0 0 0 / .4);
   --glass-fill: rgb(20 20 22 / .62); --glass-border: rgb(255 255 255 / .14);
   --tint: rgb(255 255 255 / .06); --on-ink: #141416; --scrim: rgb(0 0 0 / .58);
+  --field: #0E0E10; --field-deep: #08080A;
+  --sheet: #171719; --panel: #202023; --panel-2: #2A2A2E;
+  --band: #0A0A0B; --band-2: #141417;
+  --mute: #55555A; --mute-soft: #3D3D42;
+  --grain: rgb(255 255 255 / .04); --halo: rgb(255 255 255 / .10);
+  --line-soft: rgb(255 255 255 / .10);
+  --shadow-sheet-lg: 0 40px 120px rgb(0 0 0 / .6), 0 2px 6px rgb(0 0 0 / .3);
+  --shadow-panel: 0 24px 60px rgb(0 0 0 / .4);
 }
 @media (prefers-reduced-motion: reduce) { :root { --t-fast: 0ms; --t-panel: 0ms; --t-reveal: 0ms; } }
 @media (prefers-reduced-transparency: reduce) { :root { --glass-fill: var(--surface); --glass-blur: 0px; } }
