@@ -20,6 +20,23 @@ export type AuthMood =
 const POINTER_FRESH_MS = 2500;
 
 /**
+ * One pinned DiceBear face per mood (full-face expressions from the
+ * open-peeps schema), chosen for a readable read at stage size: calm rest,
+ * serious attention, driven typing, cheeky curiosity, concerned error,
+ * eyes-closed privacy. The head, hair and clothes stay seed-fixed, so the
+ * companion keeps one identity while its face answers each stimulus.
+ */
+const MOOD_FACES = {
+  idle: "calm",
+  listening: "serious",
+  writing: "driven",
+  working: "serious",
+  curious: "cheeky",
+  confused: "concerned",
+  sleeping: "eyesClosed",
+} as const;
+
+/**
  * Maps a pixel offset from the avatar centre to a lean: a few pixels of
  * travel and a degree or two of rotation, tanh-softened so the far corner
  * of the screen never slams the companion into the frame edge. A dead zone
@@ -64,14 +81,28 @@ export function AuthBot({
   const lookRef = useRef(lookAtForm);
   const pointerRef = useRef<PointerSample | null>(null);
 
-  // One fixed face for the life of the product: identity over variety.
+  // One fixed character for the life of the product (seed + head); the face
+  // is pinned per mood so expressions answer stimuli instead of randomising.
   const svg = useMemo(
-    () => createAvatar(openPeeps, { seed: "companion", backgroundColor: [] }).toString(),
-    [],
+    () =>
+      createAvatar(openPeeps, {
+        seed: "companion",
+        backgroundColor: [],
+        accessories: [],
+        face: [MOOD_FACES[mood]],
+      }).toString(),
+    [mood],
   );
 
   useEffect(() => {
     moodRef.current = mood;
+    // A face swap lands better with a breath than a hard cut.
+    const art = artRef.current;
+    const pulsing = styles.pulsing;
+    if (!art || !pulsing) return;
+    art.classList.remove(pulsing);
+    void art.offsetWidth;
+    art.classList.add(pulsing);
   }, [mood]);
 
   useEffect(() => {

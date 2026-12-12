@@ -37,6 +37,22 @@
   animation: pokeSpin 900ms var(--ease-out);
 }
 
+.pulsing {
+  animation: moodPulse 320ms var(--ease-out);
+}
+
+@keyframes moodPulse {
+  0% {
+    scale: 1;
+  }
+  40% {
+    scale: 1.045;
+  }
+  100% {
+    scale: 1;
+  }
+}
+
 @keyframes pokeSpin {
   from {
     rotate: 0deg;
@@ -53,7 +69,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .spinning {
+  .spinning,
+  .pulsing {
     animation: none;
   }
 }

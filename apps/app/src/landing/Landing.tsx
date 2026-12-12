@@ -29,28 +29,22 @@ const INDEX = [
   { id: "questions", number: "005", label: "Questions" },
 ];
   
-  /**
-   * The footer skyline: typed blocks standing on the sheet's edge, in a
-   * 1440×170 view box cropped by `slice` on narrow screens. Heights/dots are
-   * layout, not data; one block stays dashed — proposed, like everything here
- * until a person commits it. The companion block peeks at centre (x 648).
+/**
+ * The footer skyline: shipping containers stacked Tetris-fashion on the
+ * sheet's edge — ribbed steel, corner castings, typed labels — in a
+ * 1440x240 view box cropped by `slice` on narrow screens. One container
+ * stays dashed: proposed, like everything here until a person commits it.
+ * The companion block peeks at centre over the proposed container.
  */
-const SKYLINE: {
-  x: number;
-  w: number;
-  h: number;
-  ghost?: boolean;
-  dots?: [number, number][];
-}[] = [
-  { x: -10, w: 175, h: 82, dots: [[60, 118], [110, 96]] },
-  { x: 178, w: 112, h: 54 },
-  { x: 302, w: 192, h: 118, dots: [[350, 92], [420, 122]] },
-  { x: 506, w: 122, h: 64, dots: [[560, 140]] },
-  { x: 742, w: 152, h: 96, dots: [[800, 116], [850, 132]] },
-  { x: 906, w: 182, h: 58 },
-  { x: 1100, w: 124, h: 128, ghost: true },
-  { x: 1236, w: 174, h: 74, dots: [[1300, 128]] },
-  { x: 1422, w: 180, h: 92 },
+const CONTAINERS: { x: number; y: number; w: number; label: string; ghost?: boolean }[] = [
+  { x: -16, y: 156, w: 330, label: "SERVICE" },
+  { x: 326, y: 156, w: 330, label: "DATABASE" },
+  { x: 668, y: 156, w: 330, label: "PROPOSED", ghost: true },
+  { x: 1010, y: 156, w: 330, label: "API" },
+  { x: 1352, y: 156, w: 330, label: "QUEUE" },
+  { x: 155, y: 62, w: 330, label: "EXTERNAL" },
+  { x: 881, y: 62, w: 330, label: "SERVICE" },
+  { x: 1223, y: 62, w: 330, label: "DATABASE" },
 ];
 
 type StepKind = "sketch" | "propose" | "commit" | "compile";
@@ -609,41 +603,63 @@ export function Landing() {
             <div className={styles.skyline} aria-hidden="true">
               <svg
               className={styles.skylineSvg}
-              viewBox="0 0 1440 170"
+              viewBox="0 0 1440 240"
               preserveAspectRatio="xMidYMax slice"
             >
-              <g>
-                <path
-                  className={`${styles.skyWire} ${styles.skyWireGhost}`}
-                  d="M628 128 C 640 116, 644 108, 650 104"
-                />
-                <path className={styles.skyWire} d="M736 118 C 742 106, 744 96, 748 88" />
-                <circle className={styles.skyDotGhost} cx="640" cy="128" r="4" />
-                <circle className={styles.skyDotGhost} cx="744" cy="88" r="4" />
-              </g>
-              {SKYLINE.map((block, index) => (
+              <defs>
+                <pattern id="containerRibs" width="16" height="84" patternUnits="userSpaceOnUse">
+                  <rect className={styles.rib} x="11" width="3" height="84" />
+                </pattern>
+              </defs>
+              <path
+                className={`${styles.skyWire} ${styles.skyWireGhost}`}
+                d="M656 196 C 668 186, 676 176, 684 164"
+              />
+              <circle className={styles.skyDotGhost} cx="656" cy="196" r="4" />
+              <circle className={styles.skyDotGhost} cx="684" cy="164" r="4" />
+              {CONTAINERS.map((box, index) => (
                 <g
-                  key={block.x}
+                  key={`${box.label}-${box.x}`}
                   data-reveal
                   style={{ "--i": index } as CSSProperties}
                 >
                   <rect
-                    className={block.ghost ? styles.skyGhost : styles.skyBlock}
-                    x={block.x}
-                    y={170 - block.h}
-                    width={block.w}
-                    height={block.h}
-                    rx="8"
+                    className={box.ghost ? styles.containerGhost : styles.containerBody}
+                    x={box.x}
+                    y={box.y}
+                    width={box.w}
+                    height="84"
+                    rx="4"
                   />
-                  {block.dots?.map(([cx, cy]) => (
-                    <circle key={`${cx}-${cy}`} className={styles.skyDot} cx={cx} cy={cy} r="5" />
-                  ))}
+                  {box.ghost ? null : (
+                    <rect x={box.x} y={box.y} width={box.w} height="84" fill="url(#containerRibs)" />
+                  )}
+                  {box.ghost ? null : (
+                    <>
+                      <circle className={styles.casting} cx={box.x + 14} cy={box.y + 14} r="4" />
+                      <circle className={styles.casting} cx={box.x + box.w - 14} cy={box.y + 14} r="4" />
+                      <circle className={styles.casting} cx={box.x + 14} cy={box.y + 70} r="4" />
+                      <circle className={styles.casting} cx={box.x + box.w - 14} cy={box.y + 70} r="4" />
+                    </>
+                  )}
+                  <text
+                    className={
+                      box.ghost
+                        ? `${styles.containerLabel} ${styles.containerLabelGhost}`
+                        : styles.containerLabel
+                    }
+                    x={box.x + box.w / 2}
+                    y={box.y + 50}
+                    textAnchor="middle"
+                  >
+                    {box.label}
+                  </text>
                 </g>
               ))}
-              <g data-reveal style={{ "--i": 4 } as CSSProperties}>
-                <rect className={styles.skyBlock} x="648" y="90" width="86" height="80" rx="10" />
-                <circle className={styles.skyDot} cx="678" cy="120" r="6" />
-                <circle className={styles.skyDot} cx="706" cy="120" r="6" />
+              <g data-reveal style={{ "--i": 6 } as CSSProperties}>
+                <rect className={styles.containerBody} x="690" y="88" width="72" height="152" rx="10" />
+                <circle className={styles.skyDot} cx="714" cy="118" r="6" />
+                <circle className={styles.skyDot} cx="738" cy="118" r="6" />
               </g>
             </svg>
           </div>
