@@ -1491,76 +1491,7 @@
   text-underline-offset: var(--sp-1);
 }
 
-/* Closing: a full-bleed sheet with a soft cloud. */
-.closing {
-  position: relative;
-  padding: clamp(var(--sp-16), 8vw, var(--sp-32)) clamp(var(--sp-6), 5vw, var(--sp-16));
-  border-block-end: var(--stroke-ghost) solid var(--line-soft);
-  background-color: var(--paper);
-  background-image: var(--canvas-dot);
-  background-size: calc(var(--canvas-dot-size) * 2);
-  overflow: clip;
-}
 
-.closing::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: radial-gradient(60% 50% at 50% 0%, var(--paper-glare), transparent 68%);
-}
-
-.closingInner {
-  position: relative;
-  display: grid;
-  justify-items: center;
-  gap: var(--sp-4);
-  text-align: center;
-}
-
-.closingArcs {
-  display: grid;
-  place-items: center;
-  width: var(--sp-16);
-  height: var(--sp-16);
-  color: var(--ink);
-  opacity: 0.55;
-}
-
-.closingTitle {
-  font-size: var(--fs-hero);
-  font-weight: var(--fw-display);
-  letter-spacing: var(--track-hero);
-  line-height: 0.98;
-  text-wrap: balance;
-}
-
-.closingLead {
-  max-width: 46ch;
-  font-size: var(--fs-lead);
-  line-height: 1.55;
-  color: var(--ink-2);
-}
-
-.closingActions {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: var(--sp-6);
-  margin-block-start: var(--sp-4);
-}
-
-.closingLink {
-  min-height: var(--target);
-  display: inline-flex;
-  align-items: center;
-  font-size: var(--fs-body);
-  font-weight: var(--fw-ui);
-  color: var(--ink);
-  text-decoration: underline;
-  text-underline-offset: var(--sp-1);
-}
 
 /* Footer: the inverted sheet edge. A skyline of typed blocks stands on the
    top edge — the companion block peeking at centre, one block still dashed
@@ -1568,6 +1499,8 @@
    cropped wordmark. Hand-built SVG; no library. */
 .footer {
   position: relative;
+  /* Reserve the skyline's own height so blocks never cover the section above. */
+  margin-block-start: clamp(5.5rem, 11vw, 9.5rem);
   padding: clamp(var(--sp-12), 6vw, var(--sp-16)) clamp(var(--sp-6), 5vw, var(--sp-16)) 0;
   background: var(--ink);
   color: var(--on-ink);
@@ -1719,16 +1652,20 @@
   margin-block-start: var(--sp-16);
 }
 
-.giant {
+/* The giant wordmark is the nav logo itself, scaled to the sheet width and
+   cropped by the wrap's bottom edge. */
+.giantWrap > span {
   display: block;
-  padding-inline: var(--sp-2);
-  text-align: center;
-  font-size: clamp(4.5rem, 14.5vw, 15rem);
-  font-weight: var(--fw-ui);
-  line-height: 0.8;
-  letter-spacing: -0.05em;
+  width: 100%;
+  height: auto;
   color: var(--on-ink);
   transform: translateY(24%);
+}
+
+.giantWrap > span > svg {
+  width: 100%;
+  height: auto;
+  display: block;
 }
 
 /* The block plate (SheetPlate). The queue keeps one node and morphs its dash
@@ -2006,8 +1943,7 @@
   }
 
   .band,
-  .faq,
-  .closing {
+  .faq {
     padding-inline: var(--sp-4);
   }
 

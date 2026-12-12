@@ -21,8 +21,6 @@
 
 .avatarArt {
   filter: grayscale(1) invert(1);
-  /* The robot head sits in the upper half of its square art; fill the stage. */
-  transform: scale(1.18) translateY(5%);
 }
 
 .avatarArt svg {

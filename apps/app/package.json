@@ -10,8 +10,8 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@dicebear/bottts-neutral": "9.4.3",
     "@dicebear/core": "9.4.3",
+    "@dicebear/open-peeps": "9.4.3",
     "@excalidraw/excalidraw": "0.18.0",
     "@sketchroom/spec": "workspace:*",
     "@sketchroom/tokens": "workspace:*",

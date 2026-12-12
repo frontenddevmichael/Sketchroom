@@ -1,5 +1,5 @@
 import { createAvatar } from "@dicebear/core";
-import * as botttsNeutral from "@dicebear/bottts-neutral";
+import * as openPeeps from "@dicebear/open-peeps";
 import { useEffect, useMemo, useRef } from "react";
 import styles from "./auth-bot.module.css";
 
@@ -39,7 +39,7 @@ function leanFor(dx: number, dy: number, radius: number): { x: number; y: number
 type PointerSample = { x: number; y: number; at: number };
 
 /**
- * The sign-in companion: a DiceBear bottts-neutral robot (seed "Sketchroom")
+ * The sign-in companion: a DiceBear open-peeps character (seed "companion")
  * rendered monochrome by CSS filter to sit on the ink stage in both themes.
  * It has no eyes to track with, so attention is posture: the whole companion
  * leans a few pixels toward a fine pointer, watches the focused field while
@@ -66,7 +66,7 @@ export function AuthBot({
 
   // One fixed face for the life of the product: identity over variety.
   const svg = useMemo(
-    () => createAvatar(botttsNeutral, { seed: "Sketchroom", backgroundColor: [] }).toString(),
+    () => createAvatar(openPeeps, { seed: "companion", backgroundColor: [] }).toString(),
     [],
   );
 

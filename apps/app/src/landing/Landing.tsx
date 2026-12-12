@@ -28,11 +28,11 @@ const INDEX = [
   { id: "commit", number: "004", label: "Commit" },
   { id: "questions", number: "005", label: "Questions" },
 ];
-
-/**
- * The footer skyline: typed blocks standing on the sheet's edge, in a
- * 1440×170 view box cropped by `slice` on narrow screens. Heights/dots are
- * layout, not data; one block stays dashed — proposed, like everything here
+  
+  /**
+   * The footer skyline: typed blocks standing on the sheet's edge, in a
+   * 1440×170 view box cropped by `slice` on narrow screens. Heights/dots are
+   * layout, not data; one block stays dashed — proposed, like everything here
  * until a person commits it. The companion block peeks at centre (x 648).
  */
 const SKYLINE: {
@@ -603,41 +603,11 @@ export function Landing() {
               </p>
             </div>
           </div>
-        </section>
-
-        <section className={styles.closing} aria-labelledby="closing-title">
-          <div className={styles.closingInner}>
-            <span className={styles.closingArcs} aria-hidden="true">
-              <ArcsIcon size={44} />
-            </span>
-            <Eyebrow label="START WITH AN EMPTY SHEET" />
-            <h2 id="closing-title" className={styles.closingTitle}>
-              The plan
-              <br />
-              <span className={styles.muted} data-reveal style={step(1)}>
-                draws itself.
-              </span>
-            </h2>
-            <p className={styles.closingLead} data-reveal style={step(2)}>
-              Name the system, place the first block, and commit. The collaborator can join later.
-              Drawing, sharing and compiling stay free.
-            </p>
-            <div className={styles.closingActions} data-reveal style={step(3)}>
-              <span className={styles.ctaGlow}>
-                <Button size="lg" arrow onClick={start}>
-                  Start sketching
-                </Button>
-              </span>
-              <Link to="/signin?next=%2F" className={styles.closingLink}>
-                Sign in
-              </Link>
-            </div>
-          </div>
-        </section>
-
-        <footer className={styles.footer}>
-          <div className={styles.skyline} aria-hidden="true">
-            <svg
+          </section>
+  
+          <footer className={styles.footer}>
+            <div className={styles.skyline} aria-hidden="true">
+              <svg
               className={styles.skylineSvg}
               viewBox="0 0 1440 170"
               preserveAspectRatio="xMidYMax slice"
@@ -722,7 +692,7 @@ export function Landing() {
           </div>
 
           <div className={styles.giantWrap} aria-hidden="true">
-            <span className={styles.giant}>sketchroom</span>
+            <Logo variant="wordmark" size="lg" />
           </div>
         </footer>
       </div>
