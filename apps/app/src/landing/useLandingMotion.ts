@@ -8,8 +8,6 @@ const clamp = (value: number, min: number, max: number) => Math.min(max, Math.ma
  * - `[data-reveal]` gets `data-revealed` once it enters the viewport.
  * - `--page-progress` 0-1 drives the masthead rule; `data-scrolled` tightens
  *   the masthead hairline.
- * - `[data-timeline]` gets `--line` 0-1 and `data-active`, so the process spine
- *   fills and the current row takes the ink node as it passes.
  * Reduced motion sets every final state and skips the loop.
  */
 export function useLandingMotion(root: RefObject<HTMLElement | null>) {
@@ -19,13 +17,10 @@ export function useLandingMotion(root: RefObject<HTMLElement | null>) {
 
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const reveals = Array.from(page.querySelectorAll<HTMLElement>("[data-reveal]"));
-    const timeline = page.querySelector<HTMLElement>("[data-timeline]");
-    const timelineSteps = timeline?.querySelectorAll("[data-step]").length ?? 0;
 
     if (reduced) {
       for (const item of reveals) item.dataset.revealed = "true";
       page.style.setProperty("--page-progress", "0");
-      if (timeline) timeline.style.setProperty("--line", "0");
       return;
     }
 
@@ -48,15 +43,6 @@ export function useLandingMotion(root: RefObject<HTMLElement | null>) {
       const max = document.documentElement.scrollHeight - window.innerHeight;
       page.style.setProperty("--page-progress", String(max > 0 ? clamp(window.scrollY / max, 0, 1) : 0));
       page.dataset.scrolled = window.scrollY > 32 ? "true" : "false";
-
-      if (timeline && timelineSteps > 0) {
-        const rect = timeline.getBoundingClientRect();
-        const progress = clamp((window.innerHeight * 0.62 - rect.top) / rect.height, 0, 1);
-        timeline.style.setProperty("--line", progress.toFixed(3));
-        timeline.dataset.active = String(
-          Math.min(timelineSteps - 1, Math.floor(progress * timelineSteps)),
-        );
-      }
     };
 
     const onScroll = () => {

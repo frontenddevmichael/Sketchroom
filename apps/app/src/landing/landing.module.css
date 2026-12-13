@@ -627,220 +627,200 @@
   gap: var(--sp-3);
 }
 
-/* 002: the process, as hairline rows on one continuous spine. */
-.timeline {
-  position: relative;
-  max-width: var(--col);
-  margin: var(--sp-16) auto 0;
-  padding: 0;
-  border-block-start: var(--stroke-ghost) solid var(--hair);
-  list-style: none;
-}
-
-/* The ink fill for the spine; --line comes from the scroll director. */
-.timeline::after {
-  content: "";
-  position: absolute;
-  inset-block: 0;
-  left: var(--sp-6);
-  z-index: 1;
-  width: var(--stroke);
-  background: var(--ink);
-  transform: scaleY(var(--line, 0));
-  transform-origin: top center;
-  pointer-events: none;
-}
-
-.step {
-  position: relative;
+/* 002: the process, told on one stage. One wire carries the whole story:
+   drawn solid, proposed in dashes, committed in ink, then compiled to paper.
+   The rows below are chapters; the stage answers the pick. */
+.story {
   display: grid;
   gap: var(--sp-6);
-  padding: var(--sp-8) var(--sp-6) var(--sp-8) var(--sp-16);
-  border-block-end: var(--stroke-ghost) solid var(--hair);
-  transition: background-color 0.4s var(--ease-out);
+  max-width: var(--col);
+  margin: var(--sp-12) auto 0;
 }
 
-.step::before {
-  content: "";
-  position: absolute;
-  inset-block: 0;
-  left: var(--sp-6);
-  width: var(--stroke-ghost);
-  background: var(--hair);
-}
-
-.step::after {
-  content: "";
-  position: absolute;
-  left: calc(var(--sp-6) - var(--sp-1));
-  top: var(--sp-8);
-  z-index: 2;
-  width: var(--sp-2);
-  height: var(--sp-2);
-  border: var(--stroke) solid var(--ink-3);
-  border-radius: var(--r-pill);
-  background: var(--sheet);
-  transition:
-    background-color var(--t-panel) var(--ease-out),
-    border-color var(--t-panel) var(--ease-out);
-}
-
-.step:hover,
-.timeline[data-active="0"] .step[data-step="0"],
-.timeline[data-active="1"] .step[data-step="1"],
-.timeline[data-active="2"] .step[data-step="2"],
-.timeline[data-active="3"] .step[data-step="3"] {
-  background: var(--tint);
-}
-
-.step:hover::after,
-.timeline[data-active="0"] .step[data-step="0"]::after,
-.timeline[data-active="1"] .step[data-step="1"]::after,
-.timeline[data-active="2"] .step[data-step="2"]::after,
-.timeline[data-active="3"] .step[data-step="3"]::after {
-  border-color: var(--ink);
-  background: var(--ink);
-}
-
-.stepText {
+.stage {
+  position: relative;
   display: grid;
-  gap: var(--sp-2);
-}
-
-.stepMeta {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-2);
-}
-
-.stepIcon {
-  display: grid;
-  place-items: center;
-  width: var(--sp-8);
-  height: var(--sp-8);
+  align-content: center;
+  justify-items: center;
+  gap: var(--sp-8);
+  min-height: 24rem;
+  padding: var(--sp-16) var(--sp-6) var(--sp-8);
   border: var(--stroke-ghost) solid var(--hair);
-  border-radius: var(--r-2);
-  background: var(--sheet);
-  color: var(--ink-2);
-}
-
-.stepTitle {
-  font-size: var(--fs-h3);
-  font-weight: var(--fw-ui);
-  letter-spacing: var(--track-h);
-}
-
-.stepBody {
-  max-width: 52ch;
-  font-size: var(--fs-body);
-  line-height: 1.6;
-  color: var(--ink-2);
-}
-
-/* The fragment each row proves itself with. */
-.vignette {
-  display: grid;
-  place-items: center;
-  min-height: 10rem;
-  padding: var(--sp-4);
-  border: var(--stroke-ghost) solid var(--hair);
-  border-radius: var(--r-3);
+  border-radius: var(--r-panel);
   background-color: var(--panel);
   background-image: var(--canvas-dot);
   background-size: var(--canvas-dot-size);
   overflow: hidden;
 }
 
-.vStack {
-  display: grid;
-  justify-items: center;
-  gap: var(--sp-3);
+/* A faint sheet inside the field, so the scene reads as a drawing area. */
+.stage::before {
+  content: "";
+  position: absolute;
+  inset: var(--sp-16) var(--sp-8) var(--sp-12);
+  border: var(--stroke-ghost) dashed var(--hair-strong);
+  border-radius: var(--r-3);
+  opacity: 0.72;
+  pointer-events: none;
 }
 
-.vRow {
+.stageRails,
+.stageCount {
+  position: absolute;
+  inset-block-start: var(--sp-4);
+  z-index: 2;
+  font-family: var(--font-mono);
+  font-size: var(--fs-tag);
+  letter-spacing: var(--track-eyebrow);
+  color: var(--ink-3);
+}
+
+.stageRails {
+  inset-inline-start: var(--sp-4);
+  max-width: 60%;
+}
+
+.stageCount {
+  inset-inline-end: var(--sp-4);
+  color: var(--ink-3);
+}
+
+.stageCount span {
+  color: var(--ink);
+}
+
+.stageScene {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
-  gap: var(--sp-2);
+  justify-content: center;
+  width: 100%;
+  min-height: 9rem;
 }
 
-.vBlock {
+.stageNode {
+  position: relative;
   display: grid;
+  align-content: start;
+  justify-items: start;
   gap: var(--sp-1);
-  width: 6.5rem;
-  padding: var(--sp-2) var(--sp-3);
+  width: clamp(8rem, 16vw, 10.5rem);
+  min-height: 6.5rem;
+  padding: var(--sp-3) var(--sp-4);
   border: var(--stroke-ghost) solid var(--hair-strong);
-  border-radius: var(--r-2);
+  border-radius: var(--r-3);
   background: var(--sheet);
   box-shadow: var(--shadow-card);
+  transition:
+    background-color var(--t-commit) var(--ease-out),
+    border-color var(--t-commit) var(--ease-out),
+    color var(--t-commit) var(--ease-out),
+    box-shadow var(--t-commit) var(--ease-out),
+    opacity var(--t-commit) var(--ease-out);
 }
 
-.vBlock[data-state="ghost"] {
+.stageNode[data-state="dashed"] {
   border: var(--stroke) dashed var(--ink-3);
   background: none;
   box-shadow: none;
 }
 
-.vKind {
+.stageKind {
   font-family: var(--font-mono);
   font-size: var(--canvas-fs-tag);
   letter-spacing: var(--track-eyebrow);
   color: var(--ink-3);
 }
 
-.vName {
-  font-size: var(--fs-sm);
+.stageName {
+  font-size: var(--fs-lead);
   font-weight: var(--fw-ui);
-  color: var(--ink);
+  letter-spacing: var(--track-h);
 }
 
-.vWire {
-  width: var(--sp-4);
-  border-block-start: var(--stroke) solid var(--ink-2);
+/* The state tag under the queue: proposed, then committed. It hangs below the
+   block, so the two blocks keep one height through every step. */
+.stageTag {
+  position: absolute;
+  inset-block-start: calc(100% + var(--sp-2));
+  inset-inline-start: var(--sp-2);
+  padding: var(--sp-1) var(--sp-2);
+  white-space: nowrap;
+  border: var(--stroke) dashed var(--ink-3);
+  border-radius: var(--r-pill);
+  font-family: var(--font-mono);
+  font-size: var(--fs-tag);
+  letter-spacing: var(--track-eyebrow);
+  color: var(--ink-2);
+  opacity: 0;
+  transform: translate3d(0, var(--sp-1), 0);
+  transition:
+    opacity var(--t-panel) var(--ease-out),
+    transform var(--t-panel) var(--ease-out),
+    border-color var(--t-commit) var(--ease-out),
+    background-color var(--t-commit) var(--ease-out),
+    color var(--t-commit) var(--ease-out);
 }
 
-.vWire[data-state="ghost"] {
+.stageTag[data-on="true"],
+.stageTag[data-tone="ink"] {
+  opacity: 1;
+  transform: none;
+}
+
+.stageTag[data-tone="ink"] {
+  border: var(--stroke) solid var(--ink);
+  background: var(--ink);
+  color: var(--on-ink);
+}
+
+.stageWire {
+  flex: none;
+  align-self: center;
+  width: clamp(var(--sp-6), 5vw, var(--sp-12));
+  border-block-start: var(--stroke) solid var(--ink);
+  transition:
+    border-color var(--t-commit) var(--ease-out),
+    opacity var(--t-commit) var(--ease-out);
+}
+
+.stageWire[data-phase="propose"] {
   border-block-start: var(--stroke) dashed var(--ink-3);
 }
 
-.vTag {
-  padding: var(--sp-1) var(--sp-2);
-  border: var(--stroke-ghost) solid var(--hair-strong);
-  border-radius: var(--r-pill);
-  background: var(--sheet);
-  font-family: var(--font-mono);
-  font-size: var(--canvas-fs-tag);
-  letter-spacing: var(--track-eyebrow);
-  color: var(--ink-2);
+/* Compile: the drawing steps back and the brief lands on top. */
+.stageScene[data-phase="compile"] .stageNode,
+.stageScene[data-phase="compile"] .stageWire {
+  opacity: 0;
 }
 
-.vTag[data-state="ghost"] {
-  border: var(--stroke) dashed var(--ink-3);
-  background: none;
-}
-
-.vStamp {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sp-1);
-  font-family: var(--font-mono);
-  font-size: var(--canvas-fs-tag);
-  letter-spacing: var(--track-eyebrow);
-  color: var(--ink-2);
-}
-
-.vFile {
+.stageBrief {
+  position: absolute;
+  inset-block-start: 50%;
+  left: 50%;
   display: grid;
   gap: var(--sp-2);
-  width: 100%;
-  max-width: 10rem;
-  padding: var(--sp-2) var(--sp-3) var(--sp-3);
+  width: min(15rem, 80%);
+  padding: var(--sp-3) var(--sp-4) var(--sp-4);
   border: var(--stroke-ghost) solid var(--hair-strong);
   border-radius: var(--r-2);
   background: var(--sheet);
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--shadow-lift);
+  opacity: 0;
+  transform: translate3d(-50%, calc(-50% + var(--sp-4)), 0) scale(0.98);
+  transition:
+    opacity var(--t-commit) var(--ease-out),
+    transform var(--t-commit) var(--ease-out);
+  pointer-events: none;
 }
 
-.vFileBar {
+.stageBrief[data-on="true"] {
+  opacity: 1;
+  transform: translate3d(-50%, -50%, 0) scale(1);
+}
+
+.stageBriefBar {
   padding-block-end: var(--sp-1);
   border-block-end: var(--stroke-ghost) solid var(--hair);
   font-family: var(--font-mono);
@@ -849,18 +829,60 @@
   color: var(--ink-2);
 }
 
-.vLine {
+.stageBriefLine {
   display: block;
   height: var(--sp-1);
   border-radius: var(--r-pill);
   background: var(--hair-strong);
 }
 
-.vCaret {
+.stageNote {
+  position: relative;
+  z-index: 2;
+  font-family: var(--font-mono);
+  font-size: var(--fs-tag);
+  letter-spacing: var(--track-eyebrow);
+  text-transform: uppercase;
+  color: var(--ink-2);
+  text-align: center;
+}
+
+.stageNote span {
   display: block;
-  width: var(--sp-2);
-  height: var(--sp-2);
-  background: var(--ink);
+  animation: noteIn var(--t-panel) var(--ease-out) both;
+}
+
+@keyframes noteIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, var(--sp-1), 0);
+    filter: blur(var(--blur-in-soft));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+
+.processList {
+  margin: 0;
+  padding: 0;
+  border-block-start: var(--stroke-ghost) solid var(--hair);
+  list-style: none;
+}
+
+.processNum {
+  padding-block-start: var(--sp-1);
+  font-family: var(--font-mono);
+  font-size: var(--fs-tag);
+  letter-spacing: var(--track-eyebrow);
+  color: var(--ink-3);
+  transition: color var(--t-fast) var(--ease-out);
+}
+
+.option[data-active="true"] .processNum {
+  color: var(--ink);
 }
 
 /* 003: the compiler band. */
@@ -1232,11 +1254,13 @@
   text-align: center;
 }
 
-.weights {
+/* The option rows shared by the weight specimen and the process story:
+   one pickable row, a mark, a label, a title and one line of body. */
+.optionList {
   border-block-start: var(--stroke-ghost) solid var(--hair);
 }
 
-.weightOption {
+.option {
   display: grid;
   grid-template-columns: var(--sp-8) minmax(0, 1fr);
   gap: var(--sp-3);
@@ -1252,21 +1276,21 @@
   transition: background-color var(--t-fast) var(--ease-out);
 }
 
-.weightOption:hover,
-.weightOption[data-active="true"] {
+.option:hover,
+.option[data-active="true"] {
   background: var(--tint);
 }
 
-.weightOption:focus-visible {
+.option:focus-visible {
   outline: var(--stroke-bold) solid var(--focus);
   outline-offset: calc(var(--sp-1) * -1);
 }
 
-.weightOption:active {
+.option:active {
   background: var(--hair);
 }
 
-.weightMark {
+.optionMark {
   width: var(--sp-6);
   height: 0;
   margin-block-start: var(--sp-3);
@@ -1274,36 +1298,36 @@
   transition: border-color var(--t-fast) var(--ease-out);
 }
 
-.weightMark[data-state="dashed"] {
+.optionMark[data-state="dashed"] {
   border-block-start: var(--stroke) dashed var(--ink-3);
 }
 
-.weightMark[data-state="filled"] {
+.optionMark[data-state="filled"] {
   width: var(--sp-2);
   height: var(--sp-2);
   border: 0;
   background: var(--ink);
 }
 
-.weightText {
+.optionText {
   display: grid;
   gap: var(--sp-1);
 }
 
-.weightLabel {
+.optionLabel {
   font-family: var(--font-mono);
   font-size: var(--fs-tag);
   letter-spacing: var(--track-eyebrow);
   color: var(--ink-3);
 }
 
-.weightTitle {
+.optionTitle {
   font-size: var(--fs-h3);
   font-weight: var(--fw-ui);
   letter-spacing: var(--track-h);
 }
 
-.weightBody {
+.optionBody {
   max-width: 56ch;
   font-size: var(--fs-body);
   line-height: 1.6;
@@ -1646,10 +1670,15 @@
     padding-block-end: var(--sp-2);
   }
 
-  .specimen {
+  .specimen,
+  .story {
     grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
     gap: var(--sp-8);
     align-items: stretch;
+  }
+
+  .stage {
+    min-height: 100%;
   }
 
   .faqGrid {
@@ -1669,13 +1698,6 @@
 }
 
 @media (min-width: 56rem) {
-  .step {
-    grid-template-columns: minmax(0, 1fr) 19rem;
-    align-items: center;
-    gap: var(--sp-12);
-    padding: var(--sp-8) var(--sp-8) var(--sp-8) var(--sp-16);
-  }
-
   .docBody {
     grid-template-columns: 13rem minmax(0, 1fr);
   }
@@ -1820,11 +1842,16 @@
   }
 
   .faqToggle span,
-  .step,
   .bandCard,
-  .weightOption,
+  .option,
   .specimenBlock,
-  .specimenWire {
+  .specimenWire,
+  .stageNode,
+  .stageWire,
+  .stageTag,
+  .stageBrief,
+  .stageNote span {
+    animation: none;
     transition: none;
   }
 }

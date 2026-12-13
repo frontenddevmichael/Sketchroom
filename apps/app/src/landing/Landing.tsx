@@ -1,21 +1,10 @@
 import { ArcsIcon, Button, Logo } from "@sketchroom/ui";
-import {
-  ArrowDown,
-  Bot,
-  Braces,
-  Check,
-  FileText,
-  ListChecks,
-  Menu,
-  PencilLine,
-  Sparkles,
-} from "lucide-react";
+import { ArrowDown, Bot, Check, FileText, ListChecks, Menu } from "lucide-react";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ThemeToggle } from "../app/ThemeToggle";
 import { applyTheme } from "../app/theme";
 import { DitherField } from "./DitherField";
-import { StepVignette } from "./parts";
 import { PixelField } from "./PixelField";
 import { SheetPlate } from "./SheetPlate";
 import { useLandingMotion, usePointerTilt } from "./useLandingMotion";
@@ -44,39 +33,42 @@ type StepKind = "sketch" | "propose" | "commit" | "compile";
 const STEPS: {
   number: string;
   title: string;
-  icon: typeof PencilLine;
-  vignette: StepKind;
+  phase: StepKind;
   body: string;
 }[] = [
   {
     number: "01",
     title: "Sketch",
-    icon: PencilLine,
-    vignette: "sketch",
+    phase: "sketch",
     body: "Place typed blocks and labelled wires on a dotted sheet. Ink is solid because you drew it. Nothing is guessed.",
   },
   {
     number: "02",
     title: "Propose",
-    icon: Sparkles,
-    vignette: "propose",
+    phase: "propose",
     body: "Ask the collaborator for the missing piece. It arrives dashed, tagged proposed, with the cost shown before it runs.",
   },
   {
     number: "03",
     title: "Commit",
-    icon: Check,
-    vignette: "commit",
+    phase: "commit",
     body: "A person accepts it. The dash settles into ink, the drawing becomes a decision, and the spec changes with it.",
   },
   {
     number: "04",
     title: "Compile",
-    icon: Braces,
-    vignette: "compile",
+    phase: "compile",
     body: "Committed blocks compile into plain Markdown. No AI, no lock-in. The same sheet always produces the same brief.",
   },
 ];
+
+/** One line under the stage, in the sheet's mono voice, for the picked step. */
+const PHASE_NOTES: Record<StepKind, string> = {
+  sketch: "drawn by hand · solid ink · nothing is guessed",
+  propose: "proposed · dashed · cost shown before it runs",
+  commit: "committed · solid ink · the spec changes with it",
+  compile: "compiled · plain markdown · no ai, no lock-in",
+};
 
 const CODE = [
   "# AGENTS.md",
@@ -176,6 +168,7 @@ export function Landing() {
   const plateRef = useRef<HTMLDivElement | null>(null);
   const [committed, setCommitted] = useState(false);
   const [weight, setWeight] = useState<WeightState>("dashed");
+  const [phase, setPhase] = useState<StepKind>("sketch");
   const [indexOpen, setIndexOpen] = useState(false);
 
   useEffect(applyTheme, []);
@@ -197,6 +190,7 @@ export function Landing() {
   }, [indexOpen]);
 
   const start = () => navigate("/signin?mode=create&next=%2F");
+  const activeNumber = String(Math.max(0, STEPS.findIndex((item) => item.phase === phase)) + 1).padStart(2, "0");
 
   return (
     <main className={styles.page} ref={pageRef}>
@@ -362,41 +356,83 @@ export function Landing() {
           <div className={styles.splitHead}>
             <div className={styles.splitTitle}>
               <h2 id="method-title" className={styles.h2} data-reveal style={step(1)}>
-                How a plan gets made.
+                How a sketch
+                <br />
+                <span className={styles.muted}>becomes a brief.</span>
               </h2>
             </div>
             <p className={styles.sectionLead} data-reveal style={step(2)}>
-              A line is never just a line. Each step changes the weight of the drawing, so the
-              sheet always says what is real and what is only suggested.
+              One drawing, four states. Follow the same wire from your first block to a brief the
+              compiler can trust. Pick a step to see what happens to the line.
             </p>
           </div>
 
-          <ol className={styles.timeline} data-timeline>
-            {STEPS.map((item, index) => {
-              const Icon = item.icon;
-              return (
-                <li
-                  key={item.number}
-                  className={styles.step}
-                  data-step={index}
-                  data-reveal
-                  style={step(index)}
+          <div className={styles.story} data-reveal style={step(2)}>
+            <div className={styles.stage} data-phase={phase}>
+              <span className={styles.stageRails} aria-hidden="true">
+                SHEET 001 · ONE WIRE
+              </span>
+              <span className={styles.stageCount} aria-hidden="true">
+                <span>{activeNumber}</span> / 04
+              </span>
+
+              <div className={styles.stageScene} data-phase={phase} aria-hidden="true">
+                <div className={styles.stageNode} data-state="solid">
+                  <span className={styles.stageKind}>SERVICE</span>
+                  <span className={styles.stageName}>gateway</span>
+                </div>
+                <span className={styles.stageWire} data-phase={phase} />
+                <div
+                  className={styles.stageNode}
+                  data-state={phase === "propose" ? "dashed" : "solid"}
                 >
-                  <div className={styles.stepText}>
-                    <p className={styles.stepMeta}>
-                      <span className={styles.stepIcon}>
-                        <Icon size={16} strokeWidth={1.25} aria-hidden="true" />
-                      </span>
-                      <span className={styles.stepNumber}>{item.number}</span>
-                      <span className={styles.stepTitle}>{item.title}</span>
-                    </p>
-                    <p className={styles.stepBody}>{item.body}</p>
-                  </div>
-                  <StepVignette kind={item.vignette} />
+                  <span className={styles.stageKind}>QUEUE</span>
+                  <span className={styles.stageName}>jobs</span>
+                  <span
+                    className={styles.stageTag}
+                    data-on={phase === "propose"}
+                    data-tone={phase === "commit" || phase === "compile" ? "ink" : "ghost"}
+                  >
+                    {phase === "commit" || phase === "compile" ? "COMMITTED" : "PROPOSED"}
+                  </span>
+                </div>
+
+                <div className={styles.stageBrief} data-on={phase === "compile"}>
+                  <span className={styles.stageBriefBar}>AGENTS.md</span>
+                  <span className={styles.stageBriefLine} style={{ width: "72%" }} />
+                  <span className={styles.stageBriefLine} style={{ width: "88%" }} />
+                  <span className={styles.stageBriefLine} style={{ width: "54%" }} />
+                  <span className={styles.stageBriefLine} style={{ width: "76%" }} />
+                </div>
+              </div>
+
+              <p className={styles.stageNote} aria-live="polite">
+                <span key={phase}>{PHASE_NOTES[phase]}</span>
+              </p>
+            </div>
+
+            <ol className={styles.processList} aria-label="Process steps">
+              {STEPS.map((item) => (
+                <li key={item.number}>
+                  <button
+                    type="button"
+                    className={styles.option}
+                    data-active={phase === item.phase}
+                    aria-pressed={phase === item.phase}
+                    onClick={() => setPhase(item.phase)}
+                  >
+                    <span className={styles.processNum} aria-hidden="true">
+                      {item.number}
+                    </span>
+                    <span className={styles.optionText}>
+                      <span className={styles.optionTitle}>{item.title}</span>
+                      <span className={styles.optionBody}>{item.body}</span>
+                    </span>
+                  </button>
                 </li>
-              );
-            })}
-          </ol>
+              ))}
+            </ol>
+          </div>
         </section>
 
         <section className={styles.band} id="compiler" aria-labelledby="compiler-title">
@@ -517,25 +553,25 @@ export function Landing() {
               </p>
             </div>
 
-            <div className={styles.weights} role="group" aria-label="Line weight">
+            <div className={styles.optionList} role="group" aria-label="Line weight">
               {WEIGHTS.map((item) => (
                 <button
                   key={item.state}
                   type="button"
-                  className={styles.weightOption}
+                  className={styles.option}
                   data-active={weight === item.state}
                   aria-pressed={weight === item.state}
                   onClick={() => setWeight(item.state)}
                 >
                   <span
-                    className={styles.weightMark}
+                    className={styles.optionMark}
                     data-state={item.state}
                     aria-hidden="true"
                   />
-                  <span className={styles.weightText}>
-                    <span className={styles.weightLabel}>{item.label}</span>
-                    <span className={styles.weightTitle}>{item.title}</span>
-                    <span className={styles.weightBody}>{item.body}</span>
+                  <span className={styles.optionText}>
+                    <span className={styles.optionLabel}>{item.label}</span>
+                    <span className={styles.optionTitle}>{item.title}</span>
+                    <span className={styles.optionBody}>{item.body}</span>
                   </span>
                 </button>
               ))}
