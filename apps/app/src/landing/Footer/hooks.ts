@@ -1,40 +1,72 @@
 import { useEffect, type RefObject } from "react";
-import { VB_H, VB_W, CUBE } from "./skyline.data";
 
-/** Runs the loop only while the footer is on screen (CSS reads [data-in]). */
+/**
+ * Runs the loop only while the footer is on screen (CSS reads [data-in]), and
+ * reports when the drawing itself is properly in frame ([data-scene-in]) so the
+ * masthead can step aside instead of sitting on top of the yard.
+ */
 export function useRevealPause(root: RefObject<HTMLElement | null>) {
   useEffect(() => {
     const el = root.current;
     if (!el) return;
-    const io = new IntersectionObserver(
+
+    const loop = new IntersectionObserver(
       (entries) => {
-        const e = entries[0];
-        if (!e) return;
-        el.dataset.in = e.isIntersecting ? "true" : "false";
+        const entry = entries[0];
+        if (!entry) return;
+        el.dataset.in = entry.isIntersecting ? "true" : "false";
       },
-      { threshold: 0.25 },
+      { threshold: 0.15 },
     );
-    io.observe(el);
-    return () => io.disconnect();
+    loop.observe(el);
+
+    const scene = new IntersectionObserver(
+      (entries) => {
+        el.dataset.sceneIn = entries.some((e) => e.isIntersecting) ? "true" : "false";
+      },
+      { threshold: 0.55 },
+    );
+    el.querySelectorAll("[data-scene]").forEach((s) => scene.observe(s));
+
+    return () => {
+      loop.disconnect();
+      scene.disconnect();
+    };
   }, [root]);
 }
 
-/** The cube's pupils follow the cursor. Fine pointers only, never under reduced motion. */
-export function usePupils(root: RefObject<HTMLElement | null>, sky: RefObject<SVGSVGElement | null>) {
+/**
+ * The cube's pupils follow the pointer. Whichever composition is on screen is
+ * asked where its eyes are; fine pointers only, never under reduced motion.
+ */
+export function usePupils(root: RefObject<HTMLElement | null>) {
   useEffect(() => {
     const el = root.current;
-    const svg = sky.current;
-    if (!el || !svg) return;
+    if (!el) return;
     if (!matchMedia("(pointer: fine)").matches) return;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
     let raf = 0;
     const onMove = (ev: PointerEvent) => {
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(() => {
+        const svg = Array.from(el.querySelectorAll<SVGSVGElement>("[data-scene]")).find(
+          (s) => s.getBoundingClientRect().width > 0,
+        );
+        if (!svg) return;
+
         const r = svg.getBoundingClientRect();
-        const sc = Math.min(r.width / VB_W, r.height / VB_H); // matches preserveAspectRatio "meet"
-        const cx = r.left + r.width / 2 + (CUBE.x - VB_W / 2) * sc;
-        const cy = r.bottom - (VB_H - (CUBE.baseY - CUBE.size + 6)) * sc; // eye height
+        const vbx = Number(svg.dataset.vbx);
+        const vby = Number(svg.dataset.vby);
+        const vbw = Number(svg.dataset.vbw);
+        const vbh = Number(svg.dataset.vbh);
+        const eyeX = Number(svg.dataset.eyeX);
+        const eyeY = Number(svg.dataset.eyeY);
+        if (!vbw || !vbh) return;
+
+        const sc = r.width / vbw; // the svg is laid out at exactly its view's ratio
+        const cx = r.left + (eyeX - vbx) * sc;
+        const cy = r.top + (eyeY - vby) * sc;
         const dx = ev.clientX - cx;
         const dy = ev.clientY - cy;
         const m = Math.hypot(dx, dy) || 1;
@@ -43,36 +75,11 @@ export function usePupils(root: RefObject<HTMLElement | null>, sky: RefObject<SV
         el.style.setProperty("--ey", `${(dy / m) * reach}px`);
       });
     };
+
     addEventListener("pointermove", onMove, { passive: true });
     return () => {
       removeEventListener("pointermove", onMove);
       cancelAnimationFrame(raf);
     };
-  }, [root, sky]);
-}
-
-/** Scales the wordmark so it spans the ground's content width edge to edge, and crops its descender line. */
-export function useFitWordmark(wm: RefObject<HTMLElement | null>, clip: RefObject<HTMLElement | null>) {
-  useEffect(() => {
-    const word = wm.current;
-    const crop = clip.current;
-    const ground = crop?.parentElement;
-    if (!word || !crop || !ground) return;
-    const fit = () => {
-      const cs = getComputedStyle(ground);
-      const avail = ground.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-      word.style.fontSize = "100px";
-      const base = word.getBoundingClientRect().width;
-      if (!base) return;
-      const fs = (100 * avail * 1.02) / base;
-      word.style.fontSize = `${fs}px`;
-      word.style.marginLeft = `${-fs * 0.02}px`;
-      crop.style.height = `${fs * 0.7}px`;
-    };
-    fit();
-    const ro = new ResizeObserver(fit);
-    ro.observe(ground);
-    document.fonts?.ready.then(fit);
-    return () => ro.disconnect();
-  }, [wm, clip]);
+  }, [root]);
 }

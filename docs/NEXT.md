@@ -240,3 +240,20 @@ Credit costs and pack prices, currency, free-tier limits, analytics, AI data-use
 - `config/pricing.ts` is TODO_OWNER. The landing labels prices provisional; they must not go live before the owner signs them off.
 - `APP_URL` is `/app` until the app origin exists, so CTAs currently point at a 404.
 - Try-it was not click-test-driven; verify drag/propose/accept/reset before calling the page done.
+
+## Footer (Direction A)
+
+- The footer scene is rebuilt as a still shipping yard with one moving crate:
+  dashed slot (drawn) -> dashed proposal (crossed out) -> solid commit -> lifted
+  and shipped to the bay over the call to action. One loop, 11s; the plate
+  caption, the stage track and the crane read the same clock.
+- Three compositions: full yard (>=64rem), camera crop of the same yard
+  (48-64rem), phone vignette (<48rem). The yard is never scaled below the size
+  where its labels vanish.
+- The masthead retracts while the yard is in frame (`html:has(footer[data-scene-in])`),
+  so the sticky header never sits on the drawing. Older browsers without
+  `:has()` simply keep the header; the scene reserves its own sky band.
+- Open: the footer links to `/privacy` and `/terms`, and neither route exists in
+  `apps/app` yet; both land on NotFound. Do not ship the links before the pages.
+- Open: mode=create on `/signin` is not honoured yet; the footer CTA opens the
+  plain sign-in form.

@@ -58,7 +58,7 @@
   --sheet: #FFFFFF; --panel: #F1F1EE; --panel-2: #E7E7E4;
   --band: #0B0B0C; --band-2: #151518;
   /* Footer scene (landing/Footer): ink shapes on paper in light theme. */
-  --footer-ink: #0B0B0C; --footer-paper: #F4F4F1;
+  --footer-ink: #000000; --footer-paper: #FFFFFF;
   --band-ink: #F7F7F4; --band-ink-2: #A9A9A6; --band-mute: #6E6E72;
   --band-line: rgb(255 255 255 / .16);
   --mute: #B9B9B6; --mute-soft: #D6D6D3;
@@ -96,7 +96,7 @@
   --sheet: #000000; --panel: #202023; --panel-2: #2A2A2E;
   --band: #000000; --band-2: #141417;
   /* Footer scene inverts with the theme so the skyline stays visible. */
-  --footer-ink: #F4F4F1; --footer-paper: #141416;
+  --footer-ink: #FFFFFF; --footer-paper: #000000;
   --mute: #55555A; --mute-soft: #3D3D42;
   --grain: rgb(255 255 255 / .04); --halo: rgb(255 255 255 / .10);
   --line-soft: rgb(255 255 255 / .10);

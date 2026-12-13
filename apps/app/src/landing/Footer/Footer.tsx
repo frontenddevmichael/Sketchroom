@@ -1,16 +1,16 @@
 import { useRef, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
+import { Logo } from "@sketchroom/ui";
 import styles from "./Footer.module.css";
 import { Skyline } from "./Skyline";
 import { usePupils, useRevealPause } from "./hooks";
-import { Logo } from "@sketchroom/ui";
-import { HOOK_DROP, SLOT_1, SLOT_2, TROLLEY_EXIT, TROLLEY_HOME, LOOP_SECONDS } from "./skyline.data";
+import { BEATS, LAYOUTS, LOOP_SECONDS } from "./skyline.data";
 
 export type FooterLink = { label: string; href: string };
 
 const DEFAULT_LINKS: FooterLink[] = [
-  { label: "How it works", href: "#story" },
-  { label: "Pricing", href: "#pricing" },
+  { label: "How it works", href: "#method" },
+  { label: "Pricing", href: "/credits" },
   { label: "Questions", href: "#questions" },
   { label: "Sign in", href: "/signin?next=%2F" },
   { label: "Privacy", href: "/privacy" },
@@ -19,74 +19,86 @@ const DEFAULT_LINKS: FooterLink[] = [
 
 const STAGES = ["Sketch", "Propose", "Commit", "Ship"] as const;
 
-/** Scene geometry handed to the CSS keyframes, so no coordinate is written twice. */
-const sceneVars = {
-  "--T": `${LOOP_SECONDS}s`,
-  "--s1x": `${SLOT_1.x}px`, "--s1y": `${SLOT_1.y}px`, "--s1w": `${SLOT_1.w}px`, "--s1h": `${SLOT_1.h}px`,
-  "--s2x": `${SLOT_2.x}px`, "--s2y": `${SLOT_2.y}px`, "--s2w": `${SLOT_2.w}px`, "--s2h": `${SLOT_2.h}px`,
-  "--drop": `${HOOK_DROP}px`,
-  "--t-home": `${TROLLEY_HOME}px`,
-  "--t-out": `${TROLLEY_EXIT}px`,
-} as CSSProperties;
+const cx = (...c: (string | false | undefined)[]) => c.filter(Boolean).join(" ");
 
 export function Footer({ links = DEFAULT_LINKS }: { links?: FooterLink[] }) {
   const root = useRef<HTMLElement>(null);
-  const sky = useRef<SVGSVGElement>(null);
+  const wide = useRef<SVGSVGElement>(null);
+  const medium = useRef<SVGSVGElement>(null);
+  const compact = useRef<SVGSVGElement>(null);
   useRevealPause(root);
-  usePupils(root, sky);
+  usePupils(root);
 
   const year = new Date().getFullYear();
   const a = styles.anim;
 
   return (
-    <footer ref={root} className={styles.footer} data-in="false" style={sceneVars}>
-      <Skyline svgRef={sky} />
+    <footer
+      ref={root}
+      className={styles.footer}
+      data-in="false"
+      data-scene-in="false"
+      style={{ "--T": `${LOOP_SECONDS}s` } as CSSProperties}
+    >
+      <div className={styles.scene}>
+        <Skyline layout={LAYOUTS.wide} id="wide" svgRef={wide} className={styles.sceneWide} />
+        <Skyline
+          layout={LAYOUTS.wide}
+          id="mid"
+          svgRef={medium}
+          className={styles.sceneMedium}
+          view={[150, 0, 900, 300]}
+        />
+        <Skyline layout={LAYOUTS.compact} id="compact" svgRef={compact} className={styles.sceneCompact} />
+      </div>
 
       <div className={styles.ground}>
+        <p className={styles.caption}>
+          <span className={styles.fig}>Fig. 001</span>
+          <span className={styles.beats} aria-hidden="true">
+            {BEATS.map((beat, i) => (
+              <span key={beat.at} className={cx(styles.beat, styles[`beat${i + 1}`], a)}>
+                {beat.text}
+              </span>
+            ))}
+          </span>
+          <span className={styles.rev}>Revision 001</span>
+        </p>
+        <span className={styles.srOnly}>
+          A crate is sketched, proposed by the copilot, rejected, then committed and shipped to the call to
+          action below.
+        </span>
+
         <div className={styles.grid}>
           <nav aria-label="Footer">
-            <h2 className={styles.heading}>Sketchroom</h2>
-            <div className={styles.rail}>
-              <ul className={styles.tags}>
-                {links.map((l) =>
-                  l.href.startsWith("#") ? (
-                    <li key={l.href}>
-                      <a href={l.href}>{l.label}</a>
-                    </li>
-                  ) : (
-                    <li key={l.href}>
-                      <Link to={l.href}>{l.label}</Link>
-                    </li>
-                  ),
-                )}
-              </ul>
-            </div>
+            <ul className={styles.tags}>
+              {links.map((l) => (
+                <li key={l.href}>
+                  {l.href.startsWith("#") ? <a href={l.href}>{l.label}</a> : <Link to={l.href}>{l.label}</Link>}
+                </li>
+              ))}
+            </ul>
           </nav>
 
           <div className={styles.cta}>
             <p className={styles.ask}>Plan it together before you build it.</p>
             <div className={styles.belt} aria-hidden="true">
-              <i className={`${styles.mini} ${a}`} />
+              <i className={cx(styles.mini, a)} />
             </div>
-            <Link className={`${styles.button} ${a}`} to="/signin?mode=create&next=%2F">
+            <Link className={cx(styles.button, a)} to="/signin?mode=create&next=%2F">
               Start sketching
             </Link>
           </div>
 
-          <p className={`${styles.stamp} ${a}`}>
-            <b>
-              <span className={`${styles.sProp} ${a}`}>Proposed</span>
-              <span className={`${styles.sDone} ${a}`}>Committed</span>
-            </b>
-            <span>&copy; {year} Sketchroom</span>
-            <span>Revision 001</span>
-          </p>
+          <p className={styles.colophon}>&copy; {year} Sketchroom</p>
         </div>
 
         <div className={styles.track} aria-hidden="true">
-          <i className={`${styles.mk} ${a}`} />
-          {STAGES.map((s, i) => (
-            <span key={s} className={`${styles.st} ${styles[`st${i + 1}` as "st1"]} ${a}`}>{s}</span>
+          <i className={cx(styles.mk, a)} />
+          {STAGES.map((stage, i) => (
+            <span key={stage} className={cx(styles.st, styles[`st${i + 1}`], a)}>
+              {stage}
+            </span>
           ))}
         </div>
 
