@@ -1,0 +1,260 @@
+/* The skyline is the product's own surface, standing up: towers built from
+   blocks, each floor a rule, each tower a type. Nothing travels. The scene
+   tells the story in line weight only: dashed towers are a proposal, the ink
+   sweeps left to right until every tower is solid, one block fills (decided),
+   presence arcs breathe, then the ink drains and the proposal returns.
+
+   All four layer types share one clock (--T) and the same percentages:
+   0-14 proposed, 14-26 commit wave (+ per-tower stagger), 26-82 held,
+   82-94 drained. Retime every keyframe together. */
+
+.scene {
+  position: relative;
+  background: var(--sheet);
+  color: var(--ink);
+  --u: clamp(9px, 1.1vw, 13px);
+  padding-block-start: calc(var(--u) * 6);
+}
+
+.row {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  border-block-end: var(--stroke) solid var(--ink);
+}
+
+.tower {
+  position: relative;
+  flex: var(--w) 1 0;
+  min-inline-size: 0;
+  block-size: calc(var(--u) * var(--h));
+  border: var(--stroke-ghost) dashed var(--ink);
+  border-block-end: 0;
+  border-start-start-radius: var(--r-2);
+  border-start-end-radius: var(--r-2);
+  background: var(--sheet);
+}
+
+/* the committed layer: a solid outline on paper, wiped up from the ground */
+.ink {
+  position: absolute;
+  inset: -1px -1px 0;
+  z-index: 1;
+  border: var(--stroke) solid var(--ink);
+  border-block-end: 0;
+  border-start-start-radius: inherit;
+  border-start-end-radius: inherit;
+  background: var(--sheet);
+  clip-path: inset(100% 0 0 0);
+  animation: commit var(--T) linear infinite;
+  animation-delay: calc(var(--i) * 0.18s);
+}
+
+/* the decided layer: a filled block has no floors, no outline, no detail */
+.fill {
+  position: absolute;
+  inset: -1px -1px 0;
+  z-index: 2;
+  border-start-start-radius: inherit;
+  border-start-end-radius: inherit;
+  background: var(--ink);
+  clip-path: inset(100% 0 0 0);
+  animation: decide var(--T) linear infinite;
+  animation-delay: calc(var(--i) * 0.18s);
+}
+
+.floors {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  grid-auto-rows: 1fr;
+  padding-block-start: calc(var(--u) * 1.9);
+  padding-inline: var(--sp-2);
+}
+
+/* a filled block has no floors: decided is solid */
+.tower[data-fill="true"] .floors {
+  animation: floorsFade var(--T) linear infinite;
+  animation-delay: calc(var(--i) * 0.18s);
+}
+
+.floor {
+  border-block-end: var(--stroke-ghost) solid var(--hair);
+}
+
+.floor:last-child {
+  border-block-end: 0;
+}
+
+.tag {
+  position: absolute;
+  inset-block-start: var(--sp-2);
+  inset-inline: var(--sp-2);
+  z-index: 4;
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: var(--fs-tag);
+  line-height: 1;
+  letter-spacing: var(--track-eyebrow);
+  text-transform: uppercase;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--ink-2);
+}
+
+/* a filled block carries its label in paper */
+.tower[data-fill="true"] .tag {
+  animation: tagInk var(--T) linear infinite;
+  animation-delay: calc(var(--i) * 0.18s);
+}
+
+/* a setback: a narrower box on the tower's shoulders */
+.crown {
+  position: absolute;
+  inset-block-end: 100%;
+  inset-inline-start: var(--ca);
+  inset-inline-end: var(--cb);
+  inline-size: calc(var(--cw) * 100%);
+  block-size: calc(var(--ch) * var(--u));
+  border: var(--stroke-ghost) dashed var(--ink);
+  border-block-end: 0;
+  border-start-start-radius: var(--r-2);
+  border-start-end-radius: var(--r-2);
+  background: var(--sheet);
+}
+
+.antenna {
+  position: absolute;
+  inset-block-end: 100%;
+  inset-inline-start: 50%;
+  inline-size: var(--stroke-ghost);
+  block-size: calc(var(--u) * 2);
+  background: var(--ink);
+}
+
+/* Presence: the only thing that is alive in the grammar. */
+.presence {
+  position: absolute;
+  inset-block-start: var(--sp-2);
+  inset-inline-end: var(--sp-2);
+  z-index: 5;
+  color: var(--ink);
+  animation: presence 3.4s var(--ease-out) infinite;
+  animation-delay: var(--p, 0s);
+}
+
+@keyframes commit {
+  0%,
+  14% {
+    clip-path: inset(100% 0 0 0);
+  }
+  26%,
+  82% {
+    clip-path: inset(0 0 0 0);
+  }
+  94%,
+  100% {
+    clip-path: inset(100% 0 0 0);
+  }
+}
+
+@keyframes decide {
+  0%,
+  30% {
+    clip-path: inset(100% 0 0 0);
+  }
+  38%,
+  84% {
+    clip-path: inset(0 0 0 0);
+  }
+  94%,
+  100% {
+    clip-path: inset(100% 0 0 0);
+  }
+}
+
+@keyframes floorsFade {
+  0%,
+  30% {
+    opacity: 1;
+  }
+  36%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes tagInk {
+  0%,
+  32% {
+    color: var(--ink-2);
+  }
+  38%,
+  100% {
+    color: var(--on-ink);
+  }
+}
+
+@keyframes presence {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: translate3d(0, 2px, 0);
+  }
+  50% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ink,
+  .fill,
+  .floors,
+  .tag,
+  .presence {
+    animation: none;
+  }
+  .ink,
+  .fill {
+    clip-path: none;
+  }
+  .floors {
+    opacity: 1;
+  }
+  .tower[data-fill="true"] .floors {
+    opacity: 0;
+  }
+  .tower[data-fill="true"] .tag {
+    color: var(--on-ink);
+  }
+  .presence {
+    opacity: 0.8;
+  }
+}
+
+/* Which towers a composition keeps: the skyline is cropped, never scaled
+   below the size where a floor rule still reads. */
+.tower[data-tier="2"],
+.tower[data-tier="3"] {
+  display: none;
+}
+
+@media (min-width: 48rem) {
+  .tower[data-tier="2"] {
+    display: block;
+  }
+}
+
+@media (min-width: 64rem) {
+  .tower[data-tier="3"] {
+    display: block;
+  }
+}
+
+@media (max-width: 47.999rem) {
+  .tag {
+    display: none;
+  }
+}

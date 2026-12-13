@@ -1,14 +1,10 @@
 /* ==========================================================================
-   Footer — the bottom of the drawing sheet: one ruled title block.
+   Footer — the skyline, then the sheet's closing ground.
 
-   A finished drawing ends with a title block and a legend, not an
-   illustration: cells separated by hairlines, the sheet's heavy bottom rule,
-   the wordmark set flush on the edge. The legend prints the grammar the
-   product runs on (dashed proposed, solid committed, filled decided, arcs
-   live), so the footer states the system instead of miming it.
-
-   Line weight is state: the closing rule is heavy, every cell rule is a
-   hairline, and hover thickens only the thing under the cursor.
+   The scene above holds the story (see Skyline.module.css). This file is the
+   quiet part: a figure caption for the drawing, the link index, the one ask,
+   and the wordmark set on the bottom edge. No rules compete with the skyline's
+   ground line; only the wordmark gets one, because it needs a base.
    ========================================================================== */
 
 .footer {
@@ -16,55 +12,134 @@
   background: var(--sheet);
   color: var(--ink);
   font-family: var(--font-sans);
-  border-block-start: var(--stroke-bold) solid var(--ink);
+  border-block-start: var(--stroke-ghost) solid var(--hair);
 }
 
-/* ---------------- upper row: index | the ask ---------------- */
-.top {
-  display: grid;
-  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-  border-block-end: var(--stroke-ghost) solid var(--hair);
-}
-
-.index {
-  padding-block: var(--sp-8);
-  padding-inline: var(--gutter) var(--sp-12);
-}
-
-.entries {
-  display: grid;
-  grid-auto-flow: column;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-rows: repeat(3, auto);
-  gap: var(--sp-3) var(--sp-12);
+/* ---------------- figure caption ---------------- */
+.caption {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-4);
   margin: 0;
-  padding: 0;
-  list-style: none;
+  padding: var(--sp-3) var(--gutter);
+  font-family: var(--font-mono);
+  font-size: var(--fs-tag);
+  letter-spacing: var(--track-eyebrow);
+  text-transform: uppercase;
+  color: var(--ink-2);
 }
 
-/* Wide sheets read the index across three columns: 01-02, 03-04, 05-06. */
-@media (min-width: 64.0625rem) {
-  .entries {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-template-rows: repeat(2, auto);
+.fig,
+.rev {
+  flex: none;
+}
+
+.beats {
+  display: grid;
+  flex: 1;
+  justify-items: center;
+}
+
+.beat {
+  grid-area: 1 / 1;
+  opacity: 0;
+  animation-duration: var(--T);
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.beat0 {
+  animation-name: beat0;
+}
+.beat1 {
+  animation-name: beat1;
+}
+.beat2 {
+  animation-name: beat2;
+}
+.beat3 {
+  animation-name: beat3;
+}
+
+@keyframes beat0 {
+  0%,
+  18% {
+    opacity: 1;
+  }
+  22%,
+  92% {
+    opacity: 0;
+  }
+  96%,
+  100% {
+    opacity: 1;
   }
 }
 
-.entry {
-  display: flex;
-  align-items: baseline;
-  gap: var(--sp-3);
-  min-height: var(--sp-6);
+@keyframes beat1 {
+  0%,
+  20% {
+    opacity: 0;
+  }
+  24%,
+  44% {
+    opacity: 1;
+  }
+  48%,
+  100% {
+    opacity: 0;
+  }
 }
 
-.num {
-  flex: none;
-  font-family: var(--font-mono);
-  font-size: var(--fs-tag);
-  font-variant-numeric: tabular-nums;
-  letter-spacing: var(--track-eyebrow);
-  color: var(--ink-2);
-  transition: color var(--t-fast) var(--ease-out);
+@keyframes beat2 {
+  0%,
+  46% {
+    opacity: 0;
+  }
+  50%,
+  80% {
+    opacity: 1;
+  }
+  84%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes beat3 {
+  0%,
+  80% {
+    opacity: 0;
+  }
+  84%,
+  92% {
+    opacity: 1;
+  }
+  96%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* ---------------- ground: index | the ask ---------------- */
+.ground {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  align-items: start;
+  gap: var(--sp-8);
+  padding: var(--sp-6) var(--gutter) var(--sp-8);
+}
+
+.linkList {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(3, auto);
+  grid-auto-flow: column;
+  gap: var(--sp-3) var(--sp-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .link {
@@ -74,16 +149,9 @@
   text-decoration: none;
   text-underline-offset: var(--sp-1);
   text-decoration-thickness: var(--stroke);
-  transition: text-decoration-color var(--t-fast) var(--ease-out);
 }
 
-.entry:hover .num,
-.entry:focus-within .num {
-  color: var(--ink);
-}
-
-.entry:hover .link,
-.entry:focus-within .link {
+.link:hover {
   text-decoration: underline;
   text-decoration-color: var(--ink);
 }
@@ -95,21 +163,25 @@
   border-radius: var(--r-1);
 }
 
-/* ---------------- the ask ---------------- */
+.colophon {
+  margin: var(--sp-6) 0 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-tag);
+  letter-spacing: var(--track-eyebrow);
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
 .ask {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  justify-content: center;
-  gap: var(--sp-6);
-  padding-block: var(--sp-8);
-  padding-inline: var(--sp-12) var(--gutter);
-  border-inline-start: var(--stroke-ghost) solid var(--hair);
+  gap: var(--sp-4);
 }
 
 .askLine {
   margin: 0;
-  max-width: 24ch;
+  max-width: 22ch;
   font-size: var(--fs-h3);
   font-weight: var(--fw-display);
   letter-spacing: var(--track-h);
@@ -128,9 +200,7 @@
   font-size: var(--fs-body);
   font-weight: var(--fw-ui);
   text-decoration: none;
-  transition:
-    transform var(--t-fast) var(--ease-out),
-    background-color var(--t-fast) var(--ease-out);
+  transition: transform var(--t-fast) var(--ease-out);
 }
 
 .action svg {
@@ -141,111 +211,11 @@
   transform: translateX(2px);
 }
 
-/* ---------------- lower row: legend | drawing meta ---------------- */
-.bottom {
-  display: grid;
-  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-  border-block-end: var(--stroke-ghost) solid var(--hair);
-}
-
-.legend {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: var(--sp-4);
-  padding-block: var(--sp-6);
-  padding-inline: var(--gutter) var(--sp-12);
-}
-
-.label {
-  margin: 0;
-  font-family: var(--font-mono);
-  font-size: var(--fs-tag);
-  letter-spacing: var(--track-eyebrow);
-  text-transform: uppercase;
-  color: var(--ink-2);
-}
-
-.keys {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sp-4) var(--sp-8);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.key {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-3);
-  font-size: var(--fs-sm);
-  color: var(--ink-2);
-}
-
-.keyMark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  inline-size: var(--sp-8);
-  block-size: var(--sp-6);
-  color: var(--ink);
-}
-
-.keyMark svg {
-  display: block;
-}
-
-.keyName {
-  white-space: nowrap;
-}
-
-.meta {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-content: stretch;
-  margin: 0;
-  padding: 0;
-  padding-inline-start: var(--sp-8);
-  border-inline-start: var(--stroke-ghost) solid var(--hair);
-}
-
-.meta > div {
-  display: grid;
-  align-content: center;
-  gap: var(--sp-1);
-  padding-block: var(--sp-4);
-  padding-inline-end: var(--sp-4);
-}
-
-.meta > div:nth-child(even) {
-  padding-inline-start: var(--sp-6);
-  border-inline-start: var(--stroke-ghost) solid var(--hair);
-}
-
-.meta > div:nth-child(n + 3) {
-  border-block-start: var(--stroke-ghost) solid var(--hair);
-}
-
-.meta dt {
-  font-family: var(--font-mono);
-  font-size: var(--fs-tag);
-  letter-spacing: var(--track-eyebrow);
-  text-transform: uppercase;
-  color: var(--ink-2);
-}
-
-.meta dd {
-  margin: 0;
-  font-family: var(--font-mono);
-  font-size: var(--fs-sm);
-  color: var(--ink);
-}
-
 /* ---------------- the wordmark, set on the sheet's edge ---------------- */
 .wordmarkClip {
-  margin-block-start: var(--sp-6);
-  padding-inline: var(--gutter);
+  margin-block-start: var(--sp-2);
+  padding: var(--sp-6) var(--gutter) 0;
+  border-block-start: var(--stroke-ghost) solid var(--hair);
 }
 
 /* The wordmark's viewBox carries 13.6 units of empty descender slack. Crop it
@@ -270,86 +240,33 @@
   height: auto;
 }
 
-/* Presence is the only thing in the grammar that is alive. */
-@media (prefers-reduced-motion: no-preference) {
-  .key:last-child .keyMark {
-    animation: presence 3.2s var(--ease-out) infinite;
+/* ---------------- composition ---------------- */
+@media (max-width: 63.999rem) {
+  .ground {
+    gap: var(--sp-6);
   }
 }
 
-@keyframes presence {
-  0%,
-  100% {
-    opacity: 0.5;
-  }
-  50% {
-    opacity: 1;
-  }
-}
-
-/* ---------------- tablet: same block, tighter gutters ---------------- */
-@media (max-width: 64rem) {
-  .index,
-  .ask {
-    padding-block: var(--sp-6);
-  }
-  .index {
-    padding-inline: var(--gutter) var(--sp-8);
-  }
-  .ask {
-    padding-inline: var(--sp-8) var(--gutter);
-    gap: var(--sp-4);
-  }
-  .entries {
-    gap: var(--sp-3) var(--sp-6);
-  }
-  .legend {
-    padding-inline: var(--gutter) var(--sp-8);
-  }
-  .meta {
-    padding-inline-start: var(--sp-4);
-  }
-  .meta > div {
-    padding-inline-end: var(--sp-3);
-  }
-  .meta > div:nth-child(even) {
-    padding-inline-start: var(--sp-4);
-  }
-  .askLine {
-    font-size: var(--fs-h3);
-  }
-}
-
-/* ---------------- phone: one column, rules become horizontal ---------------- */
-@media (max-width: 48rem) {
-  .top,
-  .bottom {
+@media (max-width: 47.999rem) {
+  .ground {
     grid-template-columns: minmax(0, 1fr);
+    gap: var(--sp-6);
   }
-  .ask {
-    border-inline-start: 0;
-    border-block-start: var(--stroke-ghost) solid var(--hair);
-    padding-inline: var(--gutter);
-  }
-  .askLine {
-    font-size: var(--fs-h3);
-  }
-  .legend {
-    padding-inline: var(--gutter);
-  }
-  .meta {
-    padding-inline-start: 0;
-    border-inline-start: 0;
-    border-block-start: var(--stroke-ghost) solid var(--hair);
-  }
-  .meta > div {
-    padding-inline: var(--gutter) var(--sp-3);
-  }
-  .meta > div:nth-child(even) {
-    padding-inline-start: var(--sp-3);
+  .caption {
+    padding-block: var(--sp-2);
   }
   .wordmarkClip {
-    margin-block-start: var(--sp-4);
+    padding-block-start: var(--sp-4);
+  }
+}
+
+/* reduced motion: the skyline is held committed, so the caption says so */
+@media (prefers-reduced-motion: reduce) {
+  .beat {
+    animation: none;
+  }
+  .beat2 {
+    opacity: 1;
   }
 }
 

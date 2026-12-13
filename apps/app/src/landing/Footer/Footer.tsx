@@ -1,7 +1,10 @@
+import type { CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { Logo } from "@sketchroom/ui";
 import styles from "./Footer.module.css";
+import { Skyline } from "./Skyline";
+import { BEATS, LOOP_SECONDS } from "./skyline.data";
 
 export type FooterLink = { label: string; href: string };
 
@@ -14,67 +17,55 @@ const DEFAULT_LINKS: FooterLink[] = [
   { label: "Terms", href: "/terms" },
 ];
 
-const KEYS = [
-  { name: "Proposed", read: "dashed outline", shape: "dashed" },
-  { name: "Committed", read: "solid outline", shape: "solid" },
-  { name: "Decided", read: "filled", shape: "filled" },
-  { name: "Live presence", read: "concentric arcs", shape: "arcs" },
-] as const;
-
-const pad = (n: number) => String(n).padStart(2, "0");
-
-function Key({ shape }: { shape: (typeof KEYS)[number]["shape"] }) {
-  return (
-    <svg width="28" height="18" viewBox="0 0 28 18" aria-hidden="true" focusable="false">
-      {shape === "arcs" ? (
-        <g fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
-          <path d="M1 11a6 6 0 0 1 6 6" />
-          <path d="M1 6a11 11 0 0 1 11 11" />
-          <path d="M1 1a16 16 0 0 1 16 16" />
-        </g>
-      ) : (
-        <rect
-          x="1"
-          y="1"
-          width="26"
-          height="16"
-          rx="2"
-          fill={shape === "filled" ? "currentColor" : "none"}
-          stroke="currentColor"
-          strokeWidth="1.5"
-          strokeDasharray={shape === "dashed" ? "4 3" : undefined}
-        />
-      )}
-    </svg>
-  );
-}
+const cx = (...c: (string | false | undefined)[]) => c.filter(Boolean).join(" ");
 
 export function Footer({ links = DEFAULT_LINKS }: { links?: FooterLink[] }) {
   const year = new Date().getFullYear();
+  const revision = typeof __BUILD_REV__ === "string" ? __BUILD_REV__ : "dev";
 
   return (
-    <footer className={styles.footer}>
-      <div className={styles.top}>
-        <nav className={styles.index} aria-label="Footer">
-          <ol className={styles.entries} role="list">
-            {links.map((l, i) => (
-              <li key={l.href} className={styles.entry}>
-                <span className={styles.num} aria-hidden="true">
-                  {pad(i + 1)}
-                </span>
-                {l.href.startsWith("#") ? (
-                  <a className={styles.link} href={l.href}>
-                    {l.label}
-                  </a>
-                ) : (
-                  <Link className={styles.link} to={l.href}>
-                    {l.label}
-                  </Link>
-                )}
-              </li>
-            ))}
-          </ol>
-        </nav>
+    <footer className={styles.footer} style={{ "--T": `${LOOP_SECONDS}s` } as CSSProperties}>
+      <Skyline />
+
+      <p className={styles.caption}>
+        <span className={styles.fig}>Fig. 002</span>
+        <span className={styles.beats} aria-hidden="true">
+          {BEATS.map((beat, i) => (
+            <span key={beat.word} className={cx(styles.beat, styles[`beat${i}`])}>
+              {beat.word}
+            </span>
+          ))}
+        </span>
+        <span className={styles.rev}>Rev {revision}</span>
+      </p>
+      <span className={styles.srOnly}>
+        A skyline drawn as a diagram, one tower per block type. The copilot proposes the whole plan in
+        dashed lines; a person commits it, the ink runs across every tower, one block is filled to mark
+        it decided, and presence arcs show who is in the room. The plan reopens and the proposal
+        returns.
+      </span>
+
+      <div className={styles.ground}>
+        <div className={styles.index}>
+          <nav aria-label="Footer">
+            <ul className={styles.linkList} role="list">
+              {links.map((l) => (
+                <li key={l.href}>
+                  {l.href.startsWith("#") ? (
+                    <a className={styles.link} href={l.href}>
+                      {l.label}
+                    </a>
+                  ) : (
+                    <Link className={styles.link} to={l.href}>
+                      {l.label}
+                    </Link>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <p className={styles.colophon}>&copy; {year} Sketchroom</p>
+        </div>
 
         <div className={styles.ask}>
           <p className={styles.askLine}>Plan it together before you build it.</p>
@@ -85,46 +76,8 @@ export function Footer({ links = DEFAULT_LINKS }: { links?: FooterLink[] }) {
         </div>
       </div>
 
-      <div className={styles.bottom}>
-        <section className={styles.legend} aria-labelledby="footer-legend">
-          <p className={styles.label} id="footer-legend">
-            Legend
-          </p>
-          <ul className={styles.keys} role="list">
-            {KEYS.map((k) => (
-              <li key={k.name} className={styles.key}>
-                <span className={styles.keyMark} aria-hidden="true">
-                  <Key shape={k.shape} />
-                </span>
-                <span className={styles.srOnly}>{k.read}: </span>
-                <span className={styles.keyName}>{k.name}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <dl className={styles.meta}>
-          <div>
-            <dt>Drawing</dt>
-            <dd>SR-001</dd>
-          </div>
-          <div>
-            <dt>Scale</dt>
-            <dd>1:1</dd>
-          </div>
-          <div>
-            <dt>Revision</dt>
-            <dd>{typeof __BUILD_REV__ === "string" ? __BUILD_REV__ : "dev"}</dd>
-          </div>
-          <div>
-            <dt>Copyright</dt>
-            <dd>{year} Sketchroom</dd>
-          </div>
-        </dl>
-      </div>
-
-      <div className={styles.wordmarkClip} aria-hidden="true">
-        <span className={styles.wordmarkLogo}>
+      <div className={styles.wordmarkClip}>
+        <span className={styles.wordmarkLogo} aria-hidden="true">
           <Logo variant="wordmark" size="lg" />
         </span>
       </div>

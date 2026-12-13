@@ -241,25 +241,29 @@ Credit costs and pack prices, currency, free-tier limits, analytics, AI data-use
 - `APP_URL` is `/app` until the app origin exists, so CTAs currently point at a 404.
 - Try-it was not click-test-driven; verify drag/propose/accept/reset before calling the page done.
 
-## Footer (title block)
+## Footer (skyline)
 
-- The scene is gone. The footer is now the bottom of the drawing sheet: one
-  full-bleed ruled title block, then the wordmark set on the sheet edge.
-  Rows: index + the single ask; legend + drawing meta. Heavy rule on top,
-  hairlines between cells — line weight is state, at rest.
-- The legend prints the grammar instead of illustrating it: dashed = proposed,
-  solid = committed, filled = decided, arcs = live presence (the arcs breathe;
-  everything else is still and only hover changes weight).
-- Meta states facts, not labels: `Revision` is the short commit the bundle was
-  built from (`__BUILD_REV__` injected in `apps/app/vite.config.ts`, `dev`
-  outside a checkout); `Drawing SR-001`, `Scale 1:1`, `Copyright <year>`.
-- Three compositions: 3-column index at >=64rem, 2-column at 48-64rem,
-  single column below. Wordmark crop is `237.4 / 33.6` of its viewBox on the
-  inner block, so the air under the baseline scales with the mark, not with
-  the viewport padding.
-- Removed with the scene: the masthead retraction rule, `useRevealPause`,
-  `usePupils`, and the `--footer-ink` / `--footer-paper` tokens. The footer
-  now paints in `--sheet` / `--ink`, so it inverts with the theme for free.
+- The scene is a diagram standing up: a full-bleed row of towers, one per block
+  type, each built from floors (hairline rules) with a type tag. Crowns and
+  antennas break the silhouette so the row reads as a city, not a chart.
+- The story is line weight only. Dashed = the copilot's proposal; the ink
+  sweeps left to right (per-tower 0.18s stagger) until every tower is solid =
+  committed; one tower fills black = decided; presence arcs sit on two towers.
+  At the end the ink drains back to dashed (reopened) and the loop restarts.
+- One clock: `--T` (14s, `LOOP_SECONDS`). Scene keyframes, the caption beats
+  and the tower stagger all read it. Retime them together or the caption lies.
+- Deck lives in `skyline.data.ts`; `w` divides the row's width, `h` multiplies
+  the height unit `--u` (`clamp(9px, 1.1vw, 13px)`), `tier` keeps a tower in
+  the 48rem / 64rem compositions. Full bleed at every width, never scaled down.
+- Footer budget: tallest tower + sky (6u) + caption + ground + wordmark stays
+  under one 900px screen (821 at 1920), so the sticky masthead never sits on
+  the skyline at the page bottom.
+- `Revision` is the real commit the bundle was built from (`__BUILD_REV__`
+  injected in `apps/app/vite.config.ts`, `dev` outside a checkout). Caption
+  beats name the actor: "Copilot proposes", "You commit", "Decided",
+  "Reopened".
+- Reduced motion holds the committed frame: solid towers, filled block,
+  caption on "Decided".
 - Open: the footer links to `/privacy` and `/terms`, and neither route exists in
   `apps/app` yet; both land on NotFound. Do not ship the links before the pages.
 - Open: mode=create on `/signin` is not honoured yet; the footer CTA opens the
