@@ -241,18 +241,25 @@ Credit costs and pack prices, currency, free-tier limits, analytics, AI data-use
 - `APP_URL` is `/app` until the app origin exists, so CTAs currently point at a 404.
 - Try-it was not click-test-driven; verify drag/propose/accept/reset before calling the page done.
 
-## Footer (Direction A)
+## Footer (title block)
 
-- The footer scene is rebuilt as a still shipping yard with one moving crate:
-  dashed slot (drawn) -> dashed proposal (crossed out) -> solid commit -> lifted
-  and shipped to the bay over the call to action. One loop, 11s; the plate
-  caption, the stage track and the crane read the same clock.
-- Three compositions: full yard (>=64rem), camera crop of the same yard
-  (48-64rem), phone vignette (<48rem). The yard is never scaled below the size
-  where its labels vanish.
-- The masthead retracts while the yard is in frame (`html:has(footer[data-scene-in])`),
-  so the sticky header never sits on the drawing. Older browsers without
-  `:has()` simply keep the header; the scene reserves its own sky band.
+- The scene is gone. The footer is now the bottom of the drawing sheet: one
+  full-bleed ruled title block, then the wordmark set on the sheet edge.
+  Rows: index + the single ask; legend + drawing meta. Heavy rule on top,
+  hairlines between cells — line weight is state, at rest.
+- The legend prints the grammar instead of illustrating it: dashed = proposed,
+  solid = committed, filled = decided, arcs = live presence (the arcs breathe;
+  everything else is still and only hover changes weight).
+- Meta states facts, not labels: `Revision` is the short commit the bundle was
+  built from (`__BUILD_REV__` injected in `apps/app/vite.config.ts`, `dev`
+  outside a checkout); `Drawing SR-001`, `Scale 1:1`, `Copyright <year>`.
+- Three compositions: 3-column index at >=64rem, 2-column at 48-64rem,
+  single column below. Wordmark crop is `237.4 / 33.6` of its viewBox on the
+  inner block, so the air under the baseline scales with the mark, not with
+  the viewport padding.
+- Removed with the scene: the masthead retraction rule, `useRevealPause`,
+  `usePupils`, and the `--footer-ink` / `--footer-paper` tokens. The footer
+  now paints in `--sheet` / `--ink`, so it inverts with the theme for free.
 - Open: the footer links to `/privacy` and `/terms`, and neither route exists in
   `apps/app` yet; both land on NotFound. Do not ship the links before the pages.
 - Open: mode=create on `/signin` is not honoured yet; the footer CTA opens the

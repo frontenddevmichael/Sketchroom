@@ -1,698 +1,356 @@
 /* ==========================================================================
-   Footer — the shipping yard, then the sheet's closing plate.
+   Footer — the bottom of the drawing sheet: one ruled title block.
 
-   One idea holds the whole thing together: line weight is state. Dashed is
-   proposed, solid is committed, filled is chosen. The yard is still; only the
-   crate that changes state moves, so the eye has one thing to follow.
+   A finished drawing ends with a title block and a legend, not an
+   illustration: cells separated by hairlines, the sheet's heavy bottom rule,
+   the wordmark set flush on the edge. The legend prints the grammar the
+   product runs on (dashed proposed, solid committed, filled decided, arcs
+   live), so the footer states the system instead of miming it.
+
+   Line weight is state: the closing rule is heavy, every cell rule is a
+   hairline, and hover thickens only the thing under the cursor.
    ========================================================================== */
 
 .footer {
-  --f-ink: var(--footer-ink, #0b0b0c);
-  --f-paper: var(--footer-paper, #ffffff);
-  --f-rib: color-mix(in srgb, var(--f-paper) 18%, transparent);
-  --f-soft: color-mix(in srgb, var(--f-paper) 74%, transparent);
-  --f-line: color-mix(in srgb, var(--f-paper) 24%, transparent);
-  --ex: 0px;
-  --ey: 0px;
   position: relative;
-  background: var(--f-paper);
-  color: var(--f-ink);
+  background: var(--sheet);
+  color: var(--ink);
   font-family: var(--font-sans);
+  border-block-start: var(--stroke-bold) solid var(--ink);
 }
 
-/* every animated element shares one loop length (--T, set from TS) */
-.anim {
-  animation-duration: var(--T);
-  animation-iteration-count: infinite;
-  animation-timing-function: linear;
-  animation-fill-mode: both;
-}
-/* run only while on screen */
-.footer[data-in="false"] *,
-.footer[data-in="false"] *::before,
-.footer[data-in="false"] *::after {
-  animation-play-state: paused !important;
-}
-
-/* ---------------- the scene ---------------- */
-.scene {
-  position: relative;
-  background: var(--f-paper);
-}
-.skyline {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-.sceneCompact {
-  display: none;
-}
-.sceneMedium {
-  display: none;
-}
-
-.steel {
-  fill: var(--f-ink);
-}
-.rib {
-  stroke: var(--f-rib);
-  stroke-width: 1.4;
-}
-.lip {
-  stroke: color-mix(in srgb, var(--f-paper) 34%, transparent);
-  stroke-width: 1.2;
-}
-.casting {
-  fill: color-mix(in srgb, var(--f-paper) 38%, var(--f-ink));
-}
-.label {
-  fill: color-mix(in srgb, var(--f-paper) 62%, transparent);
-  font: 500 9px var(--font-mono);
-  letter-spacing: 0.04em;
-}
-.beam {
-  stroke: var(--f-ink);
-  stroke-width: 3;
-}
-
-/* crane */
-.tb {
-  fill: var(--f-ink);
-}
-.tbBar {
-  fill: var(--f-ink);
-  stroke: var(--f-paper);
-  stroke-width: 2;
-}
-.cable {
-  stroke: var(--f-ink);
-  stroke-width: 2;
-}
-.cableHalo {
-  stroke: var(--f-paper);
-  stroke-width: 5;
-}
-.halo {
-  fill: var(--f-paper);
-}
-
-/* states */
-.pen {
-  fill: none;
-  stroke: var(--f-ink);
-  stroke-width: 2;
-}
-.dash {
-  fill: none;
-  stroke: var(--f-ink);
-  stroke-width: 1.5;
-  stroke-dasharray: 6 5;
-}
-.xl {
-  stroke: var(--f-ink);
-  stroke-width: 3;
-  stroke-linecap: round;
-}
-.ring {
-  fill: none;
-  stroke: var(--f-ink);
-  stroke-width: 2;
-}
-.pad {
-  fill: none;
-  stroke: var(--f-ink);
-  stroke-width: 2;
-  stroke-dasharray: 6 5;
-}
-
-/* the cube */
-.cubeBody {
-  fill: var(--f-ink);
-}
-.cubeEdge {
-  stroke: var(--f-rib);
-  stroke-width: 1.2;
-  fill: none;
-}
-.eye {
-  fill: var(--f-paper);
-}
-.pupil {
-  fill: var(--f-ink);
-  transform: translate(var(--ex), var(--ey));
-  transition: transform 90ms linear;
-}
-
-/* cursors: Ada is solid, the copilot is dashed (it is only proposing) */
-.arrow {
-  fill: var(--f-ink);
-  stroke: var(--f-paper);
-  stroke-width: 1.2;
-}
-.tag {
-  fill: var(--f-ink);
-}
-.tagText {
-  fill: var(--f-paper);
-}
-.tagAi {
-  fill: var(--f-paper);
-  stroke: var(--f-ink);
-  stroke-width: 1.5;
-  stroke-dasharray: 4 3;
-}
-.tagAiText {
-  fill: var(--f-ink);
-}
-.tm {
-  font: 500 11px var(--font-sans);
-}
-.ghost {
-  opacity: 0;
-}
-
-/* ==========================================================================
-   Choreography. Percentages are fractions of --T; the caption beats and the
-   progress track in the ground read the same clock.
-     0-16  Ada sketches the slot
-     16-34 the copilot proposes, Ada rejects
-     34-70 Ada commits, the crane lifts the crate and carries it
-     70-100 the crate ships to the quay, over the call to action
-   ========================================================================== */
-
-.slotDash {
-  animation-name: slotDash;
-}
-@keyframes slotDash {
-  0%, 4% { opacity: 0; }
-  5%, 33% { opacity: 1; }
-  34%, 100% { opacity: 0; }
-}
-
-.pen1 {
-  animation-name: pen1;
-}
-@keyframes pen1 {
-  0%, 4% { opacity: 0; stroke-dashoffset: 1; }
-  5% { opacity: 1; stroke-dashoffset: 1; }
-  15% { stroke-dashoffset: 0; }
-  16%, 100% { opacity: 0; stroke-dashoffset: 0; }
-}
-
-.propDash {
-  animation-name: propDash;
-}
-@keyframes propDash {
-  0%, 17% { opacity: 0; }
-  19%, 27% { opacity: 1; }
-  29%, 100% { opacity: 0; }
-}
-
-.pen2 {
-  animation-name: pen2;
-}
-@keyframes pen2 {
-  0%, 17% { opacity: 0; stroke-dashoffset: 1; }
-  18% { opacity: 1; stroke-dashoffset: 1; }
-  26% { stroke-dashoffset: 0; }
-  27%, 100% { opacity: 0; stroke-dashoffset: 0; }
-}
-
-.x1 {
-  animation-name: x1;
-}
-@keyframes x1 {
-  0%, 27% { opacity: 0; stroke-dashoffset: 1; }
-  28% { opacity: 1; stroke-dashoffset: 1; }
-  31% { stroke-dashoffset: 0; }
-  33%, 100% { opacity: 0; stroke-dashoffset: 0; }
-}
-.x2 {
-  animation-name: x2;
-}
-@keyframes x2 {
-  0%, 28.5% { opacity: 0; stroke-dashoffset: 1; }
-  29.5% { opacity: 1; stroke-dashoffset: 1; }
-  32.5% { stroke-dashoffset: 0; }
-  34%, 100% { opacity: 0; stroke-dashoffset: 0; }
-}
-
-/* the commit: the ink goes solid */
-.landed {
-  animation-name: land;
-  transform-box: fill-box;
-  transform-origin: center bottom;
-}
-@keyframes land {
-  0%, 33.4% { opacity: 0; transform: scaleY(0.7); }
-  34% { opacity: 1; transform: scaleY(0.86); }
-  36.5% { transform: scaleY(1.04); }
-  38%, 48.4% { opacity: 1; transform: scaleY(1); }
-  48.5%, 100% { opacity: 0; transform: scaleY(1); }
-}
-.ring1 {
-  animation-name: ring1;
-  transform-box: fill-box;
-  transform-origin: center;
-}
-@keyframes ring1 {
-  0%, 33.9% { opacity: 0; transform: scale(1); }
-  34.5% { opacity: 0.9; }
-  41%, 100% { opacity: 0; transform: scale(1.06, 1.22); }
-}
-
-/* the bay pad: dashed until the crate lands on it */
-.pad1 {
-  animation-name: pad1;
-}
-@keyframes pad1 {
-  0%, 68% { opacity: 0.55; }
-  70%, 96% { opacity: 0; }
-  99%, 100% { opacity: 0.55; }
-}
-.shipped {
-  animation-name: ship;
-  transform-box: fill-box;
-  transform-origin: center bottom;
-}
-@keyframes ship {
-  0%, 70.9% { opacity: 0; transform: scaleY(0.86); }
-  71.6% { opacity: 1; transform: scaleY(1.05); }
-  73%, 96% { opacity: 1; transform: scaleY(1); }
-  99%, 100% { opacity: 0; transform: scaleY(1); }
-}
-
-/* the crane */
-.trolley {
-  animation-name: trolley;
-}
-@keyframes trolley {
-  0%, 38% {
-    transform: translateX(var(--park));
-    animation-timing-function: cubic-bezier(0.6, 0, 0.4, 1);
-  }
-  46%, 51% {
-    transform: translateX(0);
-    animation-timing-function: cubic-bezier(0.6, 0, 0.4, 1);
-  }
-  69%, 74% {
-    transform: translateX(var(--ship));
-    animation-timing-function: cubic-bezier(0.6, 0, 0.4, 1);
-  }
-  92%, 100% {
-    transform: translateX(var(--park));
-  }
-}
-.hook {
-  animation-name: hook;
-}
-@keyframes hook {
-  0%, 45.5% { transform: translateY(0); animation-timing-function: cubic-bezier(0.4, 0, 0.5, 1); }
-  48.5%, 49.5% {
-    transform: translateY(var(--drop));
-    animation-timing-function: cubic-bezier(0.4, 0, 0.5, 1);
-  }
-  51.5% { transform: translateY(0); animation-timing-function: cubic-bezier(0.4, 0, 0.5, 1); }
-  70.5%, 71.5% { transform: translateY(var(--dropBay)); animation-timing-function: cubic-bezier(0.4, 0, 0.5, 1); }
-  73.5%, 100% { transform: translateY(0); }
-}
-.hanging {
-  animation-name: hang;
-}
-@keyframes hang {
-  0%, 48.4% { opacity: 0; }
-  48.5%, 71% { opacity: 1; }
-  71.1%, 100% { opacity: 0; }
-}
-
-/* cursors */
-.ada1 {
-  animation-name: ada1;
-}
-@keyframes ada1 {
-  0% { opacity: 0; transform: translate(calc(var(--s1x) + var(--s1w) + 200px), calc(var(--s1y) + 40px)); }
-  2.5% { opacity: 1; }
-  6% { transform: translate(calc(var(--s1x) + var(--s1w)), var(--s1y)); }
-  9.5% { transform: translate(var(--s1x), var(--s1y)); }
-  12.5% { transform: translate(var(--s1x), calc(var(--s1y) + var(--s1h))); }
-  15% { transform: translate(calc(var(--s1x) + var(--s1w)), calc(var(--s1y) + var(--s1h))); }
-  16.5%, 100% { opacity: 0; transform: translate(calc(var(--s1x) + var(--s1w) + 40px), calc(var(--s1y) + var(--s1h) + 30px)); }
-}
-.copi {
-  animation-name: copi;
-}
-@keyframes copi {
-  0%, 16% { opacity: 0; transform: translate(calc(var(--s2x) + var(--s2w) + 120px), calc(var(--s2y) - 60px)); }
-  18.5% { opacity: 1; }
-  20% { transform: translate(calc(var(--s2x) + var(--s2w)), var(--s2y)); }
-  23.5% { transform: translate(var(--s2x), var(--s2y)); }
-  26% { transform: translate(var(--s2x), calc(var(--s2y) + var(--s2h))); }
-  28% { transform: translate(calc(var(--s2x) + var(--s2w)), calc(var(--s2y) + var(--s2h))); }
-  30.5%, 100% { opacity: 0; transform: translate(calc(var(--s2x) + var(--s2w) + 30px), calc(var(--s2y) + var(--s2h) + 20px)); }
-}
-.ada2 {
-  animation-name: ada2;
-}
-@keyframes ada2 {
-  0%, 26.5% { opacity: 0; transform: translate(calc(var(--s2x) - 90px), calc(var(--s2y) + var(--s2h) + 40px)); }
-  28% { opacity: 1; }
-  29% { transform: translate(var(--s2x), var(--s2y)); }
-  32% { transform: translate(calc(var(--s2x) + var(--s2w)), calc(var(--s2y) + var(--s2h))); }
-  33.5%, 100% { opacity: 0; transform: translate(calc(var(--s2x) + var(--s2w) + 30px), calc(var(--s2y) + var(--s2h) + 20px)); }
-}
-
-/* ==========================================================================
-   The ground: the sheet's closing plate.
-   ========================================================================== */
-.ground {
-  background: var(--f-ink);
-  color: var(--f-paper);
-  padding: var(--sp-8) clamp(var(--sp-4), 4vw, var(--sp-12)) 0;
-  overflow: hidden;
-}
-
-/* plate caption: the drawing's legend, and the only place the story is in words */
-.caption {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--sp-3) var(--sp-6);
-  margin: 0 0 var(--sp-6);
-  padding-block-end: var(--sp-3);
-  border-block-end: var(--stroke-ghost) solid var(--f-line);
-  font-family: var(--font-mono);
-  font-size: var(--fs-tag);
-  letter-spacing: var(--track-eyebrow);
-  text-transform: uppercase;
-  color: var(--f-soft);
-}
-.fig {
-  color: var(--f-paper);
-  font-weight: var(--fw-ui);
-}
-.beats {
+/* ---------------- upper row: index | the ask ---------------- */
+.top {
   display: grid;
-  flex: 1 1 14rem;
-}
-.beat {
-  grid-area: 1 / 1;
-  opacity: 0;
-  animation-duration: var(--T);
-  animation-iteration-count: infinite;
-  animation-timing-function: linear;
-  animation-fill-mode: both;
-}
-.beat1 {
-  animation-name: beat1;
-}
-@keyframes beat1 {
-  0%, 15.4% { opacity: 1; }
-  16.6%, 100% { opacity: 0; }
-}
-.beat2 {
-  animation-name: beat2;
-}
-@keyframes beat2 {
-  0%, 15.4% { opacity: 0; }
-  16.6%, 33.4% { opacity: 1; }
-  34.6%, 100% { opacity: 0; }
-}
-.beat3 {
-  animation-name: beat3;
-}
-@keyframes beat3 {
-  0%, 33.4% { opacity: 0; }
-  34.6%, 69.4% { opacity: 1; }
-  70.6%, 100% { opacity: 0; }
-}
-.beat4 {
-  animation-name: beat4;
-}
-@keyframes beat4 {
-  0%, 69.4% { opacity: 0; }
-  70.6%, 100% { opacity: 1; }
-}
-.rev {
-  margin-inline-start: auto;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  border-block-end: var(--stroke-ghost) solid var(--hair);
 }
 
-/* the plate itself: index, ask, colophon */
-.grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr);
-  gap: clamp(var(--sp-6), 4vw, var(--sp-12));
-  align-items: start;
+.index {
+  padding-block: var(--sp-8);
+  padding-inline: var(--gutter) var(--sp-12);
 }
 
-.tags {
+.entries {
   display: grid;
+  grid-auto-flow: column;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0 var(--sp-8);
+  grid-template-rows: repeat(3, auto);
+  gap: var(--sp-3) var(--sp-12);
   margin: 0;
   padding: 0;
   list-style: none;
-  max-width: 28rem;
-}
-.tags li {
-  border-block-end: var(--stroke-ghost) solid var(--f-line);
-}
-.tags a {
-  position: relative;
-  display: flex;
-  align-items: center;
-  min-height: var(--target);
-  padding-block: var(--sp-2);
-  color: inherit;
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-ui);
-  text-decoration: none;
-}
-/* line weight is state: dormant is hairline, hover is solid ink */
-.tags a::after {
-  content: "";
-  position: absolute;
-  inset-inline: 0;
-  bottom: -1px;
-  height: 2px;
-  background: var(--f-paper);
-  transform: scaleX(0);
-  transform-origin: left center;
-  transition: transform var(--t-fast) var(--ease-out);
-}
-.tags a:hover::after,
-.tags a:focus-visible::after {
-  transform: scaleX(1);
-}
-.tags a:focus-visible {
-  outline: 2px solid var(--f-paper);
-  outline-offset: 3px;
 }
 
-/* the ask, with the conveyor that receives the crate */
-.cta {
-  display: grid;
-  justify-items: center;
-  gap: var(--sp-4);
-  text-align: center;
-}
-.ask {
-  margin: 0;
-  max-width: 22ch;
-  font-size: clamp(1.25rem, 2vw, 1.75rem);
-  line-height: 1.15;
-  letter-spacing: -0.02em;
-  font-weight: var(--fw-ui);
-  text-wrap: balance;
-}
-.belt {
-  position: relative;
-  width: min(100%, 22rem);
-  height: var(--sp-6);
-  container-type: inline-size;
-}
-.belt::before {
-  content: "";
-  position: absolute;
-  inset: auto 0 var(--sp-2) 0;
-  height: 2px;
-  background: var(--f-paper);
-}
-/* slats, not dashes: a dotted line would read as "proposed" */
-.belt::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 calc(var(--sp-2) + 2px) 0;
-  height: 10px;
-  background: repeating-linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--f-paper) 55%, transparent) 0 2px,
-    transparent 2px 12px
-  );
-  animation: beltgo 0.9s linear infinite;
-}
-@keyframes beltgo {
-  to {
-    background-position: -12px 0;
+/* Wide sheets read the index across three columns: 01-02, 03-04, 05-06. */
+@media (min-width: 64.0625rem) {
+  .entries {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(2, auto);
   }
 }
-.mini {
-  position: absolute;
-  left: 0;
-  bottom: var(--sp-2);
-  width: 30px;
-  height: 14px;
-  opacity: 0;
-  border: 1.5px solid var(--f-paper);
-  border-radius: 2px;
-  background: repeating-linear-gradient(
-      90deg,
-      transparent 0 4px,
-      color-mix(in srgb, var(--f-paper) 40%, transparent) 4px 5px
-    ),
-    var(--f-ink);
-  animation-name: minigo;
-}
-@keyframes minigo {
-  0%, 70% { opacity: 0; transform: translateX(100cqw); }
-  71% { opacity: 1; transform: translateX(100cqw); }
-  88% { opacity: 1; transform: translateX(calc(50cqw - 15px)); }
-  89.5%, 100% { opacity: 0; transform: translateX(calc(50cqw - 15px)); }
+
+.entry {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-3);
+  min-height: var(--sp-6);
 }
 
-.button {
+.num {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: var(--fs-tag);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--track-eyebrow);
+  color: var(--ink-2);
+  transition: color var(--t-fast) var(--ease-out);
+}
+
+.link {
+  font-size: var(--fs-body);
+  font-weight: var(--fw-ui);
+  color: var(--ink);
+  text-decoration: none;
+  text-underline-offset: var(--sp-1);
+  text-decoration-thickness: var(--stroke);
+  transition: text-decoration-color var(--t-fast) var(--ease-out);
+}
+
+.entry:hover .num,
+.entry:focus-within .num {
+  color: var(--ink);
+}
+
+.entry:hover .link,
+.entry:focus-within .link {
+  text-decoration: underline;
+  text-decoration-color: var(--ink);
+}
+
+.link:focus-visible,
+.action:focus-visible {
+  outline: var(--stroke-bold) solid var(--focus);
+  outline-offset: var(--sp-1);
+  border-radius: var(--r-1);
+}
+
+/* ---------------- the ask ---------------- */
+.ask {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: var(--sp-6);
+  padding-block: var(--sp-8);
+  padding-inline: var(--sp-12) var(--gutter);
+  border-inline-start: var(--stroke-ghost) solid var(--hair);
+}
+
+.askLine {
+  margin: 0;
+  max-width: 24ch;
+  font-size: var(--fs-h3);
+  font-weight: var(--fw-display);
+  letter-spacing: var(--track-h);
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.action {
   display: inline-flex;
   align-items: center;
-  min-height: var(--target);
-  padding-inline: var(--sp-6);
+  gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-6);
   border-radius: var(--r-pill);
-  background: var(--f-paper);
-  color: var(--f-ink);
-  font-weight: 600;
+  background: var(--ink);
+  color: var(--on-ink);
+  font-size: var(--fs-body);
+  font-weight: var(--fw-ui);
   text-decoration: none;
-  transition: filter var(--t-fast);
-  animation-name: press;
-}
-.button:hover {
-  filter: brightness(0.88);
-}
-.button:focus-visible {
-  outline: 2px solid var(--f-paper);
-  outline-offset: 3px;
-}
-@keyframes press {
-  0%, 70% { transform: scale(1); }
-  71.5% { transform: scale(0.94); }
-  73.5% { transform: scale(1.06); }
-  76%, 100% { transform: scale(1); }
+  transition:
+    transform var(--t-fast) var(--ease-out),
+    background-color var(--t-fast) var(--ease-out);
 }
 
-.colophon {
-  justify-self: end;
+.action svg {
+  transition: transform var(--t-fast) var(--ease-out);
+}
+
+.action:hover svg {
+  transform: translateX(2px);
+}
+
+/* ---------------- lower row: legend | drawing meta ---------------- */
+.bottom {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  border-block-end: var(--stroke-ghost) solid var(--hair);
+}
+
+.legend {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--sp-4);
+  padding-block: var(--sp-6);
+  padding-inline: var(--gutter) var(--sp-12);
+}
+
+.label {
   margin: 0;
   font-family: var(--font-mono);
   font-size: var(--fs-tag);
   letter-spacing: var(--track-eyebrow);
   text-transform: uppercase;
-  color: var(--f-soft);
-  text-align: end;
+  color: var(--ink-2);
 }
 
-/* the four stages, on the same clock as the crane */
-.track {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  container-type: inline-size;
-  margin-top: var(--sp-8);
-  padding-top: var(--sp-6);
-  font-size: clamp(var(--fs-sm), 1.5vw, var(--fs-lead));
-  font-weight: var(--fw-ui);
-  letter-spacing: -0.01em;
-}
-.track::before {
-  content: "";
-  position: absolute;
-  inset: var(--sp-2) 0 auto 0;
-  height: var(--stroke-ghost);
-  background: var(--f-line);
-}
-.st {
-  opacity: 0.74;
-}
-.st1 {
-  animation-name: st1;
-}
-.st2 {
-  animation-name: st2;
-}
-.st3 {
-  animation-name: st3;
-}
-.st4 {
-  animation-name: st4;
-}
-@keyframes st1 {
-  0%, 15% { opacity: 1; }
-  17%, 100% { opacity: 0.74; }
-}
-@keyframes st2 {
-  0%, 16% { opacity: 0.74; }
-  18%, 33% { opacity: 1; }
-  35%, 100% { opacity: 0.74; }
-}
-@keyframes st3 {
-  0%, 34% { opacity: 0.74; }
-  36%, 69% { opacity: 1; }
-  71%, 100% { opacity: 0.74; }
-}
-@keyframes st4 {
-  0%, 70% { opacity: 0.74; }
-  72%, 97% { opacity: 1; }
-  99%, 100% { opacity: 0.74; }
-}
-.mk {
-  position: absolute;
-  left: 0;
-  top: var(--sp-2);
-  width: 26px;
-  height: 12px;
-  margin-top: -6px;
-  border: 1.5px solid var(--f-paper);
-  border-radius: 2px;
-  background: repeating-linear-gradient(
-      90deg,
-      transparent 0 4px,
-      color-mix(in srgb, var(--f-paper) 40%, transparent) 4px 5px
-    ),
-    var(--f-ink);
-  animation-name: mk;
-}
-@keyframes mk {
-  0%, 16% { transform: translateX(0); animation-timing-function: ease-in-out; }
-  18%, 34% { transform: translateX(25cqw); animation-timing-function: ease-in-out; }
-  36%, 69% { transform: translateX(50cqw); animation-timing-function: ease-in-out; }
-  72%, 97% { transform: translateX(75cqw); animation-timing-function: ease-in-out; }
-  100% { transform: translateX(0); }
+.keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-4) var(--sp-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-/* the wordmark: the nav logo itself, edge to edge, cropped to its baseline */
-.wordmarkClip {
-  margin-top: var(--sp-4);
-  overflow: hidden;
-  aspect-ratio: 237.4 / 32.6;
+.key {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  font-size: var(--fs-sm);
+  color: var(--ink-2);
 }
-.wordmarkLogo {
+
+.keyMark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--sp-8);
+  block-size: var(--sp-6);
+  color: var(--ink);
+}
+
+.keyMark svg {
   display: block;
 }
+
+.keyName {
+  white-space: nowrap;
+}
+
+.meta {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: stretch;
+  margin: 0;
+  padding: 0;
+  padding-inline-start: var(--sp-8);
+  border-inline-start: var(--stroke-ghost) solid var(--hair);
+}
+
+.meta > div {
+  display: grid;
+  align-content: center;
+  gap: var(--sp-1);
+  padding-block: var(--sp-4);
+  padding-inline-end: var(--sp-4);
+}
+
+.meta > div:nth-child(even) {
+  padding-inline-start: var(--sp-6);
+  border-inline-start: var(--stroke-ghost) solid var(--hair);
+}
+
+.meta > div:nth-child(n + 3) {
+  border-block-start: var(--stroke-ghost) solid var(--hair);
+}
+
+.meta dt {
+  font-family: var(--font-mono);
+  font-size: var(--fs-tag);
+  letter-spacing: var(--track-eyebrow);
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.meta dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  color: var(--ink);
+}
+
+/* ---------------- the wordmark, set on the sheet's edge ---------------- */
+.wordmarkClip {
+  margin-block-start: var(--sp-6);
+  padding-inline: var(--gutter);
+}
+
+/* The wordmark's viewBox carries 13.6 units of empty descender slack. Crop it
+   to 33.6 units so the baseline sits a hair above the sheet edge, and the crop
+   scales with the mark instead of with the viewport padding. */
+.wordmarkLogo {
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 237.4 / 33.6;
+  color: var(--ink);
+}
+
 .wordmarkLogo > span {
   display: block;
   width: 100%;
   height: auto;
 }
+
 .wordmarkLogo > span > svg {
   display: block;
   width: 100%;
   height: auto;
+}
+
+/* Presence is the only thing in the grammar that is alive. */
+@media (prefers-reduced-motion: no-preference) {
+  .key:last-child .keyMark {
+    animation: presence 3.2s var(--ease-out) infinite;
+  }
+}
+
+@keyframes presence {
+  0%,
+  100% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* ---------------- tablet: same block, tighter gutters ---------------- */
+@media (max-width: 64rem) {
+  .index,
+  .ask {
+    padding-block: var(--sp-6);
+  }
+  .index {
+    padding-inline: var(--gutter) var(--sp-8);
+  }
+  .ask {
+    padding-inline: var(--sp-8) var(--gutter);
+    gap: var(--sp-4);
+  }
+  .entries {
+    gap: var(--sp-3) var(--sp-6);
+  }
+  .legend {
+    padding-inline: var(--gutter) var(--sp-8);
+  }
+  .meta {
+    padding-inline-start: var(--sp-4);
+  }
+  .meta > div {
+    padding-inline-end: var(--sp-3);
+  }
+  .meta > div:nth-child(even) {
+    padding-inline-start: var(--sp-4);
+  }
+  .askLine {
+    font-size: var(--fs-h3);
+  }
+}
+
+/* ---------------- phone: one column, rules become horizontal ---------------- */
+@media (max-width: 48rem) {
+  .top,
+  .bottom {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ask {
+    border-inline-start: 0;
+    border-block-start: var(--stroke-ghost) solid var(--hair);
+    padding-inline: var(--gutter);
+  }
+  .askLine {
+    font-size: var(--fs-h3);
+  }
+  .legend {
+    padding-inline: var(--gutter);
+  }
+  .meta {
+    padding-inline-start: 0;
+    border-inline-start: 0;
+    border-block-start: var(--stroke-ghost) solid var(--hair);
+  }
+  .meta > div {
+    padding-inline: var(--gutter) var(--sp-3);
+  }
+  .meta > div:nth-child(even) {
+    padding-inline-start: var(--sp-3);
+  }
+  .wordmarkClip {
+    margin-block-start: var(--sp-4);
+  }
 }
 
 .srOnly {
@@ -705,135 +363,4 @@
   clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
-}
-
-/* ---------------- responsive ----------------
-   Three compositions. The yard never shrinks until its labels are unreadable:
-   the tablet shows a camera crop of the same yard, the phone its own vignette. */
-@media (min-width: 48rem) and (max-width: 63.999rem) {
-  .sceneWide {
-    display: none;
-  }
-  .sceneMedium {
-    display: block;
-  }
-}
-
-@media (max-width: 64rem) {
-  .grid {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
-  }
-  .colophon {
-    grid-column: 1 / -1;
-    justify-self: start;
-    text-align: start;
-  }
-}
-
-@media (max-width: 47.999rem) {
-  .sceneWide {
-    display: none;
-  }
-  .sceneMedium {
-    display: none;
-  }
-  .sceneCompact {
-    display: block;
-  }
-  .grid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--sp-8);
-  }
-  .cta {
-    grid-row: 1;
-    justify-items: start;
-    text-align: start;
-  }
-  .ask {
-    max-width: 18ch;
-  }
-  .tags {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .track {
-    margin-top: var(--sp-8);
-  }
-  .caption {
-    display: grid;
-    grid-template-columns: auto 1fr;
-  }
-  .beats {
-    grid-column: 1 / -1;
-    grid-row: 2;
-  }
-  .rev {
-    margin-inline-start: 0;
-    text-align: end;
-  }
-}
-
-/* small phones: the closing plate has to end inside one screen */
-@media (max-width: 30rem) {
-  .ground {
-    padding-top: var(--sp-6);
-  }
-  .grid {
-    gap: var(--sp-6);
-  }
-  .track {
-    margin-top: var(--sp-6);
-  }
-}
-
-/* reduced motion: cut to the finished frame — committed, shipped, on the track */
-@media (prefers-reduced-motion: reduce) {
-  .anim,
-  .beat,
-  .st,
-  .belt::before,
-  .belt::after,
-  .mini,
-  .button {
-    animation: none !important;
-  }
-  .cursor,
-  .slotDash,
-  .pen1,
-  .propDash,
-  .pen2,
-  .x1,
-  .x2,
-  .ring1,
-  .pad1,
-  .hanging,
-  .landed {
-    opacity: 0 !important;
-    animation: none !important;
-  }
-  .shipped {
-    opacity: 1 !important;
-    animation: none !important;
-  }
-  .trolley {
-    transform: translateX(var(--ship));
-  }
-  .hook {
-    transform: translateY(0);
-  }
-  .st {
-    opacity: 1;
-  }
-  .mk {
-    transform: translateX(75cqw);
-  }
-  .beat {
-    display: none;
-  }
-  .beat4 {
-    display: block;
-    opacity: 1;
-  }
-  .pupil {
-    transition: none;
-  }
 }

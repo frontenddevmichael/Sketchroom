@@ -47,13 +47,7 @@
   padding: var(--sp-3) clamp(var(--sp-6), 4vw, var(--sp-12));
   border-block-end: var(--stroke-ghost) solid transparent;
   background: var(--sheet);
-  transition: border-color var(--t-fast) var(--ease-out), transform var(--t-panel) var(--ease-out);
-}
-
-/* The closing scene gets the full frame: while the yard is in view the masthead
-   steps aside, so the sticky header never sits on top of the drawing. */
-:global(html:has(footer[data-scene-in="true"])) .masthead {
-  transform: translateY(-100%);
+  transition: border-color var(--t-fast) var(--ease-out);
 }
 
 .page[data-scrolled="true"] .masthead {
