@@ -243,11 +243,11 @@ Credit costs and pack prices, currency, free-tier limits, analytics, AI data-use
 
 ## Footer (port)
 
-- The scene is one ink drawing of the harbour (`port-ink.webp`, 1600px), full
+- The scene is one ink drawing of the harbour (`port-ink.webp`, 1600px, every container blank, no signature), full
   bleed: two gantry cranes over a moored container ship, container stacks, a
   tree line and a lighthouse, calm water in front. The drawing was made for
   the footer, cropped above the artist signature, put on a pure white paper so
-  it sits on `--sheet` with no box, and saved as WebP at 120 kB.
+  it sits on `--sheet` with no box, and saved as WebP at 152 kB.
 - Life comes from four gulls drawn in SVG that cross the sky, and a 46s breath
   of the drawing (scale 1.01 to 1.05). The image has `loading="lazy"`.
 - Dark theme inverts the drawing (`grayscale(1) invert(1) brightness(1.04)`),
