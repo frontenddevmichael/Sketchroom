@@ -241,29 +241,30 @@ Credit costs and pack prices, currency, free-tier limits, analytics, AI data-use
 - `APP_URL` is `/app` until the app origin exists, so CTAs currently point at a 404.
 - Try-it was not click-test-driven; verify drag/propose/accept/reset before calling the page done.
 
-## Footer (skyline)
+## Footer (port)
 
-- The scene is a diagram standing up: a full-bleed row of towers, one per block
-  type, each built from floors (hairline rules) with a type tag. Crowns and
-  antennas break the silhouette so the row reads as a city, not a chart.
-- The story is line weight only. Dashed = the copilot's proposal; the ink
-  sweeps left to right (per-tower 0.18s stagger) until every tower is solid =
-  committed; one tower fills black = decided; presence arcs sit on two towers.
-  At the end the ink drains back to dashed (reopened) and the loop restarts.
-- One clock: `--T` (14s, `LOOP_SECONDS`). Scene keyframes, the caption beats
-  and the tower stagger all read it. Retime them together or the caption lies.
-- Deck lives in `skyline.data.ts`; `w` divides the row's width, `h` multiplies
-  the height unit `--u` (`clamp(9px, 1.1vw, 13px)`), `tier` keeps a tower in
-  the 48rem / 64rem compositions. Full bleed at every width, never scaled down.
-- Footer budget: tallest tower + sky (6u) + caption + ground + wordmark stays
-  under one 900px screen (821 at 1920), so the sticky masthead never sits on
-  the skyline at the page bottom.
+- The scene is a working port on the quay line: water and dock wall in front,
+  a ship at the berth, container stacks on the quay, a portal crane over the
+  ship and a jib crane in the yard. Containers are drawn as blocks.
+- The story is the commit: the portal crane lifts a dashed container off the
+  ship, travels, sets it down, and the box turns solid on the stack. The dashed
+  slot returns on the deck (reopened) and the loop restarts. The second crane
+  idles.
+- One clock: `--T` (16s, `LOOP_SECONDS` in `port.data.ts`). The trolley, hoist,
+  cable, container fades and the caption beats read it. Retime them together or
+  the caption lies.
+- Geometry is scene coordinates in `Port.tsx` / `Port.module.css` (the tokens
+  check skips `landing/Footer/` for this reason); every colour is a token.
+- The scene pauses when the footer is off screen (IntersectionObserver) and
+  below 48rem it crops to the ship, the working crane and the yard at 170px so
+  the labels stay legible.
 - `Revision` is the real commit the bundle was built from (`__BUILD_REV__`
   injected in `apps/app/vite.config.ts`, `dev` outside a checkout). Caption
-  beats name the actor: "Copilot proposes", "You commit", "Decided",
-  "Reopened".
-- Reduced motion holds the committed frame: solid towers, filled block,
-  caption on "Decided".
+  beats name the actor: "Copilot proposes", "The crane lifts", "You commit",
+  "Reopened". The beats are hidden below 48rem; the `srOnly` paragraph tells
+  the whole story there.
+- Reduced motion holds the committed frame: crane docked at the yard, box on
+  the stack, no sweeps, caption on "You commit".
 - Open: the footer links to `/privacy` and `/terms`, and neither route exists in
   `apps/app` yet; both land on NotFound. Do not ship the links before the pages.
 - Open: mode=create on `/signin` is not honoured yet; the footer CTA opens the

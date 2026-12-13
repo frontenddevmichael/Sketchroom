@@ -24,7 +24,16 @@ the dashboard there.
   Markdown lines revealing one by one.
 - 004 commit: dashed, solid and ink cards with a role line.
 - 005 questions: five numbered `<details>`.
-- Closing plate with both actions, then the title-block footer and the real year.
+- Footer (`Footer/`): a working port on the quay line. Water and a dock wall in
+  front, a container ship at the berth, container stacks on the quay (blocks,
+  with one dashed proposal), a portal crane over the ship and a jib crane in
+  the yard. A 16s loop: the portal crane lifts a dashed container off the ship,
+  travels, sets it down and the box turns solid on the stack; the deck slot
+  reopens and the loop restarts. The caption (`Fig. 002 · The quay`, the beat,
+  the real revision) sits on the quay, then the link index, `Start with one
+  block.` and the copyright year; the wordmark is cropped to the bottom edge
+  and links home. The scene pauses when off screen; under 48rem it crops to the
+  ship and the working crane.
 - `Start sketching` enters `/signin?mode=create&next=%2F`.
 
 ## Motion
@@ -40,7 +49,9 @@ scroll hijacking, so the page scrolls exactly as the browser wants.
 - The process stage changes state in CSS, on click: node weight, wire weight,
   the `PROPOSED`/`COMMITTED` tag, the compiled sheet, and a keyed `aria-live`
   note that fades in per step.
-- No pinned section and no sticky commit stack in this rebuild.
+- The port footer runs on one CSS clock (`--T`, 16s): trolley, hoist, cable,
+  container fades and the caption beats. No JS animation loop; an
+  IntersectionObserver pauses it off screen.
 - `prefers-reduced-motion: reduce` removes the parallax, the tilt and every
   reveal, and turns off the stage and row transitions; all final states show.
 
@@ -56,9 +67,12 @@ scroll hijacking, so the page scrolls exactly as the browser wants.
 - Process stage: all four phases picked in Chromium at 1280 and 375, light and
   dark; the wire, tag and compiled sheet change without layout shift.
 - Reduced motion: reveals show final states, the stage note has no animation and
-  the tag has no transition; page has no horizontal overflow.
-- Frames: `kit-{375,768,1280,1920}-{light,dark}.png`, plus
-  `reduced-motion-light.png`.
+  the tag has no transition; page has no horizontal overflow. The port holds
+  the committed frame (`animation-name: none`, crane at the yard, box on the
+  stack, caption on `You commit`).
+- Frames: `kit-{375,768,1280,1920}-{light,dark}.png` (whole page),
+  `footer-{375,768,1280,1920}-{light,dark}.png` (the port at rest on its first
+  frame), `footer-reduced-motion-light.png`, plus `reduced-motion-light.png`.
 
 ## Limits
 

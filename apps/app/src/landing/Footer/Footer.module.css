@@ -1,10 +1,9 @@
 /* ==========================================================================
-   Footer — the skyline, then the sheet's closing ground.
+   Footer — the port drawing, then the sheet's closing ground.
 
-   The scene above holds the story (see Skyline.module.css). This file is the
-   quiet part: a figure caption for the drawing, the link index, the one ask,
-   and the wordmark set on the bottom edge. No rules compete with the skyline's
-   ground line; only the wordmark gets one, because it needs a base.
+   The scene above holds the story (see Port.module.css). This file is the quiet
+   part: a figure caption set on the quay, the link index and the one ask, and
+   the wordmark set on the bottom edge.
    ========================================================================== */
 
 .footer {
@@ -15,7 +14,7 @@
   border-block-start: var(--stroke-ghost) solid var(--hair);
 }
 
-/* ---------------- figure caption ---------------- */
+/* ---------------- figure caption, on the quay ---------------- */
 .caption {
   display: flex;
   align-items: baseline;
@@ -23,6 +22,7 @@
   gap: var(--sp-4);
   margin: 0;
   padding: var(--sp-3) var(--gutter);
+  border-block-start: var(--stroke-ghost) solid var(--hair);
   font-family: var(--font-mono);
   font-size: var(--fs-tag);
   letter-spacing: var(--track-eyebrow);
@@ -62,13 +62,14 @@
   animation-name: beat3;
 }
 
+/* One line is always visible: each beat fades in before the last one leaves. */
 @keyframes beat0 {
   0%,
-  18% {
+  16% {
     opacity: 1;
   }
-  22%,
-  92% {
+  18%,
+  94% {
     opacity: 0;
   }
   96%,
@@ -79,14 +80,14 @@
 
 @keyframes beat1 {
   0%,
-  20% {
+  13% {
     opacity: 0;
   }
-  24%,
-  44% {
+  16%,
+  40% {
     opacity: 1;
   }
-  48%,
+  43%,
   100% {
     opacity: 0;
   }
@@ -94,14 +95,14 @@
 
 @keyframes beat2 {
   0%,
-  46% {
+  41% {
     opacity: 0;
   }
-  50%,
-  80% {
+  44%,
+  78% {
     opacity: 1;
   }
-  84%,
+  81%,
   100% {
     opacity: 0;
   }
@@ -109,14 +110,14 @@
 
 @keyframes beat3 {
   0%,
-  80% {
+  77% {
     opacity: 0;
   }
-  84%,
-  92% {
+  80%,
+  94% {
     opacity: 1;
   }
-  96%,
+  97%,
   100% {
     opacity: 0;
   }
@@ -128,7 +129,7 @@
   grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
   align-items: start;
   gap: var(--sp-8);
-  padding: var(--sp-6) var(--gutter) var(--sp-8);
+  padding: var(--sp-8) var(--gutter) var(--sp-8);
 }
 
 .linkList {
@@ -143,6 +144,9 @@
 }
 
 .link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target);
   font-size: var(--fs-body);
   font-weight: var(--fw-ui);
   color: var(--ink);
@@ -157,7 +161,8 @@
 }
 
 .link:focus-visible,
-.action:focus-visible {
+.action:focus-visible,
+.wordmarkLogo:focus-visible {
   outline: var(--stroke-bold) solid var(--focus);
   outline-offset: var(--sp-1);
   border-radius: var(--r-1);
@@ -181,7 +186,6 @@
 
 .askLine {
   margin: 0;
-  max-width: 22ch;
   font-size: var(--fs-h3);
   font-weight: var(--fw-display);
   letter-spacing: var(--track-h);
@@ -193,6 +197,7 @@
   display: inline-flex;
   align-items: center;
   gap: var(--sp-2);
+  min-height: var(--target);
   padding: var(--sp-3) var(--sp-6);
   border-radius: var(--r-pill);
   background: var(--ink);
@@ -226,6 +231,7 @@
   overflow: hidden;
   aspect-ratio: 237.4 / 33.6;
   color: var(--ink);
+  text-decoration: none;
 }
 
 .wordmarkLogo > span {
@@ -250,17 +256,21 @@
 @media (max-width: 47.999rem) {
   .ground {
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--sp-6);
+    gap: var(--sp-8);
   }
   .caption {
     padding-block: var(--sp-2);
+    gap: var(--sp-2);
+  }
+  .beats {
+    display: none;
   }
   .wordmarkClip {
     padding-block-start: var(--sp-4);
   }
 }
 
-/* reduced motion: the skyline is held committed, so the caption says so */
+/* reduced motion: the crane is docked and the box is committed */
 @media (prefers-reduced-motion: reduce) {
   .beat {
     animation: none;

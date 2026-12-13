@@ -3,8 +3,8 @@ import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { Logo } from "@sketchroom/ui";
 import styles from "./Footer.module.css";
-import { Skyline } from "./Skyline";
-import { BEATS, LOOP_SECONDS } from "./skyline.data";
+import { Port } from "./Port";
+import { BEATS, LOOP_SECONDS } from "./port.data";
 
 export type FooterLink = { label: string; href: string };
 
@@ -25,10 +25,10 @@ export function Footer({ links = DEFAULT_LINKS }: { links?: FooterLink[] }) {
 
   return (
     <footer className={styles.footer} style={{ "--T": `${LOOP_SECONDS}s` } as CSSProperties}>
-      <Skyline />
+      <Port />
 
       <p className={styles.caption}>
-        <span className={styles.fig}>Fig. 002</span>
+        <span className={styles.fig}>Fig. 002 · The quay</span>
         <span className={styles.beats} aria-hidden="true">
           {BEATS.map((beat, i) => (
             <span key={beat.word} className={cx(styles.beat, styles[`beat${i}`])}>
@@ -39,10 +39,9 @@ export function Footer({ links = DEFAULT_LINKS }: { links?: FooterLink[] }) {
         <span className={styles.rev}>Rev {revision}</span>
       </p>
       <span className={styles.srOnly}>
-        A skyline drawn as a diagram, one tower per block type. The copilot proposes the whole plan in
-        dashed lines; a person commits it, the ink runs across every tower, one block is filled to mark
-        it decided, and presence arcs show who is in the room. The plan reopens and the proposal
-        returns.
+        A port drawn as a diagram. A crane takes a dashed container off a ship, lifts it over the
+        quay, and sets it down solid, where it joins the stack. A person commits the move; the next
+        container arrives dashed, and the loop starts again. A second crane sweeps the yard.
       </span>
 
       <div className={styles.ground}>
@@ -68,7 +67,7 @@ export function Footer({ links = DEFAULT_LINKS }: { links?: FooterLink[] }) {
         </div>
 
         <div className={styles.ask}>
-          <p className={styles.askLine}>Plan it together before you build it.</p>
+          <p className={styles.askLine}>Start with one block.</p>
           <Link className={styles.action} to="/signin?mode=create&next=%2F">
             Start sketching
             <ArrowRight size={16} aria-hidden="true" />
@@ -77,9 +76,9 @@ export function Footer({ links = DEFAULT_LINKS }: { links?: FooterLink[] }) {
       </div>
 
       <div className={styles.wordmarkClip}>
-        <span className={styles.wordmarkLogo} aria-hidden="true">
+        <Link to="/" className={styles.wordmarkLogo} aria-label="Sketchroom home">
           <Logo variant="wordmark" size="lg" />
-        </span>
+        </Link>
       </div>
     </footer>
   );
