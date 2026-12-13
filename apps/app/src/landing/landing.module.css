@@ -1,5 +1,4 @@
-/* The public sheet: full-bleed bands on the page, hairline structure, halftone
-   sides, one ink band, an interactive weight specimen and a pill FAQ.
+/* The public sheet: hero field, one scroll film, the FAQ and the footer.
    Values come from packages/tokens/tokens.css only. */
 
 .page {
@@ -9,14 +8,13 @@
   overflow-x: clip;
 }
 
-/* Each band owns its ground; the page is the sheet. */
 .sheet {
   position: relative;
   width: 100%;
   background: var(--sheet);
 }
 
-/* Motion primitives. The director sets data-revealed and --shift. */
+/* Motion primitives. The director sets data-revealed. */
 [data-reveal] {
   opacity: 0;
   transform: translate3d(0, 1.75rem, 0);
@@ -254,8 +252,12 @@
   font-variant-numeric: tabular-nums;
 }
 
-.muted {
-  color: var(--mute);
+.h2 {
+  font-size: var(--fs-h2);
+  font-weight: var(--fw-display);
+  letter-spacing: var(--track-hero);
+  line-height: 1.02;
+  text-wrap: balance;
 }
 
 /* 001: the hero. */
@@ -351,6 +353,7 @@
   border: var(--stroke) dashed var(--ink-3);
   border-radius: var(--r-3);
   transform: rotate(-3deg);
+  animation: fragFloat 5.5s ease-in-out 1s infinite alternate;
 }
 
 .fragKind {
@@ -383,20 +386,13 @@
   border-radius: var(--r-pill);
   color: var(--ink-2);
   transform: rotate(2deg);
+  animation: fragFloat 6.5s ease-in-out 1.4s infinite alternate;
 }
 
 .fragLiveText {
   font-family: var(--font-mono);
   font-size: var(--fs-tag);
   letter-spacing: var(--track-eyebrow);
-}
-
-.fragProposed {
-  animation: fragFloat 5.5s ease-in-out 1s infinite alternate;
-}
-
-.fragLive {
-  animation: fragFloat 6.5s ease-in-out 1.4s infinite alternate;
 }
 
 @keyframes fragFloat {
@@ -434,7 +430,7 @@
 
 .titleMuted {
   --blur-in: var(--blur-in-strong);
-  color: var(--mute);
+  color: var(--ink-3);
 }
 
 .titleLine {
@@ -442,7 +438,7 @@
 }
 
 .heroLead {
-  max-width: 46ch;
+  max-width: 44ch;
   font-size: var(--fs-lead);
   line-height: 1.55;
   color: var(--ink-2);
@@ -585,765 +581,18 @@
   color: var(--ink-2);
 }
 
-/* Shared section frame. Every band is full-bleed; only its content is columned. */
-.section {
-  padding: clamp(var(--sp-16), 7vw, var(--sp-32)) clamp(var(--sp-6), 5vw, var(--sp-16));
-  border-block-end: var(--stroke-ghost) solid var(--line-soft);
-  background: var(--sheet);
-  scroll-margin-block-start: var(--masthead-h);
-}
-
-.section[data-tone="paper"] {
-  background: var(--paper);
-}
-
-.h2 {
-  font-size: var(--fs-h2);
-  font-weight: var(--fw-display);
-  letter-spacing: var(--track-hero);
-  line-height: 1.02;
-  text-wrap: balance;
-}
-
-.sectionLead {
-  max-width: 52ch;
-  font-size: var(--fs-lead);
-  line-height: 1.55;
-  color: var(--ink-2);
-}
-
-/* Section head pair: title left, lead right. Breaks the centred-stack rhythm. */
-.splitHead {
-  display: grid;
-  gap: var(--sp-6);
-  align-items: end;
-  max-width: var(--col);
-  margin-inline: auto;
-}
-
-.splitTitle {
-  display: grid;
-  justify-items: start;
-  gap: var(--sp-3);
-}
-
-/* 002: the process, told on one stage. One wire carries the whole story:
-   drawn solid, proposed in dashes, committed in ink, then compiled to paper.
-   The rows below are chapters; the stage answers the pick. */
-.story {
-  display: grid;
-  gap: var(--sp-6);
-  max-width: var(--col);
-  margin: var(--sp-12) auto 0;
-}
-
-.stage {
-  position: relative;
-  display: grid;
-  align-content: center;
-  justify-items: center;
-  gap: var(--sp-8);
-  min-height: 24rem;
-  padding: var(--sp-16) var(--sp-6) var(--sp-8);
-  border: var(--stroke-ghost) solid var(--hair);
-  border-radius: var(--r-panel);
-  background-color: var(--panel);
-  background-image: var(--canvas-dot);
-  background-size: var(--canvas-dot-size);
-  overflow: hidden;
-}
-
-/* A faint sheet inside the field, so the scene reads as a drawing area. */
-.stage::before {
-  content: "";
-  position: absolute;
-  inset: var(--sp-16) var(--sp-8) var(--sp-12);
-  border: var(--stroke-ghost) dashed var(--hair-strong);
-  border-radius: var(--r-3);
-  opacity: 0.72;
-  pointer-events: none;
-}
-
-.stageRails,
-.stageCount {
-  position: absolute;
-  inset-block-start: var(--sp-4);
-  z-index: 2;
-  font-family: var(--font-mono);
-  font-size: var(--fs-tag);
-  letter-spacing: var(--track-eyebrow);
-  color: var(--ink-3);
-}
-
-.stageRails {
-  inset-inline-start: var(--sp-4);
-  max-width: 60%;
-}
-
-.stageCount {
-  inset-inline-end: var(--sp-4);
-  color: var(--ink-3);
-}
-
-.stageCount span {
-  color: var(--ink);
-}
-
-.stageScene {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  min-height: 9rem;
-}
-
-.stageNode {
-  position: relative;
-  display: grid;
-  align-content: start;
-  justify-items: start;
-  gap: var(--sp-1);
-  width: clamp(8rem, 16vw, 10.5rem);
-  min-height: 6.5rem;
-  padding: var(--sp-3) var(--sp-4);
-  border: var(--stroke-ghost) solid var(--hair-strong);
-  border-radius: var(--r-3);
-  background: var(--sheet);
-  box-shadow: var(--shadow-card);
-  transition:
-    background-color var(--t-commit) var(--ease-out),
-    border-color var(--t-commit) var(--ease-out),
-    color var(--t-commit) var(--ease-out),
-    box-shadow var(--t-commit) var(--ease-out),
-    opacity var(--t-commit) var(--ease-out);
-}
-
-.stageNode[data-state="dashed"] {
-  border: var(--stroke) dashed var(--ink-3);
-  background: none;
-  box-shadow: none;
-}
-
-.stageKind {
-  font-family: var(--font-mono);
-  font-size: var(--canvas-fs-tag);
-  letter-spacing: var(--track-eyebrow);
-  color: var(--ink-3);
-}
-
-.stageName {
-  font-size: var(--fs-lead);
-  font-weight: var(--fw-ui);
-  letter-spacing: var(--track-h);
-}
-
-/* The state tag under the queue: proposed, then committed. It hangs below the
-   block, so the two blocks keep one height through every step. */
-.stageTag {
-  position: absolute;
-  inset-block-start: calc(100% + var(--sp-2));
-  inset-inline-start: var(--sp-2);
-  padding: var(--sp-1) var(--sp-2);
-  white-space: nowrap;
-  border: var(--stroke) dashed var(--ink-3);
-  border-radius: var(--r-pill);
-  font-family: var(--font-mono);
-  font-size: var(--fs-tag);
-  letter-spacing: var(--track-eyebrow);
-  color: var(--ink-2);
-  opacity: 0;
-  transform: translate3d(0, var(--sp-1), 0);
-  transition:
-    opacity var(--t-panel) var(--ease-out),
-    transform var(--t-panel) var(--ease-out),
-    border-color var(--t-commit) var(--ease-out),
-    background-color var(--t-commit) var(--ease-out),
-    color var(--t-commit) var(--ease-out);
-}
-
-.stageTag[data-on="true"],
-.stageTag[data-tone="ink"] {
-  opacity: 1;
-  transform: none;
-}
-
-.stageTag[data-tone="ink"] {
-  border: var(--stroke) solid var(--ink);
-  background: var(--ink);
-  color: var(--on-ink);
-}
-
-.stageWire {
-  flex: none;
-  align-self: center;
-  width: clamp(var(--sp-6), 5vw, var(--sp-12));
-  border-block-start: var(--stroke) solid var(--ink);
-  transition:
-    border-color var(--t-commit) var(--ease-out),
-    opacity var(--t-commit) var(--ease-out);
-}
-
-.stageWire[data-phase="propose"] {
-  border-block-start: var(--stroke) dashed var(--ink-3);
-}
-
-/* Compile: the drawing steps back and the brief lands on top. */
-.stageScene[data-phase="compile"] .stageNode,
-.stageScene[data-phase="compile"] .stageWire {
-  opacity: 0;
-}
-
-.stageBrief {
-  position: absolute;
-  inset-block-start: 50%;
-  left: 50%;
-  display: grid;
-  gap: var(--sp-2);
-  width: min(15rem, 80%);
-  padding: var(--sp-3) var(--sp-4) var(--sp-4);
-  border: var(--stroke-ghost) solid var(--hair-strong);
-  border-radius: var(--r-2);
-  background: var(--sheet);
-  box-shadow: var(--shadow-lift);
-  opacity: 0;
-  transform: translate3d(-50%, calc(-50% + var(--sp-4)), 0) scale(0.98);
-  transition:
-    opacity var(--t-commit) var(--ease-out),
-    transform var(--t-commit) var(--ease-out);
-  pointer-events: none;
-}
-
-.stageBrief[data-on="true"] {
-  opacity: 1;
-  transform: translate3d(-50%, -50%, 0) scale(1);
-}
-
-.stageBriefBar {
-  padding-block-end: var(--sp-1);
-  border-block-end: var(--stroke-ghost) solid var(--hair);
-  font-family: var(--font-mono);
-  font-size: var(--canvas-fs-tag);
-  letter-spacing: var(--track-eyebrow);
-  color: var(--ink-2);
-}
-
-.stageBriefLine {
-  display: block;
-  height: var(--sp-1);
-  border-radius: var(--r-pill);
-  background: var(--hair-strong);
-}
-
-.stageNote {
-  position: relative;
-  z-index: 2;
-  font-family: var(--font-mono);
-  font-size: var(--fs-tag);
-  letter-spacing: var(--track-eyebrow);
-  text-transform: uppercase;
-  color: var(--ink-2);
-  text-align: center;
-}
-
-.stageNote span {
-  display: block;
-  animation: noteIn var(--t-panel) var(--ease-out) both;
-}
-
-@keyframes noteIn {
+@keyframes livePulse {
   from {
-    opacity: 0;
-    transform: translate3d(0, var(--sp-1), 0);
-    filter: blur(var(--blur-in-soft));
+    opacity: 0.6;
+    transform: scale(0.4);
   }
   to {
-    opacity: 1;
-    transform: none;
-    filter: blur(0);
-  }
-}
-
-.processList {
-  margin: 0;
-  padding: 0;
-  border-block-start: var(--stroke-ghost) solid var(--hair);
-  list-style: none;
-}
-
-.processNum {
-  padding-block-start: var(--sp-1);
-  font-family: var(--font-mono);
-  font-size: var(--fs-tag);
-  letter-spacing: var(--track-eyebrow);
-  color: var(--ink-3);
-  transition: color var(--t-fast) var(--ease-out);
-}
-
-.option[data-active="true"] .processNum {
-  color: var(--ink);
-}
-
-/* 003: the compiler band. */
-.band {
-  position: relative;
-  padding: clamp(var(--sp-16), 7vw, var(--sp-24)) clamp(var(--sp-4), 4vw, var(--sp-12));
-  background: var(--band);
-  color: var(--band-ink);
-  overflow: clip;
-  scroll-margin-block-start: var(--masthead-h);
-}
-
-.bandHead {
-  display: grid;
-  gap: var(--sp-6);
-  align-items: end;
-  max-width: var(--col);
-  margin-inline: auto;
-}
-
-.bandTitle {
-  font-size: var(--fs-hero);
-  font-weight: var(--fw-display);
-  letter-spacing: var(--track-hero);
-  line-height: 0.98;
-  text-wrap: balance;
-}
-
-.bandTitle span {
-  display: block;
-}
-
-.bandMute {
-  color: var(--band-mute);
-}
-
-.bandLead {
-  max-width: 48ch;
-  font-size: var(--fs-lead);
-  line-height: 1.55;
-  color: var(--band-ink-2);
-}
-
-.doc {
-  max-width: var(--col);
-  margin: var(--sp-12) auto 0;
-  border: var(--stroke-ghost) solid var(--band-line);
-  border-radius: var(--r-panel);
-  background: var(--band-2);
-  overflow: hidden;
-  box-shadow: var(--shadow-panel);
-}
-
-.docBar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--sp-4);
-  padding: var(--sp-2) var(--sp-3);
-  border-block-end: var(--stroke-ghost) solid var(--band-line);
-}
-
-.docTabs {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-1);
-  min-width: 0;
-  overflow: hidden;
-}
-
-.docTab {
-  padding: var(--sp-2) var(--sp-3);
-  border-radius: var(--r-2);
-  font-family: var(--font-mono);
-  font-size: var(--fs-tag);
-  letter-spacing: var(--track-eyebrow);
-  text-transform: uppercase;
-  color: var(--band-ink-2);
-  white-space: nowrap;
-}
-
-.docTab[data-active="true"] {
-  background: var(--band);
-  color: var(--band-ink);
-}
-
-.docState {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sp-2);
-  flex: none;
-  font-family: var(--font-mono);
-  font-size: var(--fs-tag);
-  letter-spacing: var(--track-eyebrow);
-  text-transform: uppercase;
-  color: var(--band-ink-2);
-}
-
-.docBody {
-  display: grid;
-}
-
-.docTree {
-  display: grid;
-  align-content: start;
-  gap: var(--sp-1);
-  margin: 0;
-  padding: var(--sp-3);
-  border-block-end: var(--stroke-ghost) solid var(--band-line);
-  list-style: none;
-  font-family: var(--font-mono);
-  font-size: var(--fs-tag);
-  letter-spacing: var(--track-eyebrow);
-  color: var(--band-ink-2);
-}
-
-.docTree li {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-2);
-  padding: var(--sp-2) var(--sp-3);
-  border-radius: var(--r-1);
-}
-
-.docTree li::before {
-  content: "";
-  width: var(--sp-1);
-  height: var(--sp-1);
-  border-radius: var(--r-pill);
-  background: currentColor;
-  opacity: 0.45;
-}
-
-.docTree li[data-active="true"] {
-  background: var(--band);
-  color: var(--band-ink);
-}
-
-.docTree li[data-active="true"]::before {
-  opacity: 1;
-}
-
-.code {
-  margin: 0;
-  padding: var(--sp-6);
-  font-family: var(--font-mono);
-  font-size: var(--fs-sm);
-  line-height: 1.75;
-  color: var(--band-ink);
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-.codeLine {
-  display: block;
-  --blur-in: var(--blur-in-soft);
-  transform: translate3d(0, 0.75rem, 0);
-}
-
-.codeCaret {
-  display: inline-block;
-  width: var(--sp-2);
-  height: 1em;
-  margin-inline-start: var(--sp-1);
-  background: var(--band-ink);
-  vertical-align: text-bottom;
-  animation: caretBlink 1.2s steps(2, start) infinite;
-}
-
-@keyframes caretBlink {
-  50% {
     opacity: 0;
+    transform: scale(1.8);
   }
 }
 
-.docFoot {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: var(--sp-2) var(--sp-4);
-  padding: var(--sp-3) var(--sp-4);
-  border-block-start: var(--stroke-ghost) solid var(--band-line);
-  font-family: var(--font-mono);
-  font-size: var(--fs-tag);
-  letter-spacing: var(--track-eyebrow);
-  text-transform: uppercase;
-  color: var(--band-ink-2);
-}
-
-.bandCards {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--sp-4);
-  max-width: var(--col);
-  margin: var(--sp-12) auto 0;
-  padding: 0;
-  list-style: none;
-}
-
-.bandCard {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-8);
-  min-height: 13rem;
-  padding: var(--sp-6);
-  border: var(--stroke-ghost) solid var(--band-line);
-  border-radius: var(--r-panel);
-  background: color-mix(in srgb, var(--band-2) 70%, transparent);
-  color: var(--band-ink);
-  transition:
-    background-color var(--t-fast) var(--ease-out),
-    border-color var(--t-fast) var(--ease-out),
-    transform var(--t-fast) var(--ease-out);
-}
-
-.bandCard::before,
-.bandCard::after {
-  content: "+";
-  position: absolute;
-  font-family: var(--font-mono);
-  font-size: var(--fs-tag);
-  line-height: 1;
-  color: var(--band-mute);
-}
-
-.bandCard::before {
-  top: var(--sp-2);
-  left: var(--sp-2);
-}
-
-.bandCard::after {
-  right: var(--sp-2);
-  bottom: var(--sp-2);
-}
-
-.bandCard:hover {
-  background: var(--band-2);
-  border-color: var(--band-line);
-  transform: translateY(calc(var(--sp-1) * -0.75));
-}
-
-.bandCardIcon {
-  display: grid;
-  place-items: center;
-  width: var(--sp-8);
-  height: var(--sp-8);
-  border: var(--stroke-ghost) solid var(--band-line);
-  border-radius: var(--r-2);
-  color: var(--band-ink);
-}
-
-.bandCardLabel {
-  font-family: var(--font-mono);
-  font-size: var(--fs-tag);
-  letter-spacing: var(--track-eyebrow);
-  color: var(--band-ink-2);
-}
-
-.bandCardBody {
-  margin-block-start: var(--sp-2);
-  font-size: var(--fs-sm);
-  line-height: 1.6;
-  color: var(--band-ink-2);
-}
-
-/* 004: the weight specimen. Pick a state; the block and its wire change weight. */
-.specimen {
-  display: grid;
-  gap: var(--sp-6);
-  max-width: var(--col);
-  margin: var(--sp-12) auto 0;
-}
-
-.specimenStage {
-  position: relative;
-  display: grid;
-  align-content: center;
-  justify-items: center;
-  gap: var(--sp-8);
-  min-height: 22rem;
-  padding: var(--sp-12) var(--sp-6) var(--sp-8);
-  border: var(--stroke-ghost) solid var(--hair);
-  border-radius: var(--r-panel);
-  background-color: var(--panel);
-  background-image: var(--canvas-dot);
-  background-size: var(--canvas-dot-size);
-  overflow: hidden;
-}
-
-.specimenRails {
-  position: absolute;
-  inset-block-start: var(--sp-4);
-  inset-inline-start: var(--sp-4);
-  font-family: var(--font-mono);
-  font-size: var(--fs-tag);
-  letter-spacing: var(--track-eyebrow);
-  color: var(--ink-3);
-}
-
-.specimenBoard {
-  display: flex;
-  align-items: center;
-}
-
-.specimenBlock {
-  display: grid;
-  gap: var(--sp-1);
-  width: clamp(8.5rem, 18vw, 11rem);
-  padding: var(--sp-4);
-  border: var(--stroke-ghost) solid var(--hair-strong);
-  border-radius: var(--r-3);
-  background: var(--sheet);
-  box-shadow: var(--shadow-card);
-  transition:
-    background-color var(--t-commit) var(--ease-out),
-    border-color var(--t-commit) var(--ease-out),
-    color var(--t-commit) var(--ease-out),
-    box-shadow var(--t-commit) var(--ease-out);
-}
-
-.specimenBlock[data-state="dashed"] {
-  border: var(--stroke) dashed var(--ink-3);
-  background: none;
-  box-shadow: none;
-}
-
-.specimenBlock[data-state="filled"] {
-  border-color: var(--ink);
-  background: var(--ink);
-  color: var(--on-ink);
-  box-shadow: var(--shadow-lift);
-}
-
-.specimenKind {
-  font-family: var(--font-mono);
-  font-size: var(--canvas-fs-tag);
-  letter-spacing: var(--track-eyebrow);
-  color: var(--ink-3);
-}
-
-.specimenBlock[data-state="filled"] .specimenKind {
-  color: var(--on-ink);
-  opacity: 0.66;
-}
-
-.specimenName {
-  font-size: var(--fs-lead);
-  font-weight: var(--fw-ui);
-  letter-spacing: var(--track-h);
-}
-
-.specimenWire {
-  width: clamp(var(--sp-8), 7vw, var(--sp-16));
-  border-block-start: var(--stroke) solid var(--ink);
-  transition: border-color var(--t-commit) var(--ease-out);
-}
-
-.specimenWire[data-state="dashed"] {
-  border-block-start: var(--stroke) dashed var(--ink-3);
-}
-
-.specimenNote {
-  font-family: var(--font-mono);
-  font-size: var(--fs-tag);
-  letter-spacing: var(--track-eyebrow);
-  text-transform: uppercase;
-  color: var(--ink-2);
-  text-align: center;
-}
-
-/* The option rows shared by the weight specimen and the process story:
-   one pickable row, a mark, a label, a title and one line of body. */
-.optionList {
-  border-block-start: var(--stroke-ghost) solid var(--hair);
-}
-
-.option {
-  display: grid;
-  grid-template-columns: var(--sp-8) minmax(0, 1fr);
-  gap: var(--sp-3);
-  align-items: start;
-  width: 100%;
-  padding: var(--sp-4) var(--sp-2);
-  border: 0;
-  border-block-end: var(--stroke-ghost) solid var(--hair);
-  background: none;
-  color: inherit;
-  text-align: start;
-  cursor: pointer;
-  transition: background-color var(--t-fast) var(--ease-out);
-}
-
-.option:hover,
-.option[data-active="true"] {
-  background: var(--tint);
-}
-
-.option:focus-visible {
-  outline: var(--stroke-bold) solid var(--focus);
-  outline-offset: calc(var(--sp-1) * -1);
-}
-
-.option:active {
-  background: var(--hair);
-}
-
-.optionMark {
-  width: var(--sp-6);
-  height: 0;
-  margin-block-start: var(--sp-3);
-  border-block-start: var(--stroke) solid var(--ink);
-  transition: border-color var(--t-fast) var(--ease-out);
-}
-
-.optionMark[data-state="dashed"] {
-  border-block-start: var(--stroke) dashed var(--ink-3);
-}
-
-.optionMark[data-state="filled"] {
-  width: var(--sp-2);
-  height: var(--sp-2);
-  border: 0;
-  background: var(--ink);
-}
-
-.optionText {
-  display: grid;
-  gap: var(--sp-1);
-}
-
-.optionLabel {
-  font-family: var(--font-mono);
-  font-size: var(--fs-tag);
-  letter-spacing: var(--track-eyebrow);
-  color: var(--ink-3);
-}
-
-.optionTitle {
-  font-size: var(--fs-h3);
-  font-weight: var(--fw-ui);
-  letter-spacing: var(--track-h);
-}
-
-.optionBody {
-  max-width: 56ch;
-  font-size: var(--fs-body);
-  line-height: 1.6;
-  color: var(--ink-2);
-}
-
-.commitNote {
-  max-width: 52ch;
-  margin: var(--sp-8) auto 0;
-  font-size: var(--fs-sm);
-  line-height: 1.6;
-  color: var(--ink-2);
-  text-align: center;
-}
-
-/* 005: the FAQ. Sticky head, pill rows, a plus that becomes a minus. */
+/* 003: the FAQ. Sticky head, pill rows, a plus that becomes a minus. */
 .faq {
   padding: clamp(var(--sp-16), 7vw, var(--sp-24)) clamp(var(--sp-6), 5vw, var(--sp-16));
   background: var(--paper);
@@ -1497,9 +746,6 @@
   text-underline-offset: var(--sp-1);
 }
 
-
-
-
 /* The block plate (SheetPlate). The queue keeps one node and morphs its dash
    on commit, so the state change is a settle rather than a swap. */
 .plateFigure {
@@ -1520,7 +766,7 @@
 
 .plateWire[data-ghost="true"] {
   stroke: var(--ink-3);
-  stroke-dasharray: 3 4;
+  stroke-dasharray: var(--dash);
 }
 
 .plateTerminal {
@@ -1558,7 +804,7 @@
   fill: none;
   stroke: var(--ink-3);
   stroke-width: var(--stroke);
-  stroke-dasharray: 3 4;
+  stroke-dasharray: var(--dash);
 }
 
 .plateKind {
@@ -1608,17 +854,6 @@
   fill: var(--on-ink);
 }
 
-@keyframes livePulse {
-  from {
-    opacity: 0.6;
-    transform: scale(0.4);
-  }
-  to {
-    opacity: 0;
-    transform: scale(1.8);
-  }
-}
-
 @keyframes answerIn {
   from {
     opacity: 0;
@@ -1658,29 +893,6 @@
 }
 
 @media (min-width: 64rem) {
-  .splitHead,
-  .bandHead {
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-    gap: var(--sp-16);
-  }
-
-  .splitHead .sectionLead,
-  .bandLead {
-    max-width: 38ch;
-    padding-block-end: var(--sp-2);
-  }
-
-  .specimen,
-  .story {
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
-    gap: var(--sp-8);
-    align-items: stretch;
-  }
-
-  .stage {
-    min-height: 100%;
-  }
-
   .faqGrid {
     grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr);
     gap: var(--sp-16);
@@ -1694,30 +906,6 @@
 
   .faqList {
     margin-block-start: 0;
-  }
-}
-
-@media (min-width: 56rem) {
-  .docBody {
-    grid-template-columns: 13rem minmax(0, 1fr);
-  }
-
-  .docTree {
-    border-block-end: 0;
-    border-inline-end: var(--stroke-ghost) solid var(--band-line);
-  }
-}
-
-@media (max-width: 64rem) {
-  .bandCards {
-    grid-template-columns: 1fr;
-    max-width: 30rem;
-    margin-inline: auto;
-  }
-
-  .bandCard {
-    min-height: 0;
-    gap: var(--sp-6);
   }
 }
 
@@ -1768,19 +956,6 @@
     gap: var(--sp-3);
   }
 
-  .section {
-    padding-inline: var(--sp-4);
-  }
-
-  .band,
-  .faq {
-    padding-inline: var(--sp-4);
-  }
-
-  .doc {
-    margin-block-start: var(--sp-8);
-  }
-
   .faq {
     padding-inline: var(--sp-3);
   }
@@ -1791,16 +966,6 @@
 
   .faqAnswer {
     padding: var(--sp-1) var(--sp-4) var(--sp-6);
-  }
-}
-
-@media (max-width: 40rem) {
-  .docTab:nth-child(3) {
-    display: none;
-  }
-
-  .chip {
-    white-space: normal;
   }
 }
 
@@ -1819,18 +984,13 @@
 
   .liveDot::after,
   .fragProposed,
-  .fragLive,
-  .codeCaret {
+  .fragLive {
     animation: none;
   }
 
   .plateWire,
   .plateCard {
     transition: none;
-  }
-
-  .codeLine {
-    transform: none;
   }
 
   .faqItem[open] .faqAnswer {
@@ -1841,17 +1001,7 @@
     transition: none;
   }
 
-  .faqToggle span,
-  .bandCard,
-  .option,
-  .specimenBlock,
-  .specimenWire,
-  .stageNode,
-  .stageWire,
-  .stageTag,
-  .stageBrief,
-  .stageNote span {
-    animation: none;
+  .faqToggle span {
     transition: none;
   }
 }

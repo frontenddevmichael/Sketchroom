@@ -1,0 +1,507 @@
+/* The canvas film: one sticky sheet, four states, driven by scroll.
+   Values come from packages/tokens/tokens.css only. */
+
+.story {
+  --draw-a: 1;
+  --draw-b: 1;
+  --draw-c: 1;
+  --queue: 1;
+  --commit: 1;
+  --spec: 1;
+  position: relative;
+  height: 420svh;
+  border-block-end: var(--stroke-ghost) solid var(--line-soft);
+  background: var(--paper);
+  scroll-margin-block-start: var(--masthead-h);
+}
+
+.sticky {
+  position: sticky;
+  top: var(--masthead-h);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-6);
+  height: calc(100svh - var(--masthead-h));
+  padding: var(--sp-6) clamp(var(--sp-4), 5vw, var(--sp-16)) var(--sp-4);
+}
+
+.head {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--sp-6);
+  width: 100%;
+  max-width: var(--col);
+  margin-inline: auto;
+}
+
+.title {
+  font-size: var(--fs-h2);
+  font-weight: var(--fw-display);
+  letter-spacing: var(--track-hero);
+  line-height: 1;
+  text-wrap: balance;
+}
+
+.mute {
+  color: var(--ink-3);
+}
+
+.hint {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: var(--fs-tag);
+  letter-spacing: var(--track-eyebrow);
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+/* The sheet: rails, scene, chapter foot. One panel, one height. */
+.frame {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  flex: 1;
+  width: 100%;
+  max-width: var(--col);
+  min-height: 0;
+  margin-inline: auto;
+  border: var(--stroke-ghost) solid var(--hair);
+  border-radius: var(--r-panel);
+  background-color: var(--panel);
+  background-image: var(--canvas-dot);
+  background-size: var(--canvas-dot-size);
+  overflow: hidden;
+}
+
+.rails {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  padding: var(--sp-3) var(--sp-4);
+  font-family: var(--font-mono);
+  font-size: var(--fs-tag);
+  letter-spacing: var(--track-eyebrow);
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.count {
+  color: var(--ink-3);
+}
+
+.count::before {
+  content: "01";
+  color: var(--ink);
+}
+
+.story[data-chapter="1"] .count::before {
+  content: "02";
+}
+
+.story[data-chapter="2"] .count::before {
+  content: "03";
+}
+
+.story[data-chapter="3"] .count::before {
+  content: "04";
+}
+
+.canvas {
+  display: grid;
+  min-height: 0;
+  padding-inline: var(--sp-4);
+  place-items: center;
+}
+
+.scene {
+  display: block;
+  width: 100%;
+  max-height: 100%;
+}
+
+.scene[data-layout="portrait"] {
+  display: none;
+}
+
+/* Ink, type and weight inside the scene. */
+.kind {
+  font-family: var(--font-mono);
+  font-size: var(--canvas-fs-tag);
+  letter-spacing: var(--track-eyebrow);
+  fill: var(--ink-2);
+}
+
+.name {
+  font-family: var(--font-sans);
+  font-size: var(--canvas-fs);
+  font-weight: var(--fw-ui);
+  letter-spacing: var(--track-h);
+  fill: var(--ink);
+}
+
+.wire path {
+  fill: none;
+  stroke: var(--ink-2);
+  stroke-width: var(--stroke);
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--draw-a));
+}
+
+.wire[data-wire="b"] path {
+  stroke-dashoffset: calc(1 - var(--draw-b));
+}
+
+.wire[data-wire="c"] path {
+  stroke-dashoffset: calc(1 - var(--draw-c));
+}
+
+.wire circle {
+  fill: var(--sheet);
+  stroke: var(--ink-2);
+  stroke-width: var(--stroke);
+  opacity: var(--draw-a);
+}
+
+.wire[data-wire="b"] circle {
+  opacity: var(--draw-b);
+}
+
+.wire[data-wire="c"] circle {
+  opacity: var(--draw-c);
+}
+
+.pill rect {
+  fill: var(--sheet);
+  stroke: var(--hair);
+  stroke-width: var(--stroke-ghost);
+  opacity: var(--draw-a);
+}
+
+.pill text {
+  font-family: var(--font-mono);
+  font-size: var(--canvas-fs-tag);
+  fill: var(--ink-2);
+  opacity: var(--draw-a);
+}
+
+.wire[data-wire="b"] .pill {
+  opacity: var(--draw-b);
+}
+
+.wire[data-wire="c"] .pill {
+  opacity: var(--draw-c);
+}
+
+.block {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.block rect {
+  fill: var(--sheet);
+  stroke: var(--hair-strong);
+  stroke-width: var(--stroke-ghost);
+  filter: var(--plate-lift);
+}
+
+.block[data-block="a"] {
+  opacity: var(--draw-a);
+  transform: translateY(calc((1 - var(--draw-a)) * var(--sp-3)));
+}
+
+.block[data-block="b"] {
+  opacity: var(--draw-b);
+  transform: translateY(calc((1 - var(--draw-b)) * var(--sp-3)));
+}
+
+.block[data-block="c"] {
+  opacity: var(--draw-c);
+  transform: translateY(calc((1 - var(--draw-c)) * var(--sp-3)));
+}
+
+/* The queue: dashed while proposed, solid ink once a person commits it. */
+.queue .ghost rect,
+.queue .solid rect {
+  stroke-width: var(--stroke-ghost);
+  filter: var(--plate-lift);
+}
+
+.queue .ghost rect {
+  fill: none;
+  stroke: var(--ink-3);
+  stroke-width: var(--stroke);
+  stroke-dasharray: var(--dash);
+  filter: none;
+}
+
+.queue .ghost {
+  opacity: calc(var(--queue) * (1 - var(--commit)));
+}
+
+.queue .solid rect {
+  fill: var(--sheet);
+  stroke: var(--hair-strong);
+}
+
+.queue .solid {
+  opacity: calc(var(--queue) * var(--commit));
+}
+
+/* The tag hangs below the queue; the commit is a one-frame weight change. */
+.tagGhost rect {
+  fill: none;
+  stroke: var(--ink-3);
+  stroke-width: var(--stroke-ghost);
+  stroke-dasharray: var(--dash);
+}
+
+.tagGhost text {
+  font-family: var(--font-mono);
+  font-size: var(--canvas-fs-tag);
+  letter-spacing: var(--track-eyebrow);
+  fill: var(--ink-2);
+}
+
+.tagGhost {
+  opacity: calc(var(--queue) * (1 - var(--commit)));
+}
+
+.tagSolid rect {
+  fill: var(--ink);
+  stroke: var(--ink);
+  stroke-width: var(--stroke-ghost);
+}
+
+.tagSolid text {
+  font-family: var(--font-mono);
+  font-size: var(--canvas-fs-tag);
+  letter-spacing: var(--track-eyebrow);
+  fill: var(--on-ink);
+}
+
+.tagSolid {
+  opacity: calc(var(--queue) * var(--commit));
+}
+
+/* Presence: two cursors, one hand and one collaborator. */
+.cursorYou path,
+.cursorGuest path {
+  fill: var(--ink);
+  stroke: var(--sheet);
+  stroke-width: var(--stroke-ghost);
+  stroke-linejoin: round;
+}
+
+.cursorYou rect,
+.cursorGuest rect {
+  fill: var(--ink);
+}
+
+.cursorYou text,
+.cursorGuest text {
+  font-family: var(--font-mono);
+  font-size: var(--canvas-fs-tag);
+  letter-spacing: 0;
+  fill: var(--on-ink);
+}
+
+.cursorYou {
+  opacity: calc(var(--draw-b) * (1 - var(--spec)));
+}
+
+.cursorGuest {
+  opacity: calc(var(--queue) * (1 - var(--commit)) * (1 - var(--spec)));
+}
+
+/* Compile: the drawing steps back, the brief takes the stage. */
+.drawing {
+  opacity: calc(1 - var(--spec));
+}
+
+.doc {
+  opacity: var(--spec);
+  transform: translateY(calc((1 - var(--spec)) * var(--sp-6)));
+}
+
+.doc rect {
+  fill: var(--sheet);
+  stroke: var(--hair);
+  stroke-width: var(--stroke-ghost);
+  filter: var(--plate-lift);
+}
+
+.doc line {
+  stroke: var(--hair);
+  stroke-width: var(--stroke-ghost);
+}
+
+.docBar {
+  font-family: var(--font-mono);
+  font-size: var(--canvas-fs-tag);
+  letter-spacing: var(--track-eyebrow);
+  fill: var(--ink-2);
+}
+
+.docLine {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  fill: var(--ink-2);
+  letter-spacing: 0;
+}
+
+.stamp rect {
+  fill: var(--ink);
+}
+
+.stamp text {
+  font-family: var(--font-mono);
+  font-size: var(--canvas-fs-tag);
+  letter-spacing: var(--track-eyebrow);
+  fill: var(--on-ink);
+}
+
+/* The chapter foot: four ticks, one active line. */
+.foot {
+  display: grid;
+  gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-4) var(--sp-4);
+  border-block-start: var(--stroke-ghost) solid var(--hair);
+  background: color-mix(in srgb, var(--sheet) 82%, transparent);
+}
+
+.chapters {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--sp-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chapters li {
+  display: grid;
+  gap: var(--sp-1);
+  padding-block-start: var(--sp-2);
+  border-block-start: var(--stroke-ghost) solid var(--hair-strong);
+  color: var(--ink-3);
+  transition: color var(--t-panel) var(--ease-out);
+}
+
+.chapterNum {
+  font-family: var(--font-mono);
+  font-size: var(--fs-tag);
+  letter-spacing: var(--track-eyebrow);
+}
+
+.chapterTitle {
+  font-family: var(--font-mono);
+  font-size: var(--fs-tag);
+  letter-spacing: var(--track-eyebrow);
+  text-transform: uppercase;
+}
+
+.chapterLine {
+  font-size: var(--fs-sm);
+  line-height: 1.4;
+  color: var(--ink);
+  opacity: 0;
+  transform: translateY(var(--sp-1));
+  filter: blur(var(--blur-in-soft));
+  transition:
+    opacity var(--t-panel) var(--ease-out),
+    transform var(--t-panel) var(--ease-out),
+    filter var(--t-panel) var(--ease-out);
+}
+
+.story[data-chapter="0"] .chapters li:nth-child(1),
+.story[data-chapter="1"] .chapters li:nth-child(2),
+.story[data-chapter="2"] .chapters li:nth-child(3),
+.story[data-chapter="3"] .chapters li:nth-child(4) {
+  border-block-start-color: var(--ink);
+  color: var(--ink);
+}
+
+.story[data-chapter="0"] .chapters li:nth-child(1) .chapterLine,
+.story[data-chapter="1"] .chapters li:nth-child(2) .chapterLine,
+.story[data-chapter="2"] .chapters li:nth-child(3) .chapterLine,
+.story[data-chapter="3"] .chapters li:nth-child(4) .chapterLine {
+  opacity: 1;
+  transform: none;
+  filter: blur(0);
+}
+
+@media (max-width: 48rem) {
+  .story {
+    height: 340svh;
+  }
+
+  .title {
+    font-size: var(--fs-h3);
+  }
+
+  .hint {
+    display: none;
+  }
+
+  .chapters {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .chapters li {
+    display: none;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--sp-1) var(--sp-3);
+    padding-block: var(--sp-1) 0;
+  }
+
+  .story[data-chapter="0"] .chapters li:nth-child(1),
+  .story[data-chapter="1"] .chapters li:nth-child(2),
+  .story[data-chapter="2"] .chapters li:nth-child(3),
+  .story[data-chapter="3"] .chapters li:nth-child(4) {
+    display: grid;
+  }
+
+  .chapterLine {
+    grid-column: 2;
+  }
+
+  .scene[data-layout="wide"] {
+    display: none;
+  }
+
+  .scene[data-layout="portrait"] {
+    display: block;
+    height: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .story {
+    height: auto;
+  }
+
+  .sticky {
+    position: static;
+    height: auto;
+    padding-block: var(--sp-12);
+  }
+
+  .chapters li {
+    display: grid;
+    border-block-start-color: var(--ink);
+    color: var(--ink);
+  }
+
+  .chapterLine {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+
+  .count::before {
+    content: "01";
+  }
+}
