@@ -1,9 +1,9 @@
 /* ==========================================================================
-   Footer — the port drawing, then the sheet's closing ground.
+   Footer — the port, and the sheet under it.
 
-   The scene above holds the story (see Port.module.css). This file is the quiet
-   part: a figure caption set on the quay, the link index and the one ask, and
-   the wordmark set on the bottom edge.
+   One frame: an ink drawing of the harbour, four gulls crossing it, then the
+   figure note, the index and the ask laid on the drawing as paper labels. The
+   wordmark is printed on the sheet below the frame.
    ========================================================================== */
 
 .footer {
@@ -14,134 +14,98 @@
   border-block-start: var(--stroke-ghost) solid var(--hair);
 }
 
-/* The near quay: the ground the reader stands on. It continues the drawing's
-   dock tone, so the port and the closing ground are one place. */
-.quay {
+.scene {
   position: relative;
-  background-color: var(--panel);
-  background-image: var(--canvas-dot);
-  background-size: var(--canvas-dot-size);
-  border-block-start: var(--stroke) solid var(--ink);
+  min-height: clamp(24rem, 40vw, 36rem);
+  overflow: hidden;
+  background: var(--sheet);
+  isolation: isolate;
 }
 
-/* ---------------- figure caption, on the quay ---------------- */
-.caption {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--sp-4);
-  margin: 0;
-  padding: var(--sp-3) var(--gutter);
-  border-block-end: var(--stroke-ghost) solid var(--hair-strong);
-  font-family: var(--font-mono);
-  font-size: var(--fs-tag);
-  letter-spacing: var(--track-eyebrow);
-  text-transform: uppercase;
-  color: var(--ink-2);
+/* The drawing fills the frame; it drifts a little so the place is alive. */
+.art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 46%;
+  animation: breathe 46s var(--ease-out) infinite alternate;
+  will-change: transform;
 }
 
-.fig,
-.rev {
-  flex: none;
+@keyframes breathe {
+  from {
+    transform: scale(1.01) translateY(0);
+  }
+  to {
+    transform: scale(1.05) translateY(-0.6%);
+  }
 }
 
-.beats {
-  display: grid;
-  flex: 1;
-  justify-items: center;
+/* Gulls: thin ink strokes that ride the sky across the frame. */
+.sky {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
 }
 
-.beat {
-  grid-area: 1 / 1;
-  opacity: 0;
-  animation-duration: var(--T);
+.gull {
+  position: absolute;
+  left: -8%;
+  width: clamp(18px, 2.2vw, 30px);
+  height: auto;
+  color: var(--ink);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.1;
+  stroke-linecap: round;
+  animation-name: fly;
   animation-timing-function: linear;
   animation-iteration-count: infinite;
+  opacity: 0.72;
 }
 
-.beat0 {
-  animation-name: beat0;
-}
-.beat1 {
-  animation-name: beat1;
-}
-.beat2 {
-  animation-name: beat2;
-}
-.beat3 {
-  animation-name: beat3;
+.gull path {
+  vector-effect: non-scaling-stroke;
 }
 
-/* One line is always visible: each beat fades in before the last one leaves. */
-@keyframes beat0 {
-  0%,
-  16% {
-    opacity: 1;
+@keyframes fly {
+  from {
+    transform: translate3d(0, 0, 0);
   }
-  18%,
-  94% {
-    opacity: 0;
+  50% {
+    transform: translate3d(60vw, -1.4vh, 0);
   }
-  96%,
-  100% {
-    opacity: 1;
+  to {
+    transform: translate3d(120vw, 0.4vh, 0);
   }
 }
 
-@keyframes beat1 {
-  0%,
-  13% {
-    opacity: 0;
-  }
-  16%,
-  40% {
-    opacity: 1;
-  }
-  43%,
-  100% {
-    opacity: 0;
-  }
+/* Dark theme: the ink drawing turns to white strokes on black. */
+:global([data-theme="dark"]) .art {
+  filter: grayscale(1) invert(1) brightness(1.04);
 }
 
-@keyframes beat2 {
-  0%,
-  41% {
-    opacity: 0;
-  }
-  44%,
-  78% {
-    opacity: 1;
-  }
-  81%,
-  100% {
-    opacity: 0;
-  }
+/* ---------------- contents, laid on the drawing ---------------- */
+.frame {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--sp-6);
+  min-height: inherit;
+  padding: var(--sp-4) var(--gutter) var(--sp-6);
+  pointer-events: none;
 }
 
-@keyframes beat3 {
-  0%,
-  77% {
-    opacity: 0;
-  }
-  80%,
-  94% {
-    opacity: 1;
-  }
-  97%,
-  100% {
-    opacity: 0;
-  }
-}
-
-/* ---------------- the story, on the quay ---------------- */
-.story {
-  display: grid;
-  gap: var(--sp-3);
-  padding: var(--sp-8) var(--gutter);
-  border-block-end: var(--stroke-ghost) solid var(--hair-strong);
-}
-
-.storyLabel {
+.note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sp-2) var(--sp-4);
   margin: 0;
   font-family: var(--font-mono);
   font-size: var(--fs-tag);
@@ -150,31 +114,65 @@
   color: var(--ink-2);
 }
 
-.storyLine {
-  margin: 0;
-  max-width: 46ch;
-  font-size: var(--fs-h3);
-  font-weight: var(--fw-display);
-  letter-spacing: var(--track-h);
-  line-height: 1.35;
-  text-wrap: pretty;
+.fig {
+  flex: none;
+  padding: var(--sp-1) var(--sp-2);
+  border: var(--stroke-ghost) solid var(--hair-strong);
+  background: color-mix(in srgb, var(--sheet) 92%, transparent);
 }
 
-/* ---------------- ground: index | the ask ---------------- */
-.ground {
+.noteLine {
+  max-width: 52ch;
+  line-height: 1.5;
+  padding: var(--sp-1) var(--sp-2);
+  background: color-mix(in srgb, var(--sheet) 92%, transparent);
+}
+
+.slips {
   display: grid;
-  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-  align-items: start;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: end;
   gap: var(--sp-8);
-  padding: var(--sp-8) var(--gutter) var(--sp-8);
+}
+
+/* A paper slip: the annotation sits on the drawing, not over it. */
+.slip {
+  display: grid;
+  justify-items: start;
+  gap: var(--sp-3);
+  width: min(100%, 26rem);
+  padding: var(--sp-4);
+  border: var(--stroke-ghost) solid var(--hair-strong);
+  background: color-mix(in srgb, var(--sheet) 95%, transparent);
+  backdrop-filter: blur(3px);
+  pointer-events: auto;
+}
+
+.slip:last-child {
+  justify-self: end;
+}
+
+.slipHead {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  width: 100%;
+  margin: 0;
+  padding-block-end: var(--sp-2);
+  border-block-end: var(--stroke-ghost) solid var(--hair);
+  font-family: var(--font-mono);
+  font-size: var(--fs-tag);
+  letter-spacing: var(--track-eyebrow);
+  text-transform: uppercase;
+  color: var(--ink-2);
 }
 
 .linkList {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-rows: repeat(3, auto);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(2, auto);
   grid-auto-flow: column;
-  gap: var(--sp-3) var(--sp-8);
+  gap: 0 var(--sp-6);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -203,22 +201,6 @@
   outline: var(--stroke-bold) solid var(--focus);
   outline-offset: var(--sp-1);
   border-radius: var(--r-1);
-}
-
-.colophon {
-  margin: var(--sp-6) 0 0;
-  font-family: var(--font-mono);
-  font-size: var(--fs-tag);
-  letter-spacing: var(--track-eyebrow);
-  text-transform: uppercase;
-  color: var(--ink-2);
-}
-
-.ask {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--sp-4);
 }
 
 .askLine {
@@ -253,19 +235,22 @@
   transform: translateX(2px);
 }
 
-/* ---------------- the wordmark, set on the sheet's edge ---------------- */
-.wordmarkClip {
-  margin-block-start: var(--sp-2);
-  padding: var(--sp-6) var(--gutter) 0;
-  border-block-start: var(--stroke-ghost) solid var(--hair);
+/* ---------------- the wordmark, on the sheet's edge ---------------- */
+.band {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--sp-6);
+  padding: var(--sp-6) var(--gutter) var(--sp-4);
+  border-block-start: var(--stroke) solid var(--ink);
 }
 
 /* The wordmark's viewBox carries 13.6 units of empty descender slack. Crop it
-   to 33.6 units so the baseline sits a hair above the sheet edge, and the crop
-   scales with the mark instead of with the viewport padding. */
+   to 33.6 units so the baseline sits a hair above the sheet edge. */
 .wordmarkLogo {
   display: block;
   overflow: hidden;
+  width: min(72rem, 100%);
   aspect-ratio: 237.4 / 33.6;
   color: var(--ink);
   text-decoration: none;
@@ -283,38 +268,14 @@
   height: auto;
 }
 
-/* ---------------- composition ---------------- */
-@media (max-width: 63.999rem) {
-  .ground {
-    gap: var(--sp-6);
-  }
-}
-
-@media (max-width: 47.999rem) {
-  .ground {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--sp-8);
-  }
-  .caption {
-    padding-block: var(--sp-2);
-    gap: var(--sp-2);
-  }
-  .beats {
-    display: none;
-  }
-  .wordmarkClip {
-    padding-block-start: var(--sp-4);
-  }
-}
-
-/* reduced motion: the crane is docked and the box is committed */
-@media (prefers-reduced-motion: reduce) {
-  .beat {
-    animation: none;
-  }
-  .beat2 {
-    opacity: 1;
-  }
+.colophon {
+  flex: none;
+  margin: 0 0 var(--sp-1);
+  font-family: var(--font-mono);
+  font-size: var(--fs-tag);
+  letter-spacing: var(--track-eyebrow);
+  text-transform: uppercase;
+  color: var(--ink-2);
 }
 
 .srOnly {
@@ -327,4 +288,63 @@
   clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
+}
+
+/* below a wide desktop, the drawing keeps its height above the labels */
+@media (max-width: 63.999rem) {
+  .scene {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .art {
+    position: relative;
+    inset: auto;
+    order: -1;
+    height: clamp(14rem, 32vw, 20rem);
+    animation: none;
+  }
+  .sky {
+    bottom: auto;
+    height: clamp(14rem, 32vw, 20rem);
+  }
+  .frame {
+    min-height: 0;
+    padding-block-start: var(--sp-6);
+  }
+  .slips {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sp-4);
+  }
+  .slip,
+  .slip:last-child {
+    justify-self: stretch;
+    width: 100%;
+  }
+}
+
+@media (max-width: 47.999rem) {
+  .art,
+  .sky {
+    height: clamp(13rem, 58vw, 18rem);
+  }
+  .linkList {
+    gap: 0 var(--sp-4);
+  }
+  .band {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--sp-3);
+    padding-block: var(--sp-4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .art {
+    animation: none;
+  }
+  .gull {
+    animation: none;
+    opacity: 0;
+  }
 }

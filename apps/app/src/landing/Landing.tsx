@@ -11,15 +11,6 @@ import { useLandingMotion, usePointerTilt } from "./useLandingMotion";
 import styles from "./landing.module.css";
 import { Footer } from "./Footer";
 
-const FOOTER_LINKS = [
-  { label: "How it works", href: "#method" },
-  { label: "Pricing", href: "/credits" },
-  { label: "Questions", href: "#questions" },
-  { label: "Sign in", href: "/signin?next=%2F" },
-  { label: "Privacy", href: "/privacy" },
-  { label: "Terms", href: "/terms" },
-];
-
 const INDEX = [
   { id: "method", number: "002", label: "Process" },
   { id: "compiler", number: "003", label: "Compiler" },
@@ -621,7 +612,7 @@ export function Landing() {
           </div>
           </section>
   
-          <Footer links={FOOTER_LINKS} />
+          <Footer />
       </div>
     </main>
   );

@@ -24,22 +24,16 @@ the dashboard there.
   Markdown lines revealing one by one.
 - 004 commit: dashed, solid and ink cards with a role line.
 - 005 questions: five numbered `<details>`.
-- Footer (`Footer/`): the footer is a working port, full bleed. Water and a
-  dock wall in front, a container ship at the berth, container stacks on the quay (blocks,
-  with one dashed proposal), a portal crane over the ship and a jib crane in
-  the yard. A 16s loop: the portal crane lifts a dashed container off the ship,
-  travels, sets it down and the box turns solid on the stack; the deck slot
-  reopens and the loop restarts. Trees line the far quay, four gulls drift, a
-  buoy bobs beside three pilings, and the ship carries a mast flag. Below the
-  caption, a story band (`Fig. 003 · What the quay is for`) states the goal:
-  drawn in ink, questioned in dashes, committed by a person, compiled into a
-  brief any agent can build from. The drawing fills the width and crops from the
-  right so the ship and the working crane always show. The closing ground sits
-  on the near quay: the caption (`Fig. 002 · The quay`, the beat, the real
-  revision), the link index, `Start with one block.` and the copyright year,
-  with the wordmark cropped to the bottom edge and linked home. The near quay
-  uses the drawing's dock tone and dot grid, so it reads as one place. The scene pauses when off screen; under 48rem it crops to the
-  ship and the working crane.
+- Footer (`Footer/`): the footer is one ink drawing of a working port, full
+  bleed: gantry cranes over a moored container ship, stacks along the quay, a
+  tree line and a lighthouse, calm water in front. Four SVG gulls cross the sky
+  and the drawing breathes slowly (46s), so the place stays alive. The contents
+  sit on the drawing as paper labels: the figure note (`Fig. 002 · The quay`),
+  `Index` (the links) and `Berth` (`Start with one block.` and the ask), then
+  the wordmark on the sheet below, linked home. Dark theme inverts the drawing
+  to a night port. Under 64rem the drawing takes a fixed height and the labels
+  flow underneath, so nothing covers the port. Reduced motion stops the breath
+  and hides the gulls.
 - `Start sketching` enters `/signin?mode=create&next=%2F`.
 
 ## Motion
@@ -55,9 +49,8 @@ scroll hijacking, so the page scrolls exactly as the browser wants.
 - The process stage changes state in CSS, on click: node weight, wire weight,
   the `PROPOSED`/`COMMITTED` tag, the compiled sheet, and a keyed `aria-live`
   note that fades in per step.
-- The port footer runs on one CSS clock (`--T`, 16s): trolley, hoist, cable,
-  container fades and the caption beats. No JS animation loop; an
-  IntersectionObserver pauses it off screen.
+- The port footer has two CSS motions: a 46s breath of the drawing and four
+  gulls on a 34-46s crossing. No JS animation loop.
 - `prefers-reduced-motion: reduce` removes the parallax, the tilt and every
   reveal, and turns off the stage and row transitions; all final states show.
 

@@ -243,33 +243,24 @@ Credit costs and pack prices, currency, free-tier limits, analytics, AI data-use
 
 ## Footer (port)
 
-- The scene is a working port on the quay line: water and dock wall in front,
-  a ship at the berth, container stacks on the quay, a portal crane over the
-  ship and a jib crane in the yard. Containers are drawn as blocks.
-- The story is the commit: the portal crane lifts a dashed container off the
-  ship, travels, sets it down, and the box turns solid on the stack. The dashed
-  slot returns on the deck (reopened) and the loop restarts. The second crane
-  idles.
-- One clock: `--T` (16s, `LOOP_SECONDS` in `port.data.ts`). The trolley, hoist,
-  cable, container fades and the caption beats read it. Retime them together or
-  the caption lies.
-- Geometry is scene coordinates in `Port.tsx` / `Port.module.css` (the tokens
-  check skips `landing/Footer/` for this reason); every colour is a token.
-- Full bleed: the drawing fills the width and crops from the right so the ship
-  and the working crane always show. The footer's closing ground sits on the
-  near quay (dock tone plus dot grid), so the port, the links and the ask read
-  as one place, not a picture above a link list.
-- The scene is a full place: trees on the far quay, drifting gulls, a bobbing
-  buoy, pilings in the water, a mast flag on the ship. The story band
-  (`Fig. 003 · What the quay is for`) states the goal in three sentences.
-- The scene pauses when the footer is off screen (IntersectionObserver).
-- `Revision` is the real commit the bundle was built from (`__BUILD_REV__`
-  injected in `apps/app/vite.config.ts`, `dev` outside a checkout). Caption
-  beats name the actor: "Copilot proposes", "The crane lifts", "You commit",
-  "Reopened". The beats are hidden below 48rem; the `srOnly` paragraph tells
-  the whole story there.
-- Reduced motion holds the committed frame: crane docked at the yard, box on
-  the stack, no sweeps, caption on "You commit".
+- The scene is one ink drawing of the harbour (`port-ink.webp`, 1600px), full
+  bleed: two gantry cranes over a moored container ship, container stacks, a
+  tree line and a lighthouse, calm water in front. The drawing was made for
+  the footer, cropped above the artist signature, put on a pure white paper so
+  it sits on `--sheet` with no box, and saved as WebP at 120 kB.
+- Life comes from four gulls drawn in SVG that cross the sky, and a 46s breath
+  of the drawing (scale 1.01 to 1.05). The image has `loading="lazy"`.
+- Dark theme inverts the drawing (`grayscale(1) invert(1) brightness(1.04)`),
+  so it reads as a night port in white ink. No second asset.
+- The contents sit on the drawing as paper labels: the figure note
+  (`Fig. 002 · The quay`), `Index` (the links) and `Berth` (`Start with one
+  block.` plus the ask). The wordmark follows on the sheet below the frame.
+- Below 64rem the drawing stops at a fixed height and the labels flow
+  underneath on the sheet, so nothing covers the port.
+- Reduced motion stops the breath and hides the gulls; the drawing stays.
+- Three.js was built for this footer and then removed: the model read as a
+  CAD study, not a port. The dependency is out of the lockfile and the docs
+  keep it in the rejected list.
 - Open: the footer links to `/privacy` and `/terms`, and neither route exists in
   `apps/app` yet; both land on NotFound. Do not ship the links before the pages.
 - Open: mode=create on `/signin` is not honoured yet; the footer CTA opens the
