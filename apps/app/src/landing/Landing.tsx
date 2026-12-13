@@ -1,5 +1,5 @@
 import { ArcsIcon, Button, Logo } from "@sketchroom/ui";
-import { ArrowDown, Menu } from "lucide-react";
+import { ArrowDown, Bot, Check, FileText, ListChecks, Menu } from "lucide-react";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ThemeToggle } from "../app/ThemeToggle";
@@ -7,7 +7,6 @@ import { applyTheme } from "../app/theme";
 import { DitherField } from "./DitherField";
 import { PixelField } from "./PixelField";
 import { SheetPlate } from "./SheetPlate";
-import { Story } from "./Story";
 import { useLandingMotion, usePointerTilt } from "./useLandingMotion";
 import styles from "./landing.module.css";
 import { Footer } from "./Footer";
@@ -22,30 +21,140 @@ const FOOTER_LINKS = [
 ];
 
 const INDEX = [
-  { id: "method", number: "002", label: "The sheet" },
-  { id: "questions", number: "003", label: "Questions" },
+  { id: "method", number: "002", label: "Process" },
+  { id: "compiler", number: "003", label: "Compiler" },
+  { id: "commit", number: "004", label: "Commit" },
+  { id: "questions", number: "005", label: "Questions" },
+];
+  
+
+type StepKind = "sketch" | "propose" | "commit" | "compile";
+
+const STEPS: {
+  number: string;
+  title: string;
+  phase: StepKind;
+  body: string;
+}[] = [
+  {
+    number: "01",
+    title: "Sketch",
+    phase: "sketch",
+    body: "Place typed blocks and labelled wires on a dotted sheet. Ink is solid because you drew it. Nothing is guessed.",
+  },
+  {
+    number: "02",
+    title: "Propose",
+    phase: "propose",
+    body: "Ask the collaborator for the missing piece. It arrives dashed, tagged proposed, with the cost shown before it runs.",
+  },
+  {
+    number: "03",
+    title: "Commit",
+    phase: "commit",
+    body: "A person accepts it. The dash settles into ink, the drawing becomes a decision, and the spec changes with it.",
+  },
+  {
+    number: "04",
+    title: "Compile",
+    phase: "compile",
+    body: "Committed blocks compile into plain Markdown. No AI, no lock-in. The same sheet always produces the same brief.",
+  },
+];
+
+/** One line under the stage, in the sheet's mono voice, for the picked step. */
+const PHASE_NOTES: Record<StepKind, string> = {
+  sketch: "drawn by hand · solid ink · nothing is guessed",
+  propose: "proposed · dashed · cost shown before it runs",
+  commit: "committed · solid ink · the spec changes with it",
+  compile: "compiled · plain markdown · no ai, no lock-in",
+};
+
+const CODE = [
+  "# AGENTS.md",
+  "",
+  "## Services",
+  "- gateway — routes requests",
+  "- billing api — charges cards",
+  "",
+  "## Data",
+  "- postgres — the ledger",
+  "",
+  "## Tasks",
+  "1. Route retries from gateway to billing api",
+  "2. Store every charge in postgres",
+];
+
+const BAND_CARDS = [
+  {
+    label: "PLAIN MARKDOWN",
+    body: "Read it, diff it, paste it. The same sheet produces the same brief.",
+    icon: FileText,
+  },
+  {
+    label: "NO AI",
+    body: "The compiler is rules, not a model. Nothing is invented.",
+    icon: ListChecks,
+  },
+  {
+    label: "ANY AGENT",
+    body: "No plugin and no vendor lock. Hand it to the agent you already use.",
+    icon: Bot,
+  },
+];
+
+type WeightState = "dashed" | "solid" | "filled";
+
+const WEIGHTS: {
+  number: string;
+  state: WeightState;
+  label: string;
+  title: string;
+  body: string;
+}[] = [
+  {
+    number: "001",
+    state: "dashed",
+    label: "PROPOSED",
+    title: "Dashed",
+    body: "A suggestion from the collaborator. It never enters the spec until a person accepts it. Cost is shown before it runs.",
+  },
+  {
+    number: "002",
+    state: "solid",
+    label: "COMMITTED",
+    title: "Solid",
+    body: "A decision someone made on purpose. It compiles into the brief, travels to every member, and survives a reload.",
+  },
+  {
+    number: "003",
+    state: "filled",
+    label: "SELECTED",
+    title: "Ink",
+    body: "The one thing you are working on, filled solid black so the rest of the sheet stays quiet.",
+  },
 ];
 
 const QUESTIONS = [
   {
     q: "Does it work without AI?",
-    a: "Yes. Drawing, sharing, export and the spec all work without the collaborator.",
+    a: "Yes. Every drawing tool, the spec panel, export and sharing work without the collaborator. AI only adds proposals you can accept or reject.",
   },
   {
     q: "Who can see my plans?",
-    a: "Only the people you invite. Owners and editors change the sheet; viewers open it read-only.",
+    a: "Only the people you invite to a room. An owner or editor can change the sheet; a viewer opens it read-only.",
   },
   {
     q: "Which coding agents does it work with?",
-    a: "Any. The brief is plain Markdown, so you paste it into the agent you already use.",
+    a: "Any. The export is plain Markdown, so you paste it into the agent you already use.",
   },
   {
     q: "What do credits cover?",
-    a: "Collaborator runs only. The cost shows before each run. Drawing, sharing and compiling cost nothing.",
+    a: "Collaborator actions only. The cost shows before each run. Drawing, sharing and compiling cost nothing.",
   },
   {
     q: "Can I export the plan?",
-    a: "Yes. AGENTS.md, tasks.md and the rest of the pack, ready to read or hand to an agent.",
+    a: "Yes. The compiled pack is plain Markdown: AGENTS.md, tasks.md and the rest of the spec, ready to read or hand to an agent.",
   },
 ];
 
@@ -58,6 +167,8 @@ export function Landing() {
   const pageRef = useRef<HTMLElement | null>(null);
   const plateRef = useRef<HTMLDivElement | null>(null);
   const [committed, setCommitted] = useState(false);
+  const [weight, setWeight] = useState<WeightState>("dashed");
+  const [phase, setPhase] = useState<StepKind>("sketch");
   const [indexOpen, setIndexOpen] = useState(false);
 
   useEffect(applyTheme, []);
@@ -79,6 +190,7 @@ export function Landing() {
   }, [indexOpen]);
 
   const start = () => navigate("/signin?mode=create&next=%2F");
+  const activeNumber = String(Math.max(0, STEPS.findIndex((item) => item.phase === phase)) + 1).padStart(2, "0");
 
   return (
     <main className={styles.page} ref={pageRef}>
@@ -179,8 +291,8 @@ export function Landing() {
               ))}
             </h1>
             <p className={styles.heroLead} data-reveal style={step(3)}>
-              Type the blocks. Propose in dashes. Commit in ink. The sheet becomes a brief your
-              agent can build.
+              A live canvas where teams draw a system as typed blocks. The collaborator proposes
+              in dashes; you commit in ink; the sheet compiles into a brief your agents can build.
             </p>
             <div className={styles.heroActions} data-reveal style={step(4)}>
               <span className={styles.ctaGlow}>
@@ -240,7 +352,235 @@ export function Landing() {
           </div>
         </section>
 
-        <Story />
+        <section className={styles.section} id="method" data-tone="paper" aria-labelledby="method-title">
+          <div className={styles.splitHead}>
+            <div className={styles.splitTitle}>
+              <h2 id="method-title" className={styles.h2} data-reveal style={step(1)}>
+                How a sketch
+                <br />
+                <span className={styles.muted}>becomes a brief.</span>
+              </h2>
+            </div>
+            <p className={styles.sectionLead} data-reveal style={step(2)}>
+              One drawing, four states. Follow the same wire from your first block to a brief the
+              compiler can trust. Pick a step to see what happens to the line.
+            </p>
+          </div>
+
+          <div className={styles.story} data-reveal style={step(2)}>
+            <div className={styles.stage} data-phase={phase}>
+              <span className={styles.stageRails} aria-hidden="true">
+                SHEET 001 · ONE WIRE
+              </span>
+              <span className={styles.stageCount} aria-hidden="true">
+                <span>{activeNumber}</span> / 04
+              </span>
+
+              <div className={styles.stageScene} data-phase={phase} aria-hidden="true">
+                <div className={styles.stageNode} data-state="solid">
+                  <span className={styles.stageKind}>SERVICE</span>
+                  <span className={styles.stageName}>gateway</span>
+                </div>
+                <span className={styles.stageWire} data-phase={phase} />
+                <div
+                  className={styles.stageNode}
+                  data-state={phase === "propose" ? "dashed" : "solid"}
+                >
+                  <span className={styles.stageKind}>QUEUE</span>
+                  <span className={styles.stageName}>jobs</span>
+                  <span
+                    className={styles.stageTag}
+                    data-on={phase === "propose"}
+                    data-tone={phase === "commit" || phase === "compile" ? "ink" : "ghost"}
+                  >
+                    {phase === "commit" || phase === "compile" ? "COMMITTED" : "PROPOSED"}
+                  </span>
+                </div>
+
+                <div className={styles.stageBrief} data-on={phase === "compile"}>
+                  <span className={styles.stageBriefBar}>AGENTS.md</span>
+                  <span className={styles.stageBriefLine} style={{ width: "72%" }} />
+                  <span className={styles.stageBriefLine} style={{ width: "88%" }} />
+                  <span className={styles.stageBriefLine} style={{ width: "54%" }} />
+                  <span className={styles.stageBriefLine} style={{ width: "76%" }} />
+                </div>
+              </div>
+
+              <p className={styles.stageNote} aria-live="polite">
+                <span key={phase}>{PHASE_NOTES[phase]}</span>
+              </p>
+            </div>
+
+            <ol className={styles.processList} aria-label="Process steps">
+              {STEPS.map((item) => (
+                <li key={item.number}>
+                  <button
+                    type="button"
+                    className={styles.option}
+                    data-active={phase === item.phase}
+                    aria-pressed={phase === item.phase}
+                    onClick={() => setPhase(item.phase)}
+                  >
+                    <span className={styles.processNum} aria-hidden="true">
+                      {item.number}
+                    </span>
+                    <span className={styles.optionText}>
+                      <span className={styles.optionTitle}>{item.title}</span>
+                      <span className={styles.optionBody}>{item.body}</span>
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        <section className={styles.band} id="compiler" aria-labelledby="compiler-title">
+          <div className={styles.bandHead}>
+            <div className={styles.splitTitle}>
+              <h2 id="compiler-title" className={styles.bandTitle} data-reveal style={step(1)}>
+                <span>The canvas</span>
+                <span className={styles.bandMute}>writes the brief.</span>
+              </h2>
+            </div>
+            <p className={styles.bandLead} data-reveal style={step(2)}>
+              Committed blocks and connectors compile, without AI, into a deterministic set of
+              Markdown files. The same sheet always produces the same brief.
+            </p>
+          </div>
+
+          <figure className={styles.doc} data-reveal style={step(2)}>
+            <div className={styles.docBar}>
+              <div className={styles.docTabs} aria-hidden="true">
+                <span className={styles.docTab} data-active="true">
+                  AGENTS.md
+                </span>
+                <span className={styles.docTab}>tasks.md</span>
+                <span className={styles.docTab}>data.md</span>
+              </div>
+              <span className={styles.docState}>
+                <Check size={12} strokeWidth={2} aria-hidden="true" />
+                COMPILED
+              </span>
+            </div>
+            <div className={styles.docBody}>
+              <ul className={styles.docTree} aria-hidden="true">
+                <li data-active="true">AGENTS.md</li>
+                <li>tasks.md</li>
+                <li>data.md</li>
+                <li>screens.md</li>
+                <li>risks.md</li>
+              </ul>
+              <pre className={styles.code}>
+                <code>
+                  {CODE.map((line, index) => (
+                    <span
+                      key={`${index}-${line}`}
+                      className={styles.codeLine}
+                      data-reveal
+                      style={step(index)}
+                    >
+                      {line || "\u00A0"}
+                    </span>
+                  ))}
+                  <span className={styles.codeCaret} aria-hidden="true" />
+                </code>
+              </pre>
+            </div>
+            <figcaption className={styles.docFoot}>
+              <span>PLAIN MARKDOWN · NO AI, NO LOCK-IN</span>
+              <span>SAME INPUT · SAME BRIEF</span>
+            </figcaption>
+          </figure>
+
+          <ul className={styles.bandCards}>
+            {BAND_CARDS.map((card, index) => {
+              const Icon = card.icon;
+              return (
+                <li className={styles.bandCard} key={card.label} data-reveal style={step(index)}>
+                  <span className={styles.bandCardIcon}>
+                    <Icon size={20} strokeWidth={1.25} aria-hidden="true" />
+                  </span>
+                  <div>
+                    <p className={styles.bandCardLabel}>{card.label}</p>
+                    <p className={styles.bandCardBody}>{card.body}</p>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+
+        <section className={styles.section} id="commit" aria-labelledby="commit-title">
+          <div className={styles.splitHead}>
+            <div className={styles.splitTitle}>
+              <h2 id="commit-title" className={styles.h2} data-reveal style={step(1)}>
+                Nothing is decided
+                <br />
+                <span className={styles.muted}>by accident.</span>
+              </h2>
+            </div>
+            <p className={styles.sectionLead} data-reveal style={step(2)}>
+              Line weight carries the decision, so the sheet can be read at a glance and the
+              compiler knows what to trust.
+            </p>
+          </div>
+
+          <div className={styles.specimen} data-reveal style={step(2)}>
+            <div className={styles.specimenStage}>
+              <span className={styles.specimenRails} aria-hidden="true">
+                SHEET 001 · WIRE WEIGHT
+              </span>
+              <div className={styles.specimenBoard}>
+                <div className={styles.specimenBlock} data-state="solid">
+                  <span className={styles.specimenKind}>SERVICE</span>
+                  <span className={styles.specimenName}>gateway</span>
+                </div>
+                <span className={styles.specimenWire} data-state={weight} aria-hidden="true" />
+                <div className={styles.specimenBlock} data-state={weight}>
+                  <span className={styles.specimenKind}>
+                    {weight === "filled" ? "SELECTED" : "QUEUE"}
+                  </span>
+                  <span className={styles.specimenName}>jobs</span>
+                </div>
+              </div>
+              <p className={styles.specimenNote} aria-live="polite">
+                {weight === "dashed"
+                  ? "Proposed · not in the brief yet · 2 credits"
+                  : weight === "solid"
+                    ? "Committed · compiles into the brief"
+                    : "Selected · the one thing in hand"}
+              </p>
+            </div>
+
+            <div className={styles.optionList} role="group" aria-label="Line weight">
+              {WEIGHTS.map((item) => (
+                <button
+                  key={item.state}
+                  type="button"
+                  className={styles.option}
+                  data-active={weight === item.state}
+                  aria-pressed={weight === item.state}
+                  onClick={() => setWeight(item.state)}
+                >
+                  <span
+                    className={styles.optionMark}
+                    data-state={item.state}
+                    aria-hidden="true"
+                  />
+                  <span className={styles.optionText}>
+                    <span className={styles.optionLabel}>{item.label}</span>
+                    <span className={styles.optionTitle}>{item.title}</span>
+                    <span className={styles.optionBody}>{item.body}</span>
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
+          <p className={styles.commitNote} data-reveal>
+            Owners and editors commit. Viewers open the sheet read-only and see the same state.
+          </p>
+        </section>
 
         <section className={styles.faq} id="questions" aria-labelledby="questions-title">
           <div className={styles.faqGrid}>
@@ -249,7 +589,7 @@ export function Landing() {
                 Common questions
               </h2>
               <p className={styles.faqLead} data-reveal style={step(2)}>
-                Short answers. Nothing here needs an AI run.
+                The short answers. Nothing here needs an AI run.
               </p>
             </div>
             <div className={styles.faqList}>
@@ -275,13 +615,13 @@ export function Landing() {
                 </details>
               ))}
               <p className={styles.faqFoot} data-reveal>
-                Have another question? <a href="#method">See the sheet in motion</a>
+                Have another question? <a href="#commit">Read how commit works</a>
               </p>
             </div>
           </div>
-        </section>
-
-        <Footer links={FOOTER_LINKS} />
+          </section>
+  
+          <Footer links={FOOTER_LINKS} />
       </div>
     </main>
   );

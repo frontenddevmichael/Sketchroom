@@ -6,66 +6,65 @@ the dashboard there.
 
 ## What is on the page
 
-- Sticky masthead on a hairline: wordmark, numbered index (`002 The sheet`,
-  `003 Questions`), `Sign in`, black pill `Start sketching`, and a progress rule
-  that fills with page scroll. Under 72rem the nav becomes an `Index` sheet with
-  numbered rows, both account actions, close and `aria-expanded`.
-- 001 hero: three-line H1, one short lead, actions, a live block plate (typed
-  cards, ring terminals, labelled wires, a dashed queue and two cursors) and a
-  `Commit proposal` control that commits the queue and updates an `aria-live`
-  line. The plate carries a small pointer tilt. `PixelField` and `DitherField`
-  ink cells under the pointer behind the copy.
-- 002 the sheet (`#method`): one scroll film instead of three stacked sections.
-  A sticky panel holds one canvas with `SHEET 001 · ONE WIRE` rails and a
-  `01 / 04` counter. Scroll scrubs one story: the three blocks and their
-  labelled wires draw on; a dashed queue arrives with a `PROPOSED` pill and the
-  collaborator cursor; a person commits it, so the queue and tag turn to solid
-  ink and the cursor leaves; the drawing clears and the `AGENTS.md` sheet takes
-  the stage with a `COMPILED` stamp. A four-tick foot names each state in one
-  line; the active tick is inked. Under 48rem a portrait scene stacks the four
-  blocks in one column so the labels stay readable.
-- 003 questions: five numbered `<details>` with short answers.
-- Footer title block with the index, account actions and the real year.
+- Sticky masthead on a hairline: wordmark, numbered index (002-005), `Sign in`,
+  black pill `Start sketching`, and a progress rule that fills with page scroll.
+  Under 72rem the nav becomes an `Index` sheet with numbered rows, both account
+  actions, close and `aria-expanded`.
+- 001 hero: three-line H1, lead, actions, a live block plate (typed cards, ring
+  terminals, labelled wires, a dashed queue and two cursors) and a `Commit
+  proposal` control that commits the queue and updates an `aria-live` line. The
+  plate carries a small pointer tilt and a pointer-following glow. `PixelField`
+  and `DitherField` ink cells under the pointer behind the copy.
+- 002 process: "How a sketch becomes a brief." A stage panel and four chapters
+  that reuse the 004 pattern. One wire carries the story: solid, then dashed and
+  tagged `PROPOSED`, then an ink `COMMITTED` pill, then the `AGENTS.md` sheet
+  replaces the drawing at Compile. Four option rows pick the step; the stage
+  counter and the mono note follow.
+- 003 compiler: the one inverted band; copy left, `AGENTS.md` sheet right, the
+  Markdown lines revealing one by one.
+- 004 commit: dashed, solid and ink cards with a role line.
+- 005 questions: five numbered `<details>`.
+- Closing plate with both actions, then the title-block footer and the real year.
+- `Start sketching` enters `/signin?mode=create&next=%2F`.
 
 ## Motion
 
-Two small rAF loops, no animation library, no scroll hijacking.
+One scroll director (`useLandingMotion`) runs a single rAF loop and writes CSS
+custom properties and data attributes; there is no animation library and no
+scroll hijacking, so the page scrolls exactly as the browser wants.
 
-- The scroll director (`useLandingMotion`) writes `data-reveal`,
-  `--page-progress` and `data-scrolled`.
-- The film (`Story.tsx`) writes `--draw-a/b/c`, `--queue`, `--commit` and
-  `--spec` on the section from its scroll position, and `data-chapter` for the
-  counter and the chapter foot. The panel is sticky, the page scroll is native.
-- The commit is a weight change: the dashed queue and its `PROPOSED` pill fade
-  out as the solid queue and `COMMITTED` pill fade in on the same two-element
-  pair, so it reads as a settle, not a swap.
-- Reveals blur and rise in once; the plate tilts toward the pointer. Only
-  transform, filter, opacity and colour animate.
-- `prefers-reduced-motion: reduce`: the film goes static (section height auto,
-  sticky off, all four chapter lines visible, compiled state shown), reveals and
-  the tilt are removed.
+- Sections, headings and lines blur and rise in on first intersection, with a
+  short per-line stagger. Only `transform`, `filter` and `opacity` animate.
+- The plate gets a small parallax shift from its position in the viewport; the
+  plate also tilts toward the pointer.
+- The process stage changes state in CSS, on click: node weight, wire weight,
+  the `PROPOSED`/`COMMITTED` tag, the compiled sheet, and a keyed `aria-live`
+  note that fades in per step.
+- No pinned section and no sticky commit stack in this rebuild.
+- `prefers-reduced-motion: reduce` removes the parallax, the tilt and every
+  reveal, and turns off the stage and row transitions; all final states show.
 
 ## Checks
 
 - `pnpm typecheck`, `pnpm lint` (0 errors), `pnpm test` (78), `pnpm check:tokens`.
 - axe (`node scripts/a11y.mjs http://127.0.0.1:5180/`): 0 violations at 375 and
   1280, light and dark.
-- Chromium at 1280 and 375, light and dark: all four chapters of the film seen,
-  the counter and foot follow the scroll, the stage keeps one height while the
-  scene changes, no horizontal overflow at 375/768/1280/1920.
-- Reduced motion (Playwright, `reducedMotion: "reduce"` at 1280): section height
-  auto, sticky `static`, all four chapter line opacities `1`, `--spec` `1`, brief
-  visible, no horizontal overflow.
-- Frames: `hero-{375,768,1280,1920}-{light,dark}.png` (first screen) and
-  `story-{375,768,1280,1920}-{light,dark}.png` (the film at Compile), plus
-  `reduced-motion-light.png`. The film is scroll-driven, so a full-page still
-  cannot show it; the frames are captured at that scroll position.
+- Chromium at 1280: the masthead progress rule scales with scroll; the commit
+  toggle changes the caption and the card/wire weight; the CTA lands on
+  `/signin?mode=create&next=%2F`; the mobile Index opens and closes; no console
+  errors; no horizontal overflow at 375/768/1280/1920.
+- Process stage: all four phases picked in Chromium at 1280 and 375, light and
+  dark; the wire, tag and compiled sheet change without layout shift.
+- Reduced motion: reveals show final states, the stage note has no animation and
+  the tag has no transition; page has no horizontal overflow.
+- Frames: `kit-{375,768,1280,1920}-{light,dark}.png`, plus
+  `reduced-motion-light.png`.
 
 ## Limits
 
+- The old WebGL scroll storyline is not rebuilt; the ink field, the plate and the
+  scroll director carry the motion instead.
 - Screenshots are Chromium at DPR 1 and the ink field needs a pointer, so its
   live state is only partly in the stills.
-- The film has no click path; the state follows scroll only, which keeps it
-  honest as a story but means a keyboard user scrubs with normal page keys.
 - Not checked: Safari/Firefox, the 1024 width, Lighthouse/LCP, legal pages and
   the SEO pass (both blocked on the domain).
