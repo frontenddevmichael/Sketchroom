@@ -259,6 +259,9 @@ Credit costs and pack prices, currency, free-tier limits, analytics, AI data-use
   and the working crane always show. The footer's closing ground sits on the
   near quay (dock tone plus dot grid), so the port, the links and the ask read
   as one place, not a picture above a link list.
+- The scene is a full place: trees on the far quay, drifting gulls, a bobbing
+  buoy, pilings in the water, a mast flag on the ship. The story band
+  (`Fig. 003 · What the quay is for`) states the goal in three sentences.
 - The scene pauses when the footer is off screen (IntersectionObserver).
 - `Revision` is the real commit the bundle was built from (`__BUILD_REV__`
   injected in `apps/app/vite.config.ts`, `dev` outside a checkout). Caption

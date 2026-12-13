@@ -45,6 +45,14 @@ export function Footer({ links = DEFAULT_LINKS }: { links?: FooterLink[] }) {
           container arrives dashed, and the loop starts again. A second crane sweeps the yard.
         </span>
 
+        <div className={styles.story}>
+          <p className={styles.storyLabel}>Fig. 003 · What the quay is for</p>
+          <p className={styles.storyLine}>
+            A plan is drawn in ink, questioned in dashes, and committed by a person. Then the sheet
+            compiles into a brief any agent can build from. What you decided is what gets built.
+          </p>
+        </div>
+
         <div className={styles.ground}>
         <div className={styles.index}>
           <nav aria-label="Footer">

@@ -133,6 +133,33 @@
   }
 }
 
+/* ---------------- the story, on the quay ---------------- */
+.story {
+  display: grid;
+  gap: var(--sp-3);
+  padding: var(--sp-8) var(--gutter);
+  border-block-end: var(--stroke-ghost) solid var(--hair-strong);
+}
+
+.storyLabel {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-tag);
+  letter-spacing: var(--track-eyebrow);
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.storyLine {
+  margin: 0;
+  max-width: 46ch;
+  font-size: var(--fs-h3);
+  font-weight: var(--fw-display);
+  letter-spacing: var(--track-h);
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+
 /* ---------------- ground: index | the ask ---------------- */
 .ground {
   display: grid;

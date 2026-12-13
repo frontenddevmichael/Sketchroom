@@ -158,6 +158,76 @@
   vector-effect: non-scaling-stroke;
 }
 
+/* ---------------- trees, gulls, water furniture ---------------- */
+.tree line,
+.tree path {
+  fill: none;
+  stroke: var(--ink-2);
+  stroke-width: var(--stroke-ghost);
+  vector-effect: non-scaling-stroke;
+}
+
+.gull path {
+  fill: none;
+  stroke: var(--ink-3);
+  stroke-width: var(--stroke-ghost);
+  vector-effect: non-scaling-stroke;
+  animation: gullDrift 24s ease-in-out infinite;
+}
+
+@keyframes gullDrift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(56px, -8px, 0);
+  }
+}
+
+.piling {
+  fill: var(--ink-2);
+}
+
+.buoy line,
+.buoy circle,
+.buoy path {
+  fill: none;
+  stroke: var(--ink-2);
+  stroke-width: var(--stroke-ghost);
+  vector-effect: non-scaling-stroke;
+}
+
+.buoy path {
+  fill: var(--ink-2);
+}
+
+.buoy {
+  animation: bob 7s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+
+@keyframes bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(3px);
+  }
+}
+
+.mast {
+  stroke: var(--ink);
+  stroke-width: var(--stroke-ghost);
+  vector-effect: non-scaling-stroke;
+}
+
+.flag {
+  fill: var(--ink);
+}
+
 /* ---------------- the lift ---------------- */
 .trolleyA {
   animation: trolleyA var(--T) linear infinite;
@@ -351,7 +421,9 @@
   .hangingDashed,
   .hangingSolid,
   .yardTop,
-  .shipSlot {
+  .shipSlot,
+  .gull path,
+  .buoy {
     animation: none;
   }
 

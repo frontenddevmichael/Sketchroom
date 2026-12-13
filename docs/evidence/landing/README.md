@@ -29,7 +29,11 @@ the dashboard there.
   with one dashed proposal), a portal crane over the ship and a jib crane in
   the yard. A 16s loop: the portal crane lifts a dashed container off the ship,
   travels, sets it down and the box turns solid on the stack; the deck slot
-  reopens and the loop restarts. The drawing fills the width and crops from the
+  reopens and the loop restarts. Trees line the far quay, four gulls drift, a
+  buoy bobs beside three pilings, and the ship carries a mast flag. Below the
+  caption, a story band (`Fig. 003 · What the quay is for`) states the goal:
+  drawn in ink, questioned in dashes, committed by a person, compiled into a
+  brief any agent can build from. The drawing fills the width and crops from the
   right so the ship and the working crane always show. The closing ground sits
   on the near quay: the caption (`Fig. 002 · The quay`, the beat, the real
   revision), the link index, `Start with one block.` and the copyright year,

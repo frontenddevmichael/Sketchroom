@@ -23,6 +23,32 @@ function Box({ x, y, ghost }: { x: number; y: number; ghost?: boolean }) {
   );
 }
 
+/** A quay tree: a trunk and two hairline canopies. */
+function Tree({ x, h }: { x: number; h: number }) {
+  const base = 250;
+  const trunkTop = base - h * 0.5;
+  return (
+    <g className={styles.tree}>
+      <line x1={x} y1={base} x2={x} y2={trunkTop} />
+      <path
+        d={`M${x - h * 0.35} ${trunkTop + h * 0.05} a ${h * 0.35} ${h * 0.35} 0 0 1 ${h * 0.7} 0`}
+      />
+      <path
+        d={`M${x - h * 0.22} ${trunkTop - h * 0.22} a ${h * 0.22} ${h * 0.22} 0 0 1 ${h * 0.44} 0`}
+      />
+    </g>
+  );
+}
+
+/** A gull: two arcs, drifting across the sky. */
+function Gull({ x, y, delay }: { x: number; y: number; delay: string }) {
+  return (
+    <g className={styles.gull} style={{ animationDelay: delay }}>
+      <path d={`M${x} ${y} q 9 -8 18 0 q 9 -8 18 0`} />
+    </g>
+  );
+}
+
 /** The boom is a lattice: two chords and a zigzag, so it reads as a crane. */
 function Lattice({ x1, x2 }: { x1: number; x2: number }) {
   const runs = Math.floor((x2 - x1) / 40);
@@ -201,6 +227,13 @@ export function Port() {
           </g>
         </g>
 
+        {/* trees on the far quay, behind the stacks */}
+        <Tree x={730} h={42} />
+        <Tree x={762} h={34} />
+        <Tree x={1108} h={44} />
+        <Tree x={1134} h={34} />
+        <Tree x={1160} h={26} />
+
         {/* the ship, in front of the quay wall */}
         <g className={styles.ship}>
           <path className={styles.hull} d="M20 286 L300 286 L286 214 L88 214 Z" />
@@ -209,6 +242,8 @@ export function Port() {
           <rect className={styles.bridge} x="246" y="160" width="40" height="54" />
           <line className={styles.bridgeGlass} x1="251" y1="170" x2="281" y2="170" />
           <line className={styles.bridgeGlass} x1="251" y1="178" x2="281" y2="178" />
+          <line className={styles.mast} x1="272" y1="160" x2="272" y2="128" />
+          <path className={styles.flag} d="M272 130 L292 135 L272 141 Z" />
           <Box x={48} y={190} />
           <Box x={84} y={190} />
           <Box x={120} y={190} />
@@ -226,6 +261,22 @@ export function Port() {
         <line className={styles.water} x1="0" y1="302" x2="1200" y2="302" />
         <line className={styles.water} x1="0" y1="318" x2="1200" y2="318" />
         <line className={styles.water} x1="0" y1="334" x2="1200" y2="334" />
+
+        {/* pilings and a buoy in the water */}
+        <rect className={styles.piling} x="392" y="300" width="4" height="26" />
+        <rect className={styles.piling} x="410" y="306" width="4" height="20" />
+        <rect className={styles.piling} x="428" y="298" width="4" height="28" />
+        <g className={styles.buoy}>
+          <line x1="470" y1="306" x2="470" y2="292" />
+          <circle cx="470" cy="310" r="6" />
+          <path d="M470 292 L480 295 L470 298 Z" />
+        </g>
+
+        {/* gulls in the sky */}
+        <Gull x={360} y={80} delay="0s" />
+        <Gull x={560} y={62} delay="-4s" />
+        <Gull x={700} y={86} delay="-7s" />
+        <Gull x={940} y={70} delay="-2s" />
       </svg>
     </div>
   );
