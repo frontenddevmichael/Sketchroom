@@ -24,15 +24,17 @@ the dashboard there.
   Markdown lines revealing one by one.
 - 004 commit: dashed, solid and ink cards with a role line.
 - 005 questions: five numbered `<details>`.
-- Footer (`Footer/`): a working port on the quay line. Water and a dock wall in
-  front, a container ship at the berth, container stacks on the quay (blocks,
+- Footer (`Footer/`): the footer is a working port, full bleed. Water and a
+  dock wall in front, a container ship at the berth, container stacks on the quay (blocks,
   with one dashed proposal), a portal crane over the ship and a jib crane in
   the yard. A 16s loop: the portal crane lifts a dashed container off the ship,
   travels, sets it down and the box turns solid on the stack; the deck slot
-  reopens and the loop restarts. The caption (`Fig. 002 · The quay`, the beat,
-  the real revision) sits on the quay, then the link index, `Start with one
-  block.` and the copyright year; the wordmark is cropped to the bottom edge
-  and links home. The scene pauses when off screen; under 48rem it crops to the
+  reopens and the loop restarts. The drawing fills the width and crops from the
+  right so the ship and the working crane always show. The closing ground sits
+  on the near quay: the caption (`Fig. 002 · The quay`, the beat, the real
+  revision), the link index, `Start with one block.` and the copyright year,
+  with the wordmark cropped to the bottom edge and linked home. The near quay
+  uses the drawing's dock tone and dot grid, so it reads as one place. The scene pauses when off screen; under 48rem it crops to the
   ship and the working crane.
 - `Start sketching` enters `/signin?mode=create&next=%2F`.
 

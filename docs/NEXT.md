@@ -255,9 +255,11 @@ Credit costs and pack prices, currency, free-tier limits, analytics, AI data-use
   the caption lies.
 - Geometry is scene coordinates in `Port.tsx` / `Port.module.css` (the tokens
   check skips `landing/Footer/` for this reason); every colour is a token.
-- The scene pauses when the footer is off screen (IntersectionObserver) and
-  below 48rem it crops to the ship, the working crane and the yard at 170px so
-  the labels stay legible.
+- Full bleed: the drawing fills the width and crops from the right so the ship
+  and the working crane always show. The footer's closing ground sits on the
+  near quay (dock tone plus dot grid), so the port, the links and the ask read
+  as one place, not a picture above a link list.
+- The scene pauses when the footer is off screen (IntersectionObserver).
 - `Revision` is the real commit the bundle was built from (`__BUILD_REV__`
   injected in `apps/app/vite.config.ts`, `dev` outside a checkout). Caption
   beats name the actor: "Copilot proposes", "The crane lifts", "You commit",

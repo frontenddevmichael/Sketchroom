@@ -10,8 +10,8 @@
 .scene {
   position: relative;
   width: 100%;
-  max-width: var(--col);
-  margin-inline: auto;
+  height: clamp(12rem, 30vw, 30rem);
+  overflow: hidden;
   background: var(--sheet);
   color: var(--ink);
 }
@@ -19,7 +19,7 @@
 .drawing {
   display: block;
   width: 100%;
-  height: auto;
+  height: 100%;
 }
 
 .scene[data-paused="true"] * {
@@ -338,12 +338,8 @@
   }
 }
 
-/* ---------------- phones: crop to the ship, the crane and the yard ---------------- */
-@media (max-width: 47.999rem) {
-  .drawing {
-    height: 170px;
-  }
-}
+/* The drawing fills the band it is given and crops from the right, so the
+   ship and the working crane always show. */
 
 /* ---------------- reduced motion: the box is already on the quay ---------------- */
 @media (prefers-reduced-motion: reduce) {

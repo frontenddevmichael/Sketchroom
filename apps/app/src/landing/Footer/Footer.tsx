@@ -27,7 +27,8 @@ export function Footer({ links = DEFAULT_LINKS }: { links?: FooterLink[] }) {
     <footer className={styles.footer} style={{ "--T": `${LOOP_SECONDS}s` } as CSSProperties}>
       <Port />
 
-      <p className={styles.caption}>
+      <div className={styles.quay}>
+        <p className={styles.caption}>
         <span className={styles.fig}>Fig. 002 · The quay</span>
         <span className={styles.beats} aria-hidden="true">
           {BEATS.map((beat, i) => (
@@ -36,15 +37,15 @@ export function Footer({ links = DEFAULT_LINKS }: { links?: FooterLink[] }) {
             </span>
           ))}
         </span>
-        <span className={styles.rev}>Rev {revision}</span>
-      </p>
-      <span className={styles.srOnly}>
+          <span className={styles.rev}>Rev {revision}</span>
+        </p>
+        <span className={styles.srOnly}>
         A port drawn as a diagram. A crane takes a dashed container off a ship, lifts it over the
-        quay, and sets it down solid, where it joins the stack. A person commits the move; the next
-        container arrives dashed, and the loop starts again. A second crane sweeps the yard.
-      </span>
+        quay, and sets it down solid, where it joins the stack.           A person commits the move; the next
+          container arrives dashed, and the loop starts again. A second crane sweeps the yard.
+        </span>
 
-      <div className={styles.ground}>
+        <div className={styles.ground}>
         <div className={styles.index}>
           <nav aria-label="Footer">
             <ul className={styles.linkList} role="list">
@@ -75,10 +76,11 @@ export function Footer({ links = DEFAULT_LINKS }: { links?: FooterLink[] }) {
         </div>
       </div>
 
-      <div className={styles.wordmarkClip}>
-        <Link to="/" className={styles.wordmarkLogo} aria-label="Sketchroom home">
-          <Logo variant="wordmark" size="lg" />
-        </Link>
+        <div className={styles.wordmarkClip}>
+          <Link to="/" className={styles.wordmarkLogo} aria-label="Sketchroom home">
+            <Logo variant="wordmark" size="lg" />
+          </Link>
+        </div>
       </div>
     </footer>
   );

@@ -136,7 +136,7 @@ export function Port() {
     >
       <svg
         className={styles.drawing}
-        viewBox="0 40 1200 300"
+        viewBox="0 12 1200 328"
         preserveAspectRatio="xMinYMax slice"
         aria-hidden="true"
         focusable="false"
