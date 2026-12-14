@@ -241,27 +241,26 @@ Credit costs and pack prices, currency, free-tier limits, analytics, AI data-use
 - `APP_URL` is `/app` until the app origin exists, so CTAs currently point at a 404.
 - Try-it was not click-test-driven; verify drag/propose/accept/reset before calling the page done.
 
-## Footer (port)
+## Footer (print pass)
 
-- The scene is one ink drawing of the harbour (`port-ink.webp`, 1600px, every container blank, no signature), full
-  bleed: two gantry cranes over a moored container ship, container stacks, a
-  tree line and a lighthouse, calm water in front. The drawing was made for
-  the footer, cropped above the artist signature, put on a pure white paper so
-  it sits on `--sheet` with no box, and saved as WebP at 152 kB.
-- Life comes from four gulls drawn in SVG that cross the sky, and a 46s breath
-  of the drawing (scale 1.01 to 1.05). The image has `loading="lazy"`.
-- Dark theme inverts the drawing (`grayscale(1) invert(1) brightness(1.04)`),
-  so it reads as a night port in white ink. No second asset.
-- The contents sit on the drawing as paper labels: the figure note
-  (`Fig. 002 · The quay`), `Index` (the links) and `Berth` (`Start with one
-  block.` plus the ask). The wordmark follows on the sheet below the frame.
-- Below 64rem the drawing stops at a fixed height and the labels flow
-  underneath on the sheet, so nothing covers the port.
-- Reduced motion stops the breath and hides the gulls; the drawing stays.
-- Three.js was built for this footer and then removed: the model read as a
-  CAD study, not a port. The dependency is out of the lockfile and the docs
-  keep it in the rejected list.
-- Open: the footer links to `/privacy` and `/terms`, and neither route exists in
-  `apps/app` yet; both land on NotFound. Do not ship the links before the pages.
+- The footer is the sheet's last page, and it prints. One hairline press head
+  crosses the black once; everything in its wake is revealed by a single
+  `clip-path` on the wrapper: the giant wordmark, the compiled brief, the ask and
+  the index. After the pass the footer is completely still. The trigger is one
+  IntersectionObserver at 35 percent; it runs once per load.
+- The wordmark is the real `Logo` component twice: a dashed outline (proposed)
+  under the solid ink (committed). The outline is a non-scaling stroke so it
+  stays a hairline at every width. Nothing is typeset or drawn by canvas.
+- The compiled brief is the same excerpt the compiler section shows, grouped by
+  its own `##` headings so the three columns read in order. It is `aria-hidden`
+  decoration; the real document is above.
+- Colophon: `Sheet 006 · Sign-off`, the real `REV` build sha, `© <year>`, and the
+  line "drawn in ink, questioned in dashes, committed by a person".
+- Widths: 788 / 690 / 727 / 823 at 375 / 768 / 1280 / 1920, no horizontal
+  overflow; at 1920 the footer clears the masthead by 8px. The band tokens keep
+  it black in both themes, so it bookends the compiler band.
+- Reduced motion renders it already printed, with no press head.
+- Open: the footer still links to `/privacy` and `/terms`; neither route exists
+  in `apps/app`, so both land on NotFound. Do not ship the links before the pages.
 - Open: mode=create on `/signin` is not honoured yet; the footer CTA opens the
   plain sign-in form.

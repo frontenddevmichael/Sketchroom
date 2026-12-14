@@ -1,12 +1,13 @@
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { Logo } from "@sketchroom/ui";
 import styles from "./Footer.module.css";
-import art from "./port-ink.webp";
+import { BRIEF_COLUMNS } from "./brief.data";
 
 export type FooterLink = { label: string; href: string };
 
-const LINKS: FooterLink[] = [
+const DEFAULT_LINKS: FooterLink[] = [
   { label: "How it works", href: "#method" },
   { label: "Pricing", href: "/credits" },
   { label: "Questions", href: "#questions" },
@@ -15,101 +16,113 @@ const LINKS: FooterLink[] = [
   { label: "Terms", href: "/terms" },
 ];
 
-/** A gull: two arcs, drifting across the sky over the drawn port. */
-function Gull({ top, delay, duration }: { top: string; delay: string; duration: string }) {
-  return (
-    <svg
-      className={styles.gull}
-      style={{ top, animationDelay: delay, animationDuration: duration }}
-      viewBox="0 0 32 12"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <path d="M1 9q7-7.5 14 0 7-7.5 14 0" />
-    </svg>
-  );
-}
+const prefersReduced = () =>
+  typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /**
- * The closing ground is the port. An ink drawing of the harbour holds the
- * frame; four gulls cross the sky over it and the whole scene breathes. The
- * links and the ask are paper labels laid on the drawing, and the wordmark is
- * printed on the sheet under the frame.
+ * The footer is the sheet's last page: it prints.
+ *
+ * One pass reveals everything at once — the wordmark goes from a dashed
+ * proposal to committed ink, the compiled brief runs underneath, the ask and
+ * the index set behind it. The pass happens once per load, when the footer
+ * comes into view, and then the page is completely still. The mark is the real
+ * wordmark; nothing here is drawn by hand or invented.
  */
-export function Footer() {
+export function Footer({ links = DEFAULT_LINKS }: { links?: FooterLink[] }) {
   const year = new Date().getFullYear();
+  const revision = typeof __BUILD_REV__ === "string" ? __BUILD_REV__ : "dev";
+  const ref = useRef<HTMLElement | null>(null);
+  const [printed, setPrinted] = useState(prefersReduced);
+
+  useEffect(() => {
+    if (printed) return;
+    const node = ref.current;
+    if (!node) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        setPrinted(true);
+        observer.disconnect();
+      },
+      { threshold: 0.35 },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [printed]);
 
   return (
-    <footer className={styles.footer}>
-      <div className={styles.scene}>
-        <img className={styles.art} src={art} alt="" width={1600} height={637} loading="lazy" />
-
-        <div className={styles.sky} aria-hidden="true">
-          <Gull top="14%" delay="0s" duration="34s" />
-          <Gull top="24%" delay="-11s" duration="42s" />
-          <Gull top="9%" delay="-22s" duration="38s" />
-          <Gull top="30%" delay="-30s" duration="46s" />
+    <footer ref={ref} className={styles.footer} data-printed={printed ? "true" : "false"}>
+      <div className={styles.print}>
+        <div className={styles.strip}>
+          <span>Sheet 006 · Sign-off</span>
+          <span>Rev {revision}</span>
         </div>
 
-        <p className={styles.srOnly}>
-          A drawing of a working container port. Gantry cranes stand over a moored container ship,
-          the stacked containers wait along the quay, gulls cross the sky and the water is calm.
+        <Link className={styles.mark} to="/" aria-label="Sketchroom home">
+          <span className={styles.markBox} aria-hidden="true">
+            <span className={styles.ghost}>
+              <Logo variant="wordmark" size="lg" />
+            </span>
+            <span className={styles.ink}>
+              <Logo variant="wordmark" size="lg" />
+            </span>
+          </span>
+        </Link>
+
+        <p className={styles.motto}>
+          Drawn in ink · questioned in dashes · committed by a person
         </p>
 
-        <div className={styles.frame}>
-          <p className={styles.note}>
-            <span className={styles.fig}>Fig. 002 · The quay</span>
-            <span className={styles.noteLine}>
-              A plan is drawn in ink, questioned in dashes, and committed by a person.
-            </span>
+        <div className={styles.brief}>
+          <p className={styles.briefHead}>
+            <span>Compiled · AGENTS.md</span>
+            <span>Same sheet · same brief</span>
           </p>
-
-          <div className={styles.slips}>
-            <div className={styles.slip}>
-              <p className={styles.slipHead}>
-                <span>Index</span>
-                <span>01</span>
-              </p>
-              <nav aria-label="Footer">
-                <ul className={styles.linkList} role="list">
-                  {LINKS.map((l) => (
-                    <li key={l.href}>
-                      {l.href.startsWith("#") ? (
-                        <a className={styles.link} href={l.href}>
-                          {l.label}
-                        </a>
-                      ) : (
-                        <Link className={styles.link} to={l.href}>
-                          {l.label}
-                        </Link>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              </nav>
-            </div>
-
-            <div className={styles.slip}>
-              <p className={styles.slipHead}>
-                <span>Berth</span>
-                <span>02</span>
-              </p>
-              <p className={styles.askLine}>Start with one block.</p>
-              <Link className={styles.action} to="/signin?mode=create&next=%2F">
-                Start sketching
-                <ArrowRight size={16} aria-hidden="true" />
-              </Link>
-            </div>
+          <div className={styles.briefRun} aria-hidden="true">
+            {BRIEF_COLUMNS.map((column) => (
+              <div key={column.head} className={styles.briefCol}>
+                <span className={styles.briefColHead}>{column.head}</span>
+                {column.lines.map((line) => (
+                  <span key={line} className={styles.briefLine}>
+                    {line}
+                  </span>
+                ))}
+              </div>
+            ))}
           </div>
+        </div>
+
+        <div className={styles.close}>
+          <p className={styles.ask}>Plan it together before you build it.</p>
+          <Link className={styles.cta} to="/signin?mode=create&next=%2F">
+            Start sketching
+            <ArrowRight size={16} aria-hidden="true" />
+          </Link>
+        </div>
+
+        <div className={styles.foot}>
+          <nav aria-label="Footer">
+            <ul className={styles.links}>
+              {links.map((link) => (
+                <li key={link.href}>
+                  {link.href.startsWith("#") ? (
+                    <a className={styles.link} href={link.href}>
+                      {link.label}
+                    </a>
+                  ) : (
+                    <Link className={styles.link} to={link.href}>
+                      {link.label}
+                    </Link>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <p className={styles.copy}>&copy; {year} Sketchroom</p>
         </div>
       </div>
 
-      <div className={styles.band}>
-        <Link to="/" className={styles.wordmarkLogo} aria-label="Sketchroom home">
-          <Logo variant="wordmark" size="lg" />
-        </Link>
-        <p className={styles.colophon}>&copy; {year} Sketchroom</p>
-      </div>
+      <span className={styles.press} aria-hidden="true" />
     </footer>
   );
 }

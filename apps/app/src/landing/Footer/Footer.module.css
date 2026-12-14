@@ -1,210 +1,215 @@
 /* ==========================================================================
-   Footer — the port, and the sheet under it.
+   Footer — the sheet's last page. It prints.
 
-   One frame: an ink drawing of the harbour, four gulls crossing it, then the
-   figure note, the index and the ask laid on the drawing as paper labels. The
-   wordmark is printed on the sheet below the frame.
+   One pass, left to right: a hairline press head crosses the black, and in its
+   wake the giant wordmark goes from a dashed proposal to committed ink, the
+   compiled brief is set, and the ask and the index appear. Everything sits in
+   one clipped wrapper, so the pass is the only animation and the page is
+   completely still once it is done.
+
+   The mark is the real wordmark component, twice: a dashed outline (proposed)
+   under the solid one (committed). No canvas, no typeset imitation.
    ========================================================================== */
 
 .footer {
   position: relative;
-  background: var(--sheet);
-  color: var(--ink);
-  font-family: var(--font-sans);
-  border-block-start: var(--stroke-ghost) solid var(--hair);
-}
-
-.scene {
-  position: relative;
-  min-height: clamp(24rem, 40vw, 36rem);
-  overflow: hidden;
-  background: var(--sheet);
   isolation: isolate;
-}
-
-/* The drawing fills the frame; it drifts a little so the place is alive. */
-.art {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 46%;
-  animation: breathe 46s var(--ease-out) infinite alternate;
-  will-change: transform;
-}
-
-@keyframes breathe {
-  from {
-    transform: scale(1.01) translateY(0);
-  }
-  to {
-    transform: scale(1.05) translateY(-0.6%);
-  }
-}
-
-/* Gulls: thin ink strokes that ride the sky across the frame. */
-.sky {
-  position: absolute;
-  inset: 0;
   overflow: hidden;
+  background: var(--band);
+  color: var(--band-ink);
+  font-family: var(--font-sans);
+  border-block-start: var(--stroke-ghost) solid var(--band-line);
+}
+
+/* Everything the pass reveals. Before it prints, the page ends in black. */
+.print {
+  clip-path: inset(0 100% 0 0);
+}
+
+.footer[data-printed="true"] .print {
+  clip-path: inset(0);
+  transition: clip-path 1.25s linear;
+}
+
+/* The press head: one hairline, once. */
+.press {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  z-index: 2;
+  width: var(--stroke-ghost);
+  background: var(--band-ink);
+  opacity: 0;
   pointer-events: none;
 }
 
-.gull {
-  position: absolute;
-  left: -8%;
-  width: clamp(18px, 2.2vw, 30px);
-  height: auto;
-  color: var(--ink);
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.1;
-  stroke-linecap: round;
-  animation-name: fly;
-  animation-timing-function: linear;
-  animation-iteration-count: infinite;
-  opacity: 0.72;
+.footer[data-printed="true"] .press {
+  animation: pressPass 1.25s linear both;
 }
 
-.gull path {
+@keyframes pressPass {
+  0% {
+    left: 0%;
+    opacity: 0;
+  }
+  6% {
+    opacity: 0.6;
+  }
+  94% {
+    opacity: 0.6;
+  }
+  100% {
+    left: 100%;
+    opacity: 0;
+  }
+}
+
+/* ---------------- the sheet header ---------------- */
+.strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--sp-2) var(--sp-6);
+  padding: var(--sp-4) var(--gutter);
+  border-block-end: var(--stroke-ghost) solid var(--band-line);
+  font-family: var(--font-mono);
+  font-size: var(--fs-tag);
+  letter-spacing: var(--track-eyebrow);
+  text-transform: uppercase;
+  color: var(--band-ink-2);
+}
+
+/* ---------------- the wordmark, full bleed ---------------- */
+.mark {
+  display: block;
+  padding-block: var(--sp-8) var(--sp-6);
+  color: var(--band-ink);
+  text-decoration: none;
+}
+
+.markBox {
+  position: relative;
+  display: block;
+  aspect-ratio: 237.4 / 33.6;
+  overflow: hidden;
+}
+
+/* the outlined proposal, under the ink */
+.markBox > span {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+.ghost {
+  color: var(--band-ink-2);
+}
+
+.ghost > span > svg path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1;
+  stroke-dasharray: 4 4;
   vector-effect: non-scaling-stroke;
 }
 
-@keyframes fly {
-  from {
-    transform: translate3d(0, 0, 0);
-  }
-  50% {
-    transform: translate3d(60vw, -1.4vh, 0);
-  }
-  to {
-    transform: translate3d(120vw, 0.4vh, 0);
-  }
+/* the committed mark, wiped in by the pass */
+.ink {
+  clip-path: inset(0 100% 0 0);
 }
 
-/* Dark theme: the ink drawing turns to white strokes on black. */
-:global([data-theme="dark"]) .art {
-  filter: grayscale(1) invert(1) brightness(1.04);
+.footer[data-printed="true"] .ink {
+  clip-path: inset(0);
+  transition: clip-path 1.25s linear;
 }
 
-/* ---------------- contents, laid on the drawing ---------------- */
-.frame {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: var(--sp-6);
-  min-height: inherit;
+.footer[data-printed="true"] .ghost {
+  opacity: 0;
+  transition: opacity 0.5s var(--ease-out) 1.25s;
+}
+
+/* the wordmark component ships a fixed height; the footer drives it by width */
+.markBox > span > span {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.markBox > span > span > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.mark:focus-visible {
+  outline: var(--stroke-bold) solid var(--band-ink);
+  outline-offset: calc(var(--sp-1) * -1);
+}
+
+.motto {
+  margin: 0;
+  padding: 0 var(--gutter) var(--sp-8);
+  font-family: var(--font-mono);
+  font-size: var(--fs-tag);
+  letter-spacing: var(--track-eyebrow);
+  text-transform: uppercase;
+  color: var(--band-ink-2);
+}
+
+/* ---------------- the brief, printed ---------------- */
+.brief {
   padding: var(--sp-4) var(--gutter) var(--sp-6);
-  pointer-events: none;
+  border-block-start: var(--stroke-ghost) solid var(--band-line);
 }
 
-.note {
+.briefHead {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--sp-2) var(--sp-4);
-  margin: 0;
-  font-family: var(--font-mono);
-  font-size: var(--fs-tag);
-  letter-spacing: var(--track-eyebrow);
-  text-transform: uppercase;
-  color: var(--ink-2);
-}
-
-.fig {
-  flex: none;
-  padding: var(--sp-1) var(--sp-2);
-  border: var(--stroke-ghost) solid var(--hair-strong);
-  background: color-mix(in srgb, var(--sheet) 92%, transparent);
-}
-
-.noteLine {
-  max-width: 52ch;
-  line-height: 1.5;
-  padding: var(--sp-1) var(--sp-2);
-  background: color-mix(in srgb, var(--sheet) 92%, transparent);
-}
-
-.slips {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  align-items: end;
-  gap: var(--sp-8);
-}
-
-/* A paper slip: the annotation sits on the drawing, not over it. */
-.slip {
-  display: grid;
-  justify-items: start;
-  gap: var(--sp-3);
-  width: min(100%, 26rem);
-  padding: var(--sp-4);
-  border: var(--stroke-ghost) solid var(--hair-strong);
-  background: color-mix(in srgb, var(--sheet) 95%, transparent);
-  backdrop-filter: blur(3px);
-  pointer-events: auto;
-}
-
-.slip:last-child {
-  justify-self: end;
-}
-
-.slipHead {
-  display: flex;
   justify-content: space-between;
-  gap: var(--sp-4);
-  width: 100%;
-  margin: 0;
-  padding-block-end: var(--sp-2);
-  border-block-end: var(--stroke-ghost) solid var(--hair);
+  gap: var(--sp-1) var(--sp-6);
+  margin: 0 0 var(--sp-4);
   font-family: var(--font-mono);
   font-size: var(--fs-tag);
   letter-spacing: var(--track-eyebrow);
   text-transform: uppercase;
-  color: var(--ink-2);
+  color: var(--band-ink-2);
 }
 
-.linkList {
+.briefRun {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-template-rows: repeat(2, auto);
-  grid-auto-flow: column;
-  gap: 0 var(--sp-6);
+  gap: var(--sp-4) var(--sp-8);
+  font-family: var(--font-mono);
+  font-size: var(--fs-tag);
+  line-height: 1.5;
+}
+
+.briefCol {
+  display: grid;
+  align-content: start;
+  gap: var(--sp-1);
+}
+
+.briefColHead {
+  color: var(--band-ink-2);
+}
+
+.briefLine {
+  overflow-wrap: anywhere;
+  color: var(--band-ink);
+}
+
+/* ---------------- the close ---------------- */
+.close {
+  display: grid;
+  gap: var(--sp-6);
+  align-items: end;
+  padding: var(--sp-8) var(--gutter);
+  border-block-start: var(--stroke-ghost) solid var(--band-line);
+}
+
+.ask {
   margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.link {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--target);
-  font-size: var(--fs-body);
-  font-weight: var(--fw-ui);
-  color: var(--ink);
-  text-decoration: none;
-  text-underline-offset: var(--sp-1);
-  text-decoration-thickness: var(--stroke);
-}
-
-.link:hover {
-  text-decoration: underline;
-  text-decoration-color: var(--ink);
-}
-
-.link:focus-visible,
-.action:focus-visible,
-.wordmarkLogo:focus-visible {
-  outline: var(--stroke-bold) solid var(--focus);
-  outline-offset: var(--sp-1);
-  border-radius: var(--r-1);
-}
-
-.askLine {
-  margin: 0;
+  max-width: 22ch;
   font-size: var(--fs-h3);
   font-weight: var(--fw-display);
   letter-spacing: var(--track-h);
@@ -212,139 +217,129 @@
   text-wrap: balance;
 }
 
-.action {
+.cta {
   display: inline-flex;
   align-items: center;
   gap: var(--sp-2);
-  min-height: var(--target);
+  justify-self: start;
   padding: var(--sp-3) var(--sp-6);
   border-radius: var(--r-pill);
-  background: var(--ink);
-  color: var(--on-ink);
+  background: var(--band-ink);
+  color: var(--band);
   font-size: var(--fs-body);
   font-weight: var(--fw-ui);
   text-decoration: none;
   transition: transform var(--t-fast) var(--ease-out);
 }
 
-.action svg {
+.cta svg {
   transition: transform var(--t-fast) var(--ease-out);
 }
 
-.action:hover svg {
-  transform: translateX(2px);
+.cta:hover svg {
+  transform: translateX(calc(var(--sp-1) * 0.5));
 }
 
-/* ---------------- the wordmark, on the sheet's edge ---------------- */
-.band {
+.cta:hover {
+  transform: translateY(calc(var(--sp-1) * -0.5));
+}
+
+/* ---------------- the index and the colophon ---------------- */
+.foot {
   display: flex;
-  align-items: flex-end;
+  flex-wrap: wrap;
+  align-items: baseline;
   justify-content: space-between;
-  gap: var(--sp-6);
-  padding: var(--sp-6) var(--gutter) var(--sp-4);
-  border-block-start: var(--stroke) solid var(--ink);
+  gap: var(--sp-4) var(--sp-8);
+  padding: var(--sp-6) var(--gutter);
+  border-block-start: var(--stroke-ghost) solid var(--band-line);
 }
 
-/* The wordmark's viewBox carries 13.6 units of empty descender slack. Crop it
-   to 33.6 units so the baseline sits a hair above the sheet edge. */
-.wordmarkLogo {
-  display: block;
-  overflow: hidden;
-  width: min(72rem, 100%);
-  aspect-ratio: 237.4 / 33.6;
-  color: var(--ink);
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2) var(--sp-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.link {
+  font-size: var(--fs-body);
+  font-weight: var(--fw-ui);
+  color: var(--band-ink-2);
   text-decoration: none;
+  text-underline-offset: var(--sp-1);
+  text-decoration-thickness: var(--stroke-ghost);
+  transition: color var(--t-fast) var(--ease-out);
 }
 
-.wordmarkLogo > span {
-  display: block;
-  width: 100%;
-  height: auto;
+.link:hover {
+  color: var(--band-ink);
+  text-decoration: underline;
 }
 
-.wordmarkLogo > span > svg {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-.colophon {
-  flex: none;
-  margin: 0 0 var(--sp-1);
+.copy {
+  margin: 0;
   font-family: var(--font-mono);
   font-size: var(--fs-tag);
   letter-spacing: var(--track-eyebrow);
   text-transform: uppercase;
-  color: var(--ink-2);
+  color: var(--band-ink-2);
 }
 
-.srOnly {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-  border: 0;
+.link:focus-visible,
+.cta:focus-visible {
+  outline: var(--stroke-bold) solid var(--band-ink);
+  outline-offset: var(--sp-1);
+  border-radius: var(--r-1);
 }
 
-/* below a wide desktop, the drawing keeps its height above the labels */
-@media (max-width: 63.999rem) {
-  .scene {
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
+/* ---------------- composition ---------------- */
+@media (min-width: 56rem) {
+  .close {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--sp-12);
   }
-  .art {
-    position: relative;
-    inset: auto;
-    order: -1;
-    height: clamp(14rem, 32vw, 20rem);
-    animation: none;
+}
+
+@media (min-width: 48rem) {
+  .briefRun {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-  .sky {
-    bottom: auto;
-    height: clamp(14rem, 32vw, 20rem);
-  }
-  .frame {
-    min-height: 0;
-    padding-block-start: var(--sp-6);
-  }
-  .slips {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--sp-4);
-  }
-  .slip,
-  .slip:last-child {
-    justify-self: stretch;
-    width: 100%;
+}
+
+@media (min-width: 64rem) {
+  .ask {
+    max-width: 20ch;
+    font-size: var(--fs-h2);
   }
 }
 
 @media (max-width: 47.999rem) {
-  .art,
-  .sky {
-    height: clamp(13rem, 58vw, 18rem);
+  .mark {
+    padding-block: var(--sp-6) var(--sp-4);
   }
-  .linkList {
-    gap: 0 var(--sp-4);
+
+  .brief {
+    padding-block-end: var(--sp-4);
   }
-  .band {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--sp-3);
-    padding-block: var(--sp-4);
+
+  .close {
+    padding-block: var(--sp-6);
   }
 }
 
+/* reduced motion: the sheet is already printed */
 @media (prefers-reduced-motion: reduce) {
-  .art {
-    animation: none;
+  .footer[data-printed="true"] .print,
+  .footer[data-printed="true"] .ink,
+  .footer[data-printed="true"] .ghost {
+    transition: none;
   }
-  .gull {
+
+  .footer[data-printed="true"] .press {
     animation: none;
-    opacity: 0;
+    display: none;
   }
 }
