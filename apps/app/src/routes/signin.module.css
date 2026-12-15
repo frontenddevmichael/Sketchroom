@@ -200,3 +200,80 @@
     border-radius: var(--r-bento);
   }
 }
+
+/* Short windows: tighten the vertical rhythm so the form still fits whole. */
+@media (max-height: 44rem) {
+  .panel {
+    gap: calc(var(--sp-3) * 1.08);
+  }
+
+  .body {
+    gap: calc(var(--sp-3) * 1.08);
+  }
+
+  .form {
+    gap: var(--sp-3);
+  }
+}
+
+@media (min-width: 60.0625rem) and (max-height: 44rem) {
+  .page {
+    padding-block: var(--sp-4);
+  }
+
+  .shell {
+    height: min(38rem, calc(100dvh - var(--sp-8)));
+  }
+}
+
+/* Short landscape (phones held sideways): stay two-pane instead of stacking. */
+@media (orientation: landscape) and (max-height: 32rem) {
+  .shell {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+    grid-template-rows: none;
+    height: calc(100dvh - var(--sp-8));
+    border-radius: var(--r-sheet);
+  }
+
+  .panel {
+    gap: var(--sp-2);
+    padding: var(--sp-3) var(--sp-4);
+  }
+
+  .body {
+    gap: var(--sp-2);
+  }
+
+  .form {
+    gap: var(--sp-2);
+  }
+
+  .theme.theme {
+    width: calc(var(--sp-8) * 1.08);
+    height: calc(var(--sp-8) * 1.08);
+  }
+
+  .legal {
+    display: none;
+  }
+}
+
+@media (max-width: 24rem) {
+  .panel {
+    padding-inline: var(--sp-3);
+  }
+}
+
+/* Very short stacked windows: drop the legal line so form and caption fit. */
+@media (max-width: 60rem) and (max-height: 36rem) {
+  .legal {
+    display: none;
+  }
+}
+
+/* Short stacked create mode (name field present): same, up to taller windows. */
+@media (max-width: 60rem) and (max-height: 44rem) {
+  .shell:has(input[autocomplete="name"]) .legal {
+    display: none;
+  }
+}

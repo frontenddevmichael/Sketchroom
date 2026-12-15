@@ -190,6 +190,25 @@
   }
 }
 
+/* Short landscape: the pane returns to the sheet's right edge. */
+@media (orientation: landscape) and (max-height: 32rem) {
+  .pane {
+    border-radius: 0 var(--r-sheet) var(--r-sheet) 0;
+  }
+
+  .captionBlock {
+    inset-inline: calc(var(--sp-4) * 1.08);
+    bottom: calc(var(--sp-4) * 1.08);
+    gap: calc(var(--sp-4) * 1.08);
+  }
+}
+
+@media (max-height: 36rem) {
+  .statement {
+    font-size: calc(var(--fs-lead) * 0.8);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .photo,
   .artLayer[data-active="true"] .photo {
