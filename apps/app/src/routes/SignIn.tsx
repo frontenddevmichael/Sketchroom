@@ -85,7 +85,7 @@ export function SignIn() {
             <ThemeToggle className={styles.theme} />
           </header>
 
-          <div className={styles.body}>
+          <div className={styles.body} key={mode}>
             <div className={styles.head}>
               <h1 id="auth-title" className={styles.title}>
                 {mode === "create" ? "Create an account" : "Welcome back"}

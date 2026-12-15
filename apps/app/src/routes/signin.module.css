@@ -1,7 +1,8 @@
 .page {
   position: relative;
   isolation: isolate;
-  min-height: 100dvh;
+  height: 100dvh;
+  overflow: hidden;
   display: grid;
   place-items: center;
   padding: var(--sp-4);
@@ -26,11 +27,16 @@
 .panel {
   display: flex;
   flex-direction: column;
-  gap: calc(var(--sp-6) * 1.08);
+  gap: calc(var(--sp-4) * 1.08);
   min-width: 0;
   min-height: 0;
   overflow-y: auto;
-  padding: clamp(var(--sp-4), 3vw, var(--sp-12));
+  scrollbar-width: none;
+  padding: clamp(var(--sp-4), 3vw, var(--sp-8));
+}
+
+.panel::-webkit-scrollbar {
+  display: none;
 }
 
 .top {
@@ -60,14 +66,35 @@
   background: var(--fill-4);
 }
 
+/* Mode switch (log in / create) blur-fades: the body remounts keyed by mode. */
+@keyframes auth-mode-in {
+  from {
+    opacity: 0;
+    filter: blur(var(--blur-in));
+    transform: translateY(var(--sp-2));
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: none;
+  }
+}
+
 .body {
   display: flex;
   flex-direction: column;
-  gap: calc(var(--sp-6) * 1.08);
+  gap: calc(var(--sp-4) * 1.08);
   width: 100%;
   max-width: calc(20rem * 1.08);
   margin-block: auto;
   margin-inline: auto;
+  animation: auth-mode-in var(--t-commit) var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .body {
+    animation: none;
+  }
 }
 
 .head {
@@ -157,11 +184,11 @@
 
 @media (min-width: 60.0625rem) {
   .page {
-    padding: clamp(var(--sp-6), 3vw, var(--sp-12));
+    padding: var(--sp-12) clamp(var(--sp-6), 3vw, var(--sp-12));
   }
 
   .shell {
-    height: min(38rem, calc(100dvh - var(--sp-12)));
+    height: min(38rem, calc(100dvh - var(--sp-24)));
   }
 }
 
