@@ -48,6 +48,9 @@ owner.on("console", (m) => {
 await signInFresh(owner);
 
 await owner.getByRole("button", { name: /^Share / }).first().waitFor({ timeout: 20000 });
+const sharedRoomName = (
+  await owner.getByRole("button", { name: /^Share / }).first().getAttribute("aria-label")
+)?.replace(/^Share /, "");
 await owner.getByRole("button", { name: /^Share / }).first().click();
 await owner.getByRole("dialog").waitFor({ state: "visible", timeout: 10000 });
 await owner.waitForTimeout(1000);
@@ -120,7 +123,10 @@ console.log("joined, landed on:", invitee.url());
 await invitee.goto(`${BASE}/shared?theme=light`, { waitUntil: "networkidle", timeout: 30000 });
 await invitee.waitForTimeout(1500);
 await shoot(invitee, `${OUT}/shared-after-join-1280-light.png`);
-console.log("shared page text includes room:", (await invitee.locator("body").innerText()).includes("Sync check"));
+console.log(
+  "shared page text includes room:",
+  (await invitee.locator("body").innerText()).includes(sharedRoomName ?? ""),
+);
 await inviteeCtx.close();
 
 // --- Axe: share dialog (owner, light) + signed-out accept (light/dark) -------
