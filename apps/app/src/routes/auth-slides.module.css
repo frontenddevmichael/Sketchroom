@@ -209,14 +209,48 @@
   }
 }
 
-/* Stacked portrait (phones/tablets): the photograph backs the whole sheet;
-   the form panel floats over it on its own overlay (see signin.module.css). */
+/* Stacked portrait (phones/tablets): the photograph backs the whole sheet.
+   A feathered surface wash over the top of the image (plus the foot shade for
+   the caption) is the only overlay — the panel itself stays transparent. */
 @media (max-width: 60rem) and (orientation: portrait) {
   .pane {
     position: absolute;
     inset: 0;
     min-height: 0;
     border-radius: var(--r-bento);
+  }
+
+  .shade {
+    background:
+      linear-gradient(
+        to bottom,
+        color-mix(in srgb, var(--surface) 88%, transparent) 0%,
+        color-mix(in srgb, var(--surface) 78%, transparent) 45%,
+        color-mix(in srgb, var(--surface) 62%, transparent) 68%,
+        transparent 85%
+      ),
+      linear-gradient(
+        to top,
+        color-mix(in srgb, var(--night) 54%, transparent) 0%,
+        transparent 58%
+      );
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) and (max-width: 60rem) and (orientation: portrait) {
+  .shade {
+    background:
+      linear-gradient(
+        to bottom,
+        color-mix(in srgb, var(--surface) 94%, transparent) 0%,
+        color-mix(in srgb, var(--surface) 90%, transparent) 70%,
+        transparent 90%
+      ),
+      linear-gradient(
+        to top,
+        color-mix(in srgb, var(--night) 54%, transparent) 0%,
+        transparent 58%
+      );
   }
 }
 

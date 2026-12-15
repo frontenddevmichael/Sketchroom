@@ -278,9 +278,10 @@
   }
 }
 
-/* Stacked portrait (phones/tablets): the photograph backs the whole sheet and
-   the form floats over it on a translucent, blurred overlay card so inputs,
-   text and buttons stay legible on any frame. Desktop keeps the opaque pane. */
+/* Stacked portrait (phones/tablets): the photograph backs the whole sheet.
+   The panel itself stays transparent — no card — with only a feathered,
+   blurred scrim behind the form elements so text stays legible on any frame
+   (inputs and the submit keep their own solid fills). Desktop unchanged. */
 @media (max-width: 60rem) and (orientation: portrait) {
   .shell {
     background: var(--band);
@@ -289,17 +290,11 @@
   .panel {
     position: relative;
     z-index: 1;
-    margin: calc(var(--sp-3) * 1.08) calc(var(--sp-3) * 1.08) 0;
-    border-radius: var(--r-bento);
-    background: color-mix(in srgb, var(--surface) 86%, transparent);
-    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.25);
-    backdrop-filter: blur(var(--glass-blur)) saturate(1.25);
-    box-shadow: var(--shadow-panel);
   }
-}
 
-@media (prefers-reduced-transparency: reduce) and (max-width: 60rem) and (orientation: portrait) {
-  .panel {
-    background: color-mix(in srgb, var(--surface) 94%, transparent);
+  .form label,
+  .switch,
+  .legal {
+    color: var(--ink);
   }
 }

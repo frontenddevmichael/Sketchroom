@@ -191,8 +191,9 @@ State of the build after the first session. Nothing here is a claim of completen
   6s with blur-faded captions directly on the photograph over a subtle foot
   shade, segment meter and previous/next controls (no pause button, no glass
   card); pauses on hover and tab hide; reduced motion does not auto-play. On
-  phones/tablets in portrait the photograph backs the whole sheet and the form
-  floats over it on a translucent blurred overlay card (desktop unchanged).
+  phones/tablets in portrait the photograph backs the whole sheet and the
+  transparent form sits over a feathered surface wash on the image itself —
+  no overlay card (desktop unchanged).
   The slat ground is near-invisible at rest (~6% ghost), revealed by a 2.2s
   initial stimulus and pointer disturbance. The
   photo pane is flush to the sheet's top/right/bottom edges;
