@@ -462,7 +462,7 @@ export function Dashboard() {
             )}
           </section>
 
-          {shared.length > 0 || visibleShared.length > 0 ? (
+          {rooms !== undefined ? (
             <section
               id="shared"
               className={`sr-rise ${styles.section}`}
@@ -477,11 +477,19 @@ export function Dashboard() {
               </div>
               {visibleShared.length === 0 ? (
                 <Card padding="none">
-                  <EmptyState
-                    title={`No shared rooms match "${params.get("q") ?? ""}".`}
-                    help="Try a different name, or clear the search."
-                    compact
-                  />
+                  {queryText ? (
+                    <EmptyState
+                      title={`No shared rooms match "${params.get("q") ?? ""}".`}
+                      help="Try a different name, or clear the search."
+                      compact
+                    />
+                  ) : (
+                    <EmptyState
+                      title="No rooms shared with you yet."
+                      help="Rooms appear here when someone invites you as an editor or a viewer."
+                      compact
+                    />
+                  )}
                 </Card>
               ) : (
                 grid(visibleShared, "shared")
@@ -489,7 +497,7 @@ export function Dashboard() {
             </section>
           ) : null}
 
-          {archivedRooms !== undefined && archivedRooms.length > 0 ? (
+          {archivedRooms !== undefined ? (
             <section
               id="archive"
               className={`sr-rise ${styles.section}`}
@@ -502,7 +510,17 @@ export function Dashboard() {
                 </h2>
                 <span className={styles.mono}>{archivedRooms.length} rooms</span>
               </div>
-              {grid(archivedRooms, "archive")}
+              {archivedRooms.length === 0 ? (
+                <Card padding="none">
+                  <EmptyState
+                    title="Nothing archived."
+                    help="Archive a room to keep it out of your rooms list without deleting its plan."
+                    compact
+                  />
+                </Card>
+              ) : (
+                grid(archivedRooms, "archive")
+              )}
             </section>
           ) : null}
         </div>

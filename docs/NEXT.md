@@ -17,6 +17,10 @@ State of the build after the first session. Nothing here is a claim of completen
   share loop); axe clean. Evidence-script fixes along the way: axe phase
   needs queries settled (a loading-disabled Export button read as a
   contrast failure) and runs in a fresh context (see previous entry).
+- Browser walkthrough (real Chrome via DevTools) caught one defect: Shared
+  and Archive sections were not rendered when empty, so their sidebar
+  anchors scrolled nowhere. Both sections now always render with compact
+  empty states.
 
 ## Workspace + settings refinements (2026-12)
 
