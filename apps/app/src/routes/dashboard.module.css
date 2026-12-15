@@ -9,33 +9,15 @@
   gap: var(--sp-8);
 }
 
-.headRow {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--sp-4);
-  flex-wrap: wrap;
-}
-
-.headActions {
-  display: flex;
-  gap: var(--sp-2);
-  flex-wrap: wrap;
-}
-
-.eyebrow {
-  font-family: var(--font-mono);
-  font-size: var(--fs-tag);
-  letter-spacing: var(--track-eyebrow);
-  text-transform: uppercase;
-  color: var(--ink-2);
-}
-
-.title {
-  font-size: var(--fs-h2);
+/* Centered time-of-day greeting (Miro pattern, Geist light). */
+.greeting {
+  font-size: calc(var(--fs-h2) * 1.15);
   font-weight: var(--fw-display);
   letter-spacing: var(--track-hero);
-  margin-block-start: var(--sp-1);
+  line-height: 1.1;
+  text-align: center;
+  text-wrap: balance;
+  padding-block: var(--sp-8) var(--sp-2);
 }
 
 .mono {
@@ -47,175 +29,108 @@
   white-space: nowrap;
 }
 
-/* --- Bento grid ---------------------------------------------------------- */
-.bento {
+/* Start something new */
+.startPanel {
+  background: var(--paper);
+  border-radius: var(--r-bento);
+  box-shadow: var(--shadow-sheet);
+  padding: var(--sp-6);
   display: grid;
-  grid-template-columns: repeat(12, 1fr);
-  gap: var(--sp-4);
+  gap: var(--sp-6);
 }
 
-.slotRecent {
-  grid-column: span 12;
-  min-width: 0;
-  display: flex;
-}
-
-.bentoCard {
-  flex: 1;
-  display: grid;
-  gap: var(--sp-3);
-  align-content: start;
-  border-radius: var(--r-card);
-}
-
-.cardHead {
+.startHead {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--sp-3);
+  gap: var(--sp-4);
 }
 
-.cardTitle {
-  font-size: var(--fs-lead);
+.startTitle {
+  font-size: var(--fs-h3);
   font-weight: var(--fw-ui);
   letter-spacing: var(--track-h);
   line-height: 1.2;
 }
 
-/* Recent rows */
-.recentSearch {
+.startAll {
   display: inline-flex;
   align-items: center;
-  gap: var(--sp-2);
-  min-height: var(--sp-8);
-  padding-inline: var(--sp-3);
-  background: var(--fill-2);
+  gap: var(--sp-1);
+  min-height: var(--control-h);
+  padding: 0 var(--sp-3);
   border-radius: var(--r-pill);
-  box-shadow: var(--shadow-field);
-}
-
-.recentSearchIcon {
-  color: var(--ink-3);
-  flex: none;
-}
-
-.recentInput {
-  width: 7rem;
-  border: 0;
-  outline: none;
-  background: none;
-  color: var(--ink);
+  color: var(--ink-2);
   font-size: var(--fs-sm);
+  font-weight: var(--fw-ui);
+  transition:
+    background-color var(--t-fast) var(--ease-out),
+    color var(--t-fast) var(--ease-out);
 }
 
-.recentInput::placeholder {
-  color: var(--ink-3);
+.startAll:hover {
+  background: var(--tint);
+  color: var(--ink);
 }
 
-.recentInput::-webkit-search-cancel-button {
+.tileRow {
+  display: flex;
+  gap: var(--sp-4);
+  overflow-x: auto;
+  padding-block-end: var(--sp-1);
+  scrollbar-width: none;
+}
+
+.tileRow::-webkit-scrollbar {
   display: none;
 }
 
-/* Merged recent+edits list: two-up split on wide screens. */
-.recentRows {
+.tile {
   display: grid;
-  grid-template-columns: 1fr 1fr;
   gap: var(--sp-2);
-}
-
-.recentRow {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-3);
-  width: 100%;
-  min-height: var(--target);
-  padding: var(--sp-2) var(--sp-3);
-  background: var(--tile);
-  border-radius: var(--r-3);
-  color: var(--ink);
+  justify-items: start;
+  flex: none;
+  width: 11.5rem;
   text-align: start;
-  transition: background-color var(--t-fast) var(--ease-out);
+  color: var(--ink);
 }
 
-.recentRow:hover {
-  background: var(--fill-3);
-}
-
-.recentIcon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--sp-8);
-  height: var(--sp-8);
-  flex: none;
-  border-radius: var(--r-2);
-  background: var(--surface);
-  box-shadow: var(--shadow-field);
-  color: var(--ink-2);
-}
-
-.recentName {
-  flex: 1;
-  min-width: 0;
-  font-weight: var(--fw-ui);
-  font-size: var(--fs-sm);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.recentOwner {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sp-2);
-  flex: none;
-  min-width: 0;
-}
-
-.recentOwnerName {
-  font-size: var(--fs-sm);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 9rem;
-}
-
-.editWhen {
-  font-family: var(--font-mono);
-  font-size: var(--fs-tag);
-  letter-spacing: var(--track-eyebrow);
-  text-transform: uppercase;
-  color: var(--ink-2);
-  white-space: nowrap;
-  flex: none;
-}
-
-.rowArrow {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--sp-8);
-  height: var(--sp-8);
-  flex: none;
-  border-radius: var(--r-pill);
-  background: var(--surface);
-  box-shadow: var(--shadow-field);
-  color: var(--ink-2);
-}
-
-.recentEmpty {
+.tileThumb {
   display: grid;
   place-items: center;
-  padding: var(--sp-8) var(--sp-4);
-  border: var(--stroke) dashed var(--hair-strong);
-  border-radius: var(--r-3);
+  width: 100%;
+  aspect-ratio: 5 / 3;
+  padding: var(--sp-3);
+  background: var(--fill-2);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-field);
   color: var(--ink-2);
-  font-size: var(--fs-sm);
-  text-align: center;
+  transition:
+    box-shadow var(--t-panel) var(--ease-out),
+    transform var(--t-panel) var(--ease-out);
 }
 
+.tileThumb svg {
+  width: 100%;
+  height: auto;
+}
 
-/* --- Sections below the bento ------------------------------------------- */
+.tile:hover .tileThumb {
+  box-shadow: var(--shadow-lift);
+  transform: translateY(calc(var(--sp-1) * -0.5));
+}
+
+.tileLabel {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-ui);
+  letter-spacing: var(--track-h);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+/* Sections */
 .section {
   display: grid;
   gap: var(--sp-3);
@@ -275,6 +190,143 @@
   color: var(--ink);
 }
 
+/* Recents list rows */
+.recentRows {
+  display: grid;
+  gap: var(--sp-2);
+}
+
+.recentRowWrap {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  background: var(--surface);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-card);
+  color: var(--ink);
+  transition:
+    background-color var(--t-fast) var(--ease-out),
+    box-shadow var(--t-panel) var(--ease-out);
+}
+
+.recentRowWrap:hover {
+  background: var(--fill-1);
+  box-shadow: var(--shadow-lift);
+}
+
+.recentContent {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-height: calc(var(--target) + var(--sp-2));
+  padding: var(--sp-3) var(--sp-4);
+  pointer-events: none;
+}
+
+.stretch {
+  position: absolute;
+  inset: 0;
+}
+
+.rowShare {
+  align-self: center;
+  margin-inline-end: var(--sp-3);
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--sp-8);
+  height: var(--sp-8);
+  flex: none;
+  border-radius: var(--r-pill);
+  background: var(--tile);
+  color: var(--ink-2);
+  transition:
+    background-color var(--t-fast) var(--ease-out),
+    color var(--t-fast) var(--ease-out);
+}
+
+.rowShare:hover {
+  background: var(--ink);
+  color: var(--on-ink);
+}
+
+.recentIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--sp-8);
+  height: var(--sp-8);
+  flex: none;
+  border-radius: var(--r-2);
+  background: var(--tile);
+  color: var(--ink-2);
+}
+
+.recentText {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+}
+
+.recentName {
+  font-weight: var(--fw-ui);
+  font-size: var(--fs-body);
+  letter-spacing: var(--track-h);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.recentSub {
+  font-size: var(--fs-sm);
+  color: var(--ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.recentOwner {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex: none;
+  min-width: 0;
+}
+
+.recentOwnerName {
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 10rem;
+}
+
+.recentDate {
+  font-family: var(--font-mono);
+  font-size: var(--fs-tag);
+  letter-spacing: var(--track-eyebrow);
+  text-transform: uppercase;
+  color: var(--ink-2);
+  white-space: nowrap;
+  flex: none;
+}
+
+.rowArrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--sp-8);
+  height: var(--sp-8);
+  flex: none;
+  border-radius: var(--r-pill);
+  background: var(--tile);
+  color: var(--ink-2);
+}
+
 /* Borderless empty states: dot-grid ground, illustration does the work. */
 .emptyWrap {
   background-image: var(--canvas-dot);
@@ -294,23 +346,23 @@
   gap: var(--sp-2);
 }
 
-@media (max-width: 64rem) {
-  .slotRecent {
-    grid-column: span 12;
-    grid-row: auto;
+@media (max-width: 48rem) {
+  .page {
+    padding: var(--sp-4) var(--sp-4) var(--sp-12);
   }
 
-  .recentRows {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 30rem) {
-  .slotRecent {
-    grid-column: span 12;
+  .startPanel {
+    padding: var(--sp-4);
+    border-radius: var(--r-card);
   }
 
   .recentOwnerName {
     display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile:hover .tileThumb {
+    transform: none;
   }
 }

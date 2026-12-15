@@ -12,6 +12,9 @@ State of the build after the first session. Nothing here is a claim of completen
   toggle; each row carries room + owner + last-edit). Stats live in
   sidebar badges + the credits pill only. Verified live in Chrome
   (tile preselect exercised); evidence re-captured, axe clean.
+  Template cards rebuilt as list rows (diagram thumb + name + blurb +
+  radio dot) sharing `TemplateThumb` with the dashboard tiles; recents
+  rows gained their own Share button so list view needs no grid switch.
   Note: a long-running vite dev server can serve stale transforms for
   edited files (preselect appeared broken) — restart it after edits.
 

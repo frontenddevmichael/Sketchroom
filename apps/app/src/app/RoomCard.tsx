@@ -2,7 +2,7 @@ import { useQuery } from "convex/react";
 import type { CSSProperties, ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { AvatarStack, Pill } from "@sketchroom/ui";
-import { ArrowUpRight, ChevronRight, Share2 } from "lucide-react";
+import { ArrowUpRight, Share2 } from "lucide-react";
 import { api } from "../../../../convex/_generated/api";
 import type { Id } from "../../../../convex/_generated/dataModel";
 import styles from "./roomcard.module.css";
@@ -27,8 +27,6 @@ export function editedLabel(updatedAt: number): string {
   if (days < 30) return `Edited ${days}d ago`;
   return `Edited ${Math.floor(days / 30)}mo ago`;
 }
-
-const editedFmt = new Intl.DateTimeFormat("en-NG", { month: "short", day: "numeric", year: "numeric" });
 
 /** Dashed proposal settling into a solid block: the mark, kept abstract. */
 function Diagram() {
@@ -137,58 +135,3 @@ export function RoomCard({ room, index = 0, action, onShare }: RoomCardProps) {
   );
 }
 
-export type RoomRowProps = {
-  room: RoomSummary;
-  index?: number;
-  onShare?: () => void;
-};
-
-/** Table-view row: a grey tile pill, per the dashboard reference. */
-export function RoomRow({ room, index = 0, onShare }: RoomRowProps) {
-  const navigate = useNavigate();
-  const members = useQuery(api.members.list, { roomId: room.id });
-
-  return (
-    <div
-      className={`sr-rise ${styles.rowWrap}`}
-      style={{ "--rise-delay": `${index * 50}ms` } as CSSProperties}
-    >
-      <button
-        type="button"
-        className={styles.stretch}
-        onClick={() => navigate(`/room/${room.id}`)}
-        aria-label={`Open room ${room.name}`}
-      >
-        <span className="sr-only">
-          {room.name}, {ROLE_LABEL[room.role]}
-        </span>
-      </button>
-      <div className={styles.rowContent} aria-hidden="true">
-        <span className={styles.rowName}>{room.name}</span>
-        <span className={styles.rowPill}>
-          <Pill>{ROLE_LABEL[room.role]}</Pill>
-        </span>
-        <span className={styles.rowMeta}>
-          {members === undefined
-            ? "…"
-            : `${members.length} ${members.length === 1 ? "member" : "members"}`}
-        </span>
-        <span className={styles.edited}>{editedFmt.format(room.updatedAt)}</span>
-      </div>
-      {onShare ? (
-        <button
-          type="button"
-          className={`${styles.actionButton} ${styles.rowShare}`}
-          onClick={onShare}
-          aria-label={`Share ${room.name}`}
-          title="Share"
-        >
-          <Share2 size={16} strokeWidth={1.5} aria-hidden="true" />
-        </button>
-      ) : null}
-      <span className={styles.rowChevronWrap} aria-hidden="true">
-        <ChevronRight size={16} strokeWidth={1.5} className={styles.rowChevron} />
-      </span>
-    </div>
-  );
-}

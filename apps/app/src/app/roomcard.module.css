@@ -175,68 +175,6 @@
   color: var(--on-ink);
 }
 
-.rowWrap {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: var(--sp-3);
-  width: 100%;
-  min-height: var(--target);
-  padding: var(--sp-3) var(--sp-4);
-  background: var(--tile);
-  border-radius: var(--r-3);
-  color: var(--ink);
-  transition: background-color var(--t-fast) var(--ease-out);
-}
-
-.rowWrap:hover {
-  background: var(--fill-3);
-}
-
-.rowContent {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-3);
-  flex: 1;
-  min-width: 0;
-  pointer-events: none;
-}
-
-.rowPill {
-  display: inline-flex;
-  flex: none;
-}
-
-.rowShare {
-  position: relative;
-  z-index: 1;
-}
-
-.rowChevronWrap {
-  display: inline-flex;
-  flex: none;
-  pointer-events: none;
-}
-
-.rowName {
-  flex: 1;
-  min-width: 0;
-  font-weight: var(--fw-ui);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.rowMeta {
-  font-size: var(--fs-sm);
-  color: var(--ink-2);
-  white-space: nowrap;
-}
-
-.rowChevron {
-  color: var(--ink-3);
-  flex: none;
-}
 
 @media (prefers-reduced-motion: reduce) {
   .card:hover,

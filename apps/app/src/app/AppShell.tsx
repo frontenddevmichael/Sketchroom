@@ -3,19 +3,21 @@ import { useMutation, useQuery } from "convex/react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { NavLink, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { api } from "../../../../convex/_generated/api";
-import { Avatar, Button, Logo, Mark, ProposedIcon } from "@sketchroom/ui";
+import { Avatar, Button, Logo, Mark } from "@sketchroom/ui";
 import {
   Archive,
   ChevronDown,
   CreditCard,
+  Download,
   LayoutGrid,
   LogOut,
   PanelLeft,
+  Plus,
   Search,
   Settings,
   Share2,
-  Users,
 } from "lucide-react";
+import { TemplatesModal } from "./TemplatesModal";
 import { applyMotion, applyTheme } from "./theme";
 import styles from "./appshell.module.css";
 
@@ -52,7 +54,35 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { isAuthenticated } = useConvexAuth();
   const profile = useQuery(api.profiles.me);
   const balance = useQuery(api.credits.balance, {});
-  const stats = useQuery(api.rooms.stats, {});
+  const exportData = useQuery(api.settings.exportData, {});
+  const [templatesOpen, setTemplatesOpen] = useState(false);
+  const [templatesInit, setTemplatesInit] = useState<string | undefined>(undefined);
+
+  const openTemplates = (templateId?: string) => {
+    setTemplatesInit(templateId);
+    setTemplatesOpen(true);
+  };
+
+  // Dashboard tiles/buttons ask the shell to open the templates modal.
+  useEffect(() => {
+    const onOpen = (event: Event) => {
+      const detail = (event as CustomEvent<{ templateId?: string }>).detail;
+      openTemplates(detail?.templateId);
+    };
+    window.addEventListener("sr:open-templates", onOpen);
+    return () => window.removeEventListener("sr:open-templates", onOpen);
+  }, []);
+
+  const downloadExport = () => {
+    if (!exportData) return;
+    const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "sketchroom-export.json";
+    link.click();
+    URL.revokeObjectURL(url);
+  };
   const rooms = useQuery(api.rooms.list, {});
   const archivedRooms = useQuery(api.rooms.list, { archived: true });
   const { signOut } = useAuthActions();
@@ -155,7 +185,6 @@ export function AppShell({ children }: { children: ReactNode }) {
   };
 
   const accountName = profile?.name ?? "Your account";
-  const firstName = accountName.split(/[\s@]/)[0] || "there";
   const barStat = (value: number | undefined) => (value === undefined ? "–" : String(value));
 
   const ownedCount = rooms?.filter((room) => room.role === "owner").length;
@@ -355,42 +384,46 @@ export function AppShell({ children }: { children: ReactNode }) {
 
         <div className={styles.content}>
           <header className={styles.bar}>
-            <span className={styles.greeting}>
-              <span className={styles.greetingText}>Hey {firstName}</span>
-            </span>
+            <button
+              type="button"
+              className={styles.creditsPill}
+              onClick={() => navigate("/credits")}
+              aria-label={`Credits balance ${barStat(balance)}. Open credits.`}
+            >
+              <CreditCard size={14} strokeWidth={1.5} aria-hidden="true" />
+              Credits
+              <b className={styles.segValue}>{barStat(balance)}</b>
+            </button>
 
-            <div className={styles.statSegment} role="group" aria-label="Workspace numbers">
-              <span className={styles.segItem}>
-                <LayoutGrid size={14} strokeWidth={1.5} aria-hidden="true" />
-                Rooms
-                <b className={styles.segValue}>{barStat(stats?.rooms)}</b>
-              </span>
-              <span className={styles.segItem}>
-                <Users size={14} strokeWidth={1.5} aria-hidden="true" />
-                People
-                <b className={styles.segValue}>{barStat(stats?.collaborators)}</b>
-              </span>
-              <span className={styles.segItem}>
-                <ProposedIcon size={14} aria-hidden="true" />
-                Proposals
-                <b className={styles.segValue}>{barStat(stats?.proposalsThisMonth)}</b>
-              </span>
-              <button
-                type="button"
-                className={styles.segItemButton}
-                onClick={() => navigate("/credits")}
-                aria-label={`Credits balance ${barStat(balance)}. Open credits.`}
+            <div className={styles.barActions}>
+              <Button
+                variant="secondary"
+                size="sm"
+                icon={<Download size={14} strokeWidth={1.5} aria-hidden="true" />}
+                onClick={downloadExport}
+                disabled={!exportData}
               >
-                <CreditCard size={14} strokeWidth={1.5} aria-hidden="true" />
-                Credits
-                <b className={styles.segValue}>{barStat(balance)}</b>
-              </button>
+                Export
+              </Button>
+              <Button
+                size="sm"
+                icon={<Plus size={14} strokeWidth={1.5} aria-hidden="true" />}
+                onClick={() => openTemplates()}
+              >
+                New room
+              </Button>
             </div>
           </header>
 
           <main className={styles.main}>{children}</main>
         </div>
       </div>
+
+      <TemplatesModal
+        open={templatesOpen}
+        onOpenChange={setTemplatesOpen}
+        initialTemplateId={templatesInit}
+      />
     </div>
   );
 }

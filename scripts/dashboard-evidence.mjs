@@ -140,6 +140,17 @@ async function axeGoto(url, width) {
           { timeout: 8000 },
         )
         .catch(() => {});
+      // Rows mount after queries resolve and animate in afterwards; wait
+      // for a populated, settled set before running axe.
+      await axePage
+        .waitForFunction(
+          () => {
+            const els = [...document.querySelectorAll(".sr-rise")];
+            return els.length > 8 && els.every((el) => getComputedStyle(el).opacity === "1");
+          },
+          { timeout: 15000 },
+        )
+        .catch(() => {});
       // Export buttons enable once exportData resolves; axe reads their
       // disabled state (40% opacity) as a contrast failure mid-load.
       await axePage

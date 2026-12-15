@@ -5,13 +5,12 @@ import { toast } from "sonner";
 import {
   Archive,
   ArrowUpRight,
-  Download,
   Frame,
   LayoutGrid,
   Plus,
   RotateCcw,
   Rows3,
-  Search,
+  Share2,
 } from "lucide-react";
 import {
   Avatar,
@@ -23,12 +22,19 @@ import {
 import { api } from "../../../../convex/_generated/api";
 import type { Id } from "../../../../convex/_generated/dataModel";
 import { AppShell } from "../app/AppShell";
-import { RoomCard, RoomRow, editedLabel, type RoomSummary } from "../app/RoomCard";
+import { RoomCard, editedLabel, type RoomSummary } from "../app/RoomCard";
 import { ShareDialog } from "../app/ShareDialog";
-import { TemplatesModal } from "../app/TemplatesModal";
+import { TEMPLATES } from "../app/templates";
+import { TemplateThumb } from "../app/TemplateThumb";
 import styles from "./dashboard.module.css";
 
-type View = "grid" | "table";
+type View = "grid" | "list";
+
+const updatedFmt = new Intl.DateTimeFormat("en-NG", { month: "short", day: "numeric", year: "numeric" });
+
+function openTemplates(templateId?: string) {
+  window.dispatchEvent(new CustomEvent("sr:open-templates", { detail: { templateId } }));
+}
 
 function EmptyRoomsScene() {
   return (
@@ -97,56 +103,76 @@ function ArchiveScene() {
   );
 }
 
-function RecentRow({ room, index }: { room: RoomSummary; index: number }) {
+function RecentRow({ room, index, onShare }: { room: RoomSummary; index: number; onShare?: () => void }) {
   const navigate = useNavigate();
   const members = useQuery(api.members.list, { roomId: room.id });
   const owner = members?.find((member) => member.role === "owner");
 
   return (
-    <button
-      type="button"
-      className={`sr-rise ${styles.recentRow}`}
+    <div
+      className={`sr-rise ${styles.recentRowWrap}`}
       style={{ "--rise-delay": `${index * 50}ms` } as CSSProperties}
-      onClick={() => navigate(`/room/${room.id}`)}
     >
-      <span className={styles.recentIcon} aria-hidden="true">
-        <Frame size={16} strokeWidth={1.5} />
-      </span>
-      <span className={styles.recentName}>{room.name}</span>
-      <span className={styles.recentOwner}>
-        {owner ? (
-          <>
-            <Avatar name={owner.name} size="sm" src={owner.avatarUrl ?? undefined} />
-            <span className={styles.recentOwnerName}>{owner.name}</span>
-          </>
-        ) : (
-          <span className={styles.recentOwnerName}>…</span>
-        )}
-      </span>
-      <span className={styles.editWhen}>{editedLabel(room.updatedAt)}</span>
-      <span className={styles.rowArrow} aria-hidden="true">
-        <ArrowUpRight size={14} strokeWidth={1.5} />
-      </span>
-    </button>
+      <button
+        type="button"
+        className={styles.stretch}
+        onClick={() => navigate(`/room/${room.id}`)}
+        aria-label={`Open room ${room.name}`}
+      >
+        <span className="sr-only">{room.name}</span>
+      </button>
+      <div className={styles.recentContent} aria-hidden="true">
+        <span className={styles.recentIcon}>
+          <Frame size={16} strokeWidth={1.5} />
+        </span>
+        <span className={styles.recentText}>
+          <span className={styles.recentName}>{room.name}</span>
+          <span className={styles.recentSub}>
+            {owner ? `Modified by ${owner.name}` : editedLabel(room.updatedAt)}
+          </span>
+        </span>
+        <span className={styles.recentOwner}>
+          {owner ? (
+            <>
+              <Avatar name={owner.name} size="sm" src={owner.avatarUrl ?? undefined} />
+              <span className={styles.recentOwnerName}>{owner.name}</span>
+            </>
+          ) : (
+            <span className={styles.recentOwnerName}>…</span>
+          )}
+        </span>
+        <span className={styles.recentDate}>{updatedFmt.format(room.updatedAt)}</span>
+        <span className={styles.rowArrow}>
+          <ArrowUpRight size={14} strokeWidth={1.5} />
+        </span>
+      </div>
+      {onShare ? (
+        <button
+          type="button"
+          className={styles.rowShare}
+          onClick={onShare}
+          aria-label={`Share ${room.name}`}
+          title="Share"
+        >
+          <Share2 size={16} strokeWidth={1.5} aria-hidden="true" />
+        </button>
+      ) : null}
+    </div>
   );
 }
-
-
 
 export function Dashboard() {
   const navigate = useNavigate();
   const location = useLocation();
   const [params] = useSearchParams();
   const queryText = (params.get("q") ?? "").trim().toLowerCase();
-  const [recentQuery, setRecentQuery] = useState("");
 
   const rooms = useQuery(api.rooms.list, {});
   const archivedRooms = useQuery(api.rooms.list, { archived: true });
-  const exportData = useQuery(api.settings.exportData, {});
+  const profile = useQuery(api.profiles.me);
   const setArchived = useMutation(api.rooms.archive);
 
-  const [view, setView] = useState<View>("grid");
-  const [pickerOpen, setPickerOpen] = useState(false);
+  const [view, setView] = useState<View>("list");
   const [shareRoom, setShareRoom] = useState<RoomSummary | null>(null);
 
   const dataReady = rooms !== undefined && archivedRooms !== undefined;
@@ -166,15 +192,6 @@ export function Dashboard() {
   const visibleOwned = byQuery(owned);
   const visibleShared = byQuery(shared);
 
-  const sorted = useMemo(
-    () => [...(rooms ?? [])].sort((a, b) => b.updatedAt - a.updatedAt),
-    [rooms],
-  );
-  const recent = useMemo(() => {
-    const q = recentQuery.trim().toLowerCase();
-    return (q ? sorted.filter((room) => room.name.toLowerCase().includes(q)) : sorted).slice(0, 6);
-  }, [sorted, recentQuery]);
-
   const onArchive = async (roomId: Id<"rooms">, roomName: string, archived: boolean) => {
     try {
       await setArchived({ roomId, archived });
@@ -184,16 +201,9 @@ export function Dashboard() {
     }
   };
 
-  const downloadExport = () => {
-    if (!exportData) return;
-    const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "sketchroom-export.json";
-    link.click();
-    URL.revokeObjectURL(url);
-  };
+  const hour = new Date().getHours();
+  const daypart = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+  const firstName = (profile?.name ?? "").split(/[\s@]/)[0];
 
   const grid = (list: RoomSummary[], section: "owned" | "shared" | "archive") => (
     <div className={styles.grid}>
@@ -229,70 +239,49 @@ export function Dashboard() {
     <AppShell>
       <div className={styles.page}>
         <div className={styles.inner}>
-          <header className={`sr-rise ${styles.headRow}`}>
-            <div>
-              <p className={styles.eyebrow}>/ Workspace</p>
-              <h1 className={styles.title}>Rooms</h1>
-            </div>
-            <div className={styles.headActions}>
-              <Button
-                variant="secondary"
-                icon={<Download size={16} strokeWidth={1.5} aria-hidden="true" />}
-                onClick={downloadExport}
-                disabled={!exportData}
-              >
-                Export
-              </Button>
-              <Button
-                onClick={() => setPickerOpen(true)}
-                icon={<Plus size={16} strokeWidth={1.5} aria-hidden="true" />}
-              >
-                New room
-              </Button>
-            </div>
-          </header>
+          <h1 className={`sr-rise ${styles.greeting}`}>
+            {daypart}
+            {firstName ? `, ${firstName}` : ""}
+          </h1>
 
-          <div className={`sr-rise ${styles.bento}`} style={{ "--rise-delay": "70ms" } as CSSProperties}>
-            <section className={styles.slotRecent} aria-labelledby="recent-title">
-              <Card padding="lg" className={styles.bentoCard}>
-                <div className={styles.cardHead}>
-                  <h2 id="recent-title" className={styles.cardTitle}>
-                    Recent rooms
-                  </h2>
-                  <span className={styles.recentSearch}>
-                    <Search size={14} strokeWidth={1.5} aria-hidden="true" className={styles.recentSearchIcon} />
-                    <label className="sr-only" htmlFor="recent-search">
-                      Filter recent rooms
-                    </label>
-                    <input
-                      id="recent-search"
-                      className={styles.recentInput}
-                      type="search"
-                      placeholder="Search"
-                      value={recentQuery}
-                      onChange={(event) => setRecentQuery(event.target.value)}
-                    />
+          <section
+            className={`sr-rise ${styles.startPanel}`}
+            style={{ "--rise-delay": "70ms" } as CSSProperties}
+            aria-labelledby="start-title"
+          >
+            <div className={styles.startHead}>
+              <h2 id="start-title" className={styles.startTitle}>
+                Start something new
+              </h2>
+              <button type="button" className={styles.startAll} onClick={() => openTemplates()}>
+                All templates
+                <ArrowUpRight size={14} strokeWidth={1.5} aria-hidden="true" />
+              </button>
+            </div>
+            <div className={styles.tileRow}>
+              {TEMPLATES.map((template, index) => (
+                <button
+                  key={template.id}
+                  type="button"
+                  className={`sr-rise ${styles.tile}`}
+                  style={{ "--rise-delay": `${120 + index * 60}ms` } as CSSProperties}
+                  onClick={() => openTemplates(template.id)}
+                  aria-label={`Start from ${template.name}`}
+                >
+                  <span className={styles.tileThumb}>
+                    {template.id === "blank" ? (
+                      <Plus size={28} strokeWidth={1.5} aria-hidden="true" />
+                    ) : (
+                      <TemplateThumb id={template.id} />
+                    )}
                   </span>
-                </div>
-                {rooms === undefined ? (
-                  <p className={styles.recentEmpty} role="status">
-                    Loading rooms…
-                  </p>
-                ) : recent.length === 0 ? (
-                  <p className={styles.recentEmpty} role="status">
-                    {recentQuery.trim() ? "No rooms match that search." : "No rooms yet."}
-                  </p>
-                ) : (
-                  <div className={styles.recentRows}>
-                    {recent.map((room, index) => (
-                      <RecentRow key={room.id} room={room} index={index} />
-                    ))}
-                  </div>
-                )}
-              </Card>
-            </section>
-
-          </div>
+                  <span className={styles.tileLabel}>
+                    {template.id === "blank" ? "Create blank room" : template.name}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </section>
 
           <section
             id="your-rooms"
@@ -302,7 +291,7 @@ export function Dashboard() {
           >
             <div className={styles.sectionHead}>
               <h2 id="rooms-title" className={styles.sectionTitle}>
-                Your rooms
+                Jump back to recents
               </h2>
               <div className={styles.sectionHeadEnd}>
                 <span className={styles.mono}>{rooms === undefined ? "" : `${visibleOwned.length} shown`}</span>
@@ -319,9 +308,9 @@ export function Dashboard() {
                   <button
                     type="button"
                     className={styles.toggleButton}
-                    aria-pressed={view === "table"}
-                    aria-label="Table view"
-                    onClick={() => setView("table")}
+                    aria-pressed={view === "list"}
+                    aria-label="List view"
+                    onClick={() => setView("list")}
                   >
                     <Rows3 size={16} strokeWidth={1.5} aria-hidden="true" />
                   </button>
@@ -353,28 +342,26 @@ export function Dashboard() {
                     help="A room holds one plan: typed blocks, connectors and the spec they compile into."
                     scene={<EmptyRoomsScene />}
                     action={
-                      <Button onClick={() => setPickerOpen(true)} arrow>
+                      <Button onClick={() => openTemplates()} arrow>
                         Create a room
                       </Button>
                     }
                   />
                 )}
               </Card>
-            ) : view === "grid" ? (
-              grid(visibleOwned, "owned")
+            ) : view === "list" ? (
+              <div className={styles.recentRows}>
+                {visibleOwned.map((room, index) => (
+                  <RecentRow
+                    key={room.id}
+                    room={room}
+                    index={index}
+                    onShare={() => setShareRoom(room)}
+                  />
+                ))}
+              </div>
             ) : (
-              <Card padding="md">
-                <div className={styles.rows}>
-                  {visibleOwned.map((room, index) => (
-                    <RoomRow
-                      key={room.id}
-                      room={room}
-                      index={index}
-                      onShare={room.role === "owner" ? () => setShareRoom(room) : undefined}
-                    />
-                  ))}
-                </div>
-              </Card>
+              grid(visibleOwned, "owned")
             )}
           </section>
 
@@ -440,8 +427,6 @@ export function Dashboard() {
           ) : null}
         </div>
       </div>
-
-      <TemplatesModal open={pickerOpen} onOpenChange={setPickerOpen} />
 
       <ShareDialog
         room={shareRoom}

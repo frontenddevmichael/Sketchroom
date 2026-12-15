@@ -16,7 +16,6 @@
 }
 .shell {
   min-height: 100dvh;
-  padding: var(--sp-4);
   background: var(--fill-2);
   color: var(--ink);
 }
@@ -24,27 +23,23 @@
 .frame {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  gap: var(--sp-4);
   align-items: start;
 }
 
 /* --- Sidebar bento card -------------------------------------------------- */
 .sidebar {
   position: sticky;
-  top: var(--sp-4);
+  top: 0;
   width: 16.5rem;
-  /* Same height in both modes (width-only animation), sized to content
-     rather than the full viewport. */
-  height: min(calc(var(--sp-32) * 4 + var(--sp-24)), calc(100dvh - var(--sp-8)));
+  height: 100dvh;
   overflow-y: auto;
   scrollbar-width: none;
   display: flex;
   flex-direction: column;
   gap: var(--sp-4);
-  padding: var(--sp-4);
+  padding: var(--sp-4) var(--sp-3);
   background: var(--paper);
-  border-radius: var(--r-bento);
-  box-shadow: var(--shadow-lift);
+  border-inline-end: var(--stroke-ghost) solid var(--hair);
   transition: width var(--t-panel) var(--ease-out);
 }
 
@@ -431,62 +426,41 @@
   gap: var(--sp-4);
 }
 
-/* Backgroundless nav row: greeting left, stat chips far right. */
+/* Backgroundless nav row: credits pill left, actions right. */
 .bar {
   display: flex;
   align-items: center;
   gap: var(--sp-3);
   flex-wrap: wrap;
-  padding: var(--sp-2) var(--sp-1);
+  padding: var(--sp-3) var(--sp-4) var(--sp-1);
 }
 
-.greeting {
-  display: inline-flex;
-  align-items: center;
-  font-weight: var(--fw-ui);
-  font-size: var(--fs-lead);
-  letter-spacing: var(--track-h);
-  white-space: nowrap;
-  color: var(--ink);
-}
-
-.greetingText {
-  color: inherit;
-}
-
-.statSegment {
-  margin-inline-start: auto;
+.creditsPill {
   display: inline-flex;
   align-items: center;
   gap: var(--sp-2);
-  flex-wrap: wrap;
-}
-
-.segItem,
-.segItemButton {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sp-1);
   min-height: var(--sp-8);
   padding: 0 var(--sp-3);
   background: var(--surface);
   border-radius: var(--r-pill);
   box-shadow: var(--shadow-field);
   font-size: var(--fs-sm);
+  font-weight: var(--fw-ui);
   color: var(--ink-2);
   white-space: nowrap;
   transition: box-shadow var(--t-fast) var(--ease-out);
 }
 
-.segItemButton {
-  font: inherit;
-  font-size: var(--fs-sm);
-  cursor: pointer;
-  border-radius: var(--r-pill);
+.creditsPill:hover {
+  box-shadow: var(--shadow-raise);
 }
 
-.segItemButton:hover {
-  box-shadow: var(--shadow-raise);
+.barActions {
+  margin-inline-start: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
 }
 
 .segValue {
@@ -503,13 +477,8 @@
 }
 
 @media (max-width: 64rem) {
-  .shell {
-    padding: var(--sp-2);
-  }
-
   .frame {
     grid-template-columns: 1fr;
-    gap: var(--sp-2);
   }
 
   .sidebar {
@@ -520,7 +489,8 @@
     flex-direction: row;
     flex-wrap: wrap;
     align-items: center;
-    border-radius: var(--r-card);
+    border-inline-end: 0;
+    border-block-end: var(--stroke-ghost) solid var(--hair);
     padding: var(--sp-3);
   }
 
@@ -566,9 +536,6 @@
     padding: 0;
   }
 
-  .statSegment {
-    display: none;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,32 +1,32 @@
 import { useMutation } from "convex/react";
-import { useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
-import { CreditCard, Frame, Monitor, Smartphone } from "lucide-react";
-import { Button, Dialog, IconTile, Input } from "@sketchroom/ui";
+import { Plus } from "lucide-react";
+import { Button, Dialog, Input } from "@sketchroom/ui";
 import { api } from "../../../../convex/_generated/api";
 import { TEMPLATES, seedTemplate, type PushRecord } from "./templates";
+import { TemplateThumb } from "./TemplateThumb";
 import styles from "./templates.module.css";
-
-const TEMPLATE_ICONS: Record<string, ReactNode> = {
-  blank: <Frame size={20} strokeWidth={1.5} aria-hidden="true" />,
-  "web-app": <Monitor size={20} strokeWidth={1.5} aria-hidden="true" />,
-  saas: <CreditCard size={20} strokeWidth={1.5} aria-hidden="true" />,
-  mobile: <Smartphone size={20} strokeWidth={1.5} aria-hidden="true" />,
-};
 
 export function TemplatesModal({
   open,
   onOpenChange,
+  initialTemplateId,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  initialTemplateId?: string;
 }) {
   const navigate = useNavigate();
   const createRoom = useMutation(api.rooms.create);
   const pushElements = useMutation(api.elements.push);
 
   const [templateId, setTemplateId] = useState("blank");
+
+  useEffect(() => {
+    if (open && initialTemplateId) setTemplateId(initialTemplateId);
+  }, [open, initialTemplateId]);
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -81,20 +81,31 @@ export function TemplatesModal({
       }
     >
       <div className={styles.body}>
-        <div className={styles.grid} role="radiogroup" aria-label="Room template">
+        <div className={styles.list} role="radiogroup" aria-label="Room template">
           {TEMPLATES.map((entry, index) => (
             <button
               key={entry.id}
               type="button"
               role="radio"
               aria-checked={templateId === entry.id}
-              className={`sr-rise ${styles.card}`}
+              className={`sr-rise ${styles.row}`}
               style={{ "--rise-delay": `${index * 60}ms` } as CSSProperties}
               onClick={() => setTemplateId(entry.id)}
             >
-              <IconTile icon={TEMPLATE_ICONS[entry.id]} tone="ink" />
-              <span className={styles.cardName}>{entry.name}</span>
-              <span className={styles.cardBlurb}>{entry.blurb}</span>
+              <span className={styles.thumb} aria-hidden="true">
+                {entry.id === "blank" ? (
+                  <Plus size={22} strokeWidth={1.5} />
+                ) : (
+                  <TemplateThumb id={entry.id} />
+                )}
+              </span>
+              <span className={styles.rowText}>
+                <span className={styles.rowName}>{entry.name}</span>
+                <span className={styles.rowBlurb}>{entry.blurb}</span>
+              </span>
+              <span className={styles.radioDot} aria-hidden="true">
+                <span className={styles.radioFill} />
+              </span>
             </button>
           ))}
         </div>
