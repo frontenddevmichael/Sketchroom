@@ -114,10 +114,70 @@
   justify-content: flex-end;
 }
 
-.profileRow {
+.avatarBlock {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: var(--sp-4);
+}
+
+.avatarActions {
+  display: grid;
+  gap: var(--sp-1);
+  justify-items: start;
+}
+
+.avatarButtons {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+}
+
+.motionBlock {
+  display: grid;
+  gap: var(--sp-2);
+  justify-items: start;
+}
+
+.motionTitle {
+  font-weight: var(--fw-ui);
+  font-size: var(--fs-sm);
+  color: var(--ink-2);
+}
+
+.motionSeg {
+  display: inline-flex;
+  gap: var(--sp-1);
+  padding: var(--sp-1);
+  background: var(--tile);
+  border-radius: var(--r-pill);
+  flex-wrap: wrap;
+}
+
+.motionBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: var(--sp-8);
+  padding: 0 var(--sp-4);
+  border-radius: var(--r-pill);
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-ui);
+  transition:
+    background-color var(--t-fast) var(--ease-out),
+    color var(--t-fast) var(--ease-out),
+    box-shadow var(--t-fast) var(--ease-out);
+}
+
+.motionBtn:hover {
+  color: var(--ink);
+}
+
+.motionBtn[aria-checked="true"] {
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  color: var(--ink);
 }
 
 .profileField {
@@ -238,7 +298,8 @@
     grid-template-columns: 1fr;
   }
 
-  .profileRow {
+  .avatarBlock {
     flex-direction: column;
+    align-items: flex-start;
   }
 }

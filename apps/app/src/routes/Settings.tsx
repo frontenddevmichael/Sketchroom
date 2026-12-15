@@ -1,5 +1,5 @@
 import { useMutation, useQuery } from "convex/react";
-import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { useAuthActions } from "@convex-dev/auth/react";
@@ -7,6 +7,8 @@ import {
   Check,
   Cpu,
   Download,
+  Feather,
+  ImagePlus,
   KeyRound,
   Laptop,
   Mail,
@@ -14,6 +16,7 @@ import {
   Moon,
   Sun,
   User,
+  Wind,
 } from "lucide-react";
 import {
   Avatar,
@@ -28,7 +31,13 @@ import {
 } from "@sketchroom/ui";
 import { api } from "../../../../convex/_generated/api";
 import { AppShell } from "../app/AppShell";
-import { setTheme } from "../app/theme";
+import type { Id } from "../../../../convex/_generated/dataModel";
+import {
+  MOTION_STORAGE_KEY,
+  applyMotion,
+  setTheme,
+  type MotionPref,
+} from "../app/theme";
 import styles from "./settings.module.css";
 
 type ThemeChoice = "system" | "light" | "dark";
@@ -50,6 +59,11 @@ const SECTION_ICONS: Record<SectionId, ReactNode> = {
   ai: <Cpu size={16} strokeWidth={1.5} aria-hidden="true" />,
   data: <Download size={16} strokeWidth={1.5} aria-hidden="true" />,
 };
+
+function storedMotion(): MotionPref {
+  const value = localStorage.getItem(MOTION_STORAGE_KEY);
+  return value === "reduced" || value === "full" ? value : "system";
+}
 
 function storedTheme(): ThemeChoice {
   // URL wins (evidence captures), then storage, then system — mirrors theme.ts.
@@ -77,11 +91,17 @@ export function Settings() {
   const profile = useQuery(api.profiles.me);
   const exportData = useQuery(api.settings.exportData, {});
   const updateProfile = useMutation(api.settings.updateProfile);
+  const generateAvatarUrl = useMutation(api.settings.avatarUploadUrl);
+  const updateAvatar = useMutation(api.settings.updateAvatar);
+  const removeAvatar = useMutation(api.settings.removeAvatar);
   const saveHideAi = useMutation(api.settings.setHideAi);
   const deleteAccount = useMutation(api.settings.deleteAccount);
 
   const [active, setActive] = useState<SectionId>("profile");
   const [theme, setThemeChoice] = useState<ThemeChoice>(storedTheme);
+  const [motion, setMotion] = useState<MotionPref>(storedMotion);
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const avatarInputRef = useRef<HTMLInputElement>(null);
 
   const [name, setName] = useState("");
   const [syncedName, setSyncedName] = useState<string | null>(null);
@@ -153,6 +173,40 @@ export function Settings() {
     }
   };
 
+  const onAvatarFile = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file || uploadingAvatar) return;
+    setUploadingAvatar(true);
+    try {
+      const url = await generateAvatarUrl({});
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": file.type || "application/octet-stream" },
+        body: file,
+      });
+      if (!res.ok) throw new Error("upload failed");
+      const { storageId } = (await res.json()) as { storageId: Id<"_storage"> };
+      await updateAvatar({ storageId });
+      toast("Avatar updated");
+    } catch {
+      toast("That avatar could not be uploaded");
+    } finally {
+      setUploadingAvatar(false);
+    }
+  };
+
+  const onRemoveAvatar = () => {
+    removeAvatar({})
+      .then(() => toast("Avatar removed"))
+      .catch(() => toast("That avatar could not be removed"));
+  };
+
+  const onMotion = (pref: MotionPref) => {
+    setMotion(pref);
+    applyMotion(pref);
+  };
+
   const onHideAi = (next: boolean) => {
     setHideAiDraft(next);
     saveHideAi({ hideAi: next }).catch(() => {
@@ -184,6 +238,12 @@ export function Settings() {
       setDeleting(false);
     }
   };
+
+  const motionChoices: { value: MotionPref; label: string; icon: ReactNode }[] = [
+    { value: "system", label: "System", icon: <Monitor size={16} strokeWidth={1.5} aria-hidden="true" /> },
+    { value: "reduced", label: "Reduced", icon: <Feather size={16} strokeWidth={1.5} aria-hidden="true" /> },
+    { value: "full", label: "Full", icon: <Wind size={16} strokeWidth={1.5} aria-hidden="true" /> },
+  ];
 
   const themeChoices: { value: ThemeChoice; label: string; icon: ReactNode }[] = [
     { value: "system", label: "System", icon: <Monitor size={20} strokeWidth={1.5} aria-hidden="true" /> },
@@ -228,17 +288,44 @@ export function Settings() {
                       title="Profile"
                       help="Your name appears on cursors and proposals."
                     />
-                    <div className={styles.profileRow}>
+                    <div className={styles.avatarBlock}>
                       <Avatar name={profile?.name ?? "You"} src={profile?.avatarUrl ?? undefined} />
-                      <div className={styles.profileField}>
-                        <Input
-                          label="Name"
-                          value={name}
-                          onChange={(event) => setName(event.target.value)}
-                          placeholder="Your name"
-                          autoComplete="name"
-                        />
+                      <div className={styles.avatarActions}>
+                        <div className={styles.avatarButtons}>
+                          <input
+                            ref={avatarInputRef}
+                            type="file"
+                            accept="image/*"
+                            className="sr-only"
+                            aria-label="Upload avatar"
+                            onChange={(event) => void onAvatarFile(event)}
+                          />
+                          <Button
+                            variant="secondary"
+                            size="sm"
+                            loading={uploadingAvatar}
+                            icon={<ImagePlus size={16} strokeWidth={1.5} aria-hidden="true" />}
+                            onClick={() => avatarInputRef.current?.click()}
+                          >
+                            Upload avatar
+                          </Button>
+                          {profile?.avatarUrl ? (
+                            <Button variant="ghost" size="sm" onClick={onRemoveAvatar}>
+                              Remove
+                            </Button>
+                          ) : null}
+                        </div>
+                        <p className={styles.panelHelp}>Shown on cursors and member lists.</p>
                       </div>
+                    </div>
+                    <div className={styles.profileField}>
+                      <Input
+                        label="Name"
+                        value={name}
+                        onChange={(event) => setName(event.target.value)}
+                        placeholder="Your name"
+                        autoComplete="name"
+                      />
                     </div>
                     <div className={styles.row}>
                       <span className={styles.rowText}>
@@ -325,6 +412,29 @@ export function Settings() {
                         ) : null}
                       </button>
                     ))}
+                  </div>
+                  <div className={styles.motionBlock}>
+                    <p className={styles.motionTitle} id="settings-motion-label">
+                      Motion
+                    </p>
+                    <div className={styles.motionSeg} role="radiogroup" aria-labelledby="settings-motion-label">
+                      {motionChoices.map((choice) => (
+                        <button
+                          key={choice.value}
+                          type="button"
+                          role="radio"
+                          aria-checked={motion === choice.value}
+                          className={styles.motionBtn}
+                          onClick={() => onMotion(choice.value)}
+                        >
+                          {choice.icon}
+                          {choice.label}
+                        </button>
+                      ))}
+                    </div>
+                    <p className={styles.panelHelp}>
+                      Reduced removes blur-fade entrances and transitions in this browser.
+                    </p>
                   </div>
                 </Card>
               </section>

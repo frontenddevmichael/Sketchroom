@@ -14,7 +14,7 @@ import {
   Settings,
   Share2,
 } from "lucide-react";
-import { applyTheme } from "./theme";
+import { applyMotion, applyTheme } from "./theme";
 import styles from "./appshell.module.css";
 
 /** One workspace screen: these scroll to sections on the dashboard. */
@@ -30,7 +30,10 @@ const ACCOUNT_LINKS = [
 ] as const;
 
 export function AppShell({ children }: { children: ReactNode }) {
-  useEffect(applyTheme, []);
+  useEffect(() => {
+    applyTheme();
+    applyMotion();
+  }, []);
   const ensureProfile = useMutation(api.profiles.ensure);
   const { isAuthenticated } = useConvexAuth();
   const profile = useQuery(api.profiles.me);
