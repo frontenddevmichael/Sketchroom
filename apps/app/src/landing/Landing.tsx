@@ -1,23 +1,15 @@
-import { ArcsIcon, Button, Logo } from "@sketchroom/ui";
-import { ArrowDown, Bot, Check, FileText, ListChecks, Menu } from "lucide-react";
+import { Button } from "@sketchroom/ui";
+import { ArrowDown, Bot, Check, FileText, ListChecks } from "lucide-react";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { ThemeToggle } from "../app/ThemeToggle";
+import { useNavigate } from "react-router-dom";
 import { applyTheme } from "../app/theme";
 import { DitherField } from "./DitherField";
+import { Nav, START_PATH } from "./Nav/Nav";
 import { PixelField } from "./PixelField";
-import { SheetPlate } from "./SheetPlate";
-import { useLandingMotion, usePointerTilt } from "./useLandingMotion";
+import { Workbench } from "./Workbench/Workbench";
+import { useLandingMotion } from "./useLandingMotion";
 import styles from "./landing.module.css";
 import { Footer } from "./Footer";
-
-const INDEX = [
-  { id: "method", number: "002", label: "Process" },
-  { id: "compiler", number: "003", label: "Compiler" },
-  { id: "commit", number: "004", label: "Commit" },
-  { id: "questions", number: "005", label: "Questions" },
-];
-  
 
 type StepKind = "sketch" | "propose" | "commit" | "compile";
 
@@ -156,106 +148,19 @@ const step = (index: number) => ({ "--i": index }) as CSSProperties;
 export function Landing() {
   const navigate = useNavigate();
   const pageRef = useRef<HTMLElement | null>(null);
-  const plateRef = useRef<HTMLDivElement | null>(null);
-  const [committed, setCommitted] = useState(false);
   const [weight, setWeight] = useState<WeightState>("dashed");
   const [phase, setPhase] = useState<StepKind>("sketch");
-  const [indexOpen, setIndexOpen] = useState(false);
 
   useEffect(applyTheme, []);
   useLandingMotion(pageRef);
-  usePointerTilt(plateRef);
 
-  useEffect(() => {
-    if (!indexOpen) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setIndexOpen(false);
-    };
-    const overflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    window.addEventListener("keydown", onKey);
-    return () => {
-      document.body.style.overflow = overflow;
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [indexOpen]);
-
-  const start = () => navigate("/signin?mode=create&next=%2F");
+  const start = () => navigate(START_PATH);
   const activeNumber = String(Math.max(0, STEPS.findIndex((item) => item.phase === phase)) + 1).padStart(2, "0");
 
   return (
     <main className={styles.page} ref={pageRef}>
       <div className={styles.sheet}>
-        <header className={styles.masthead}>
-          <Link to="/" className={styles.brand} aria-label="Sketchroom home">
-            <Logo variant="wordmark" size="md" />
-          </Link>
-          <nav className={styles.indexNav} aria-label="Sheet index">
-            {INDEX.map((item) => (
-              <a key={item.id} href={`#${item.id}`} className={styles.indexLink}>
-                <span className={styles.indexNum} aria-hidden="true">
-                  {item.number}
-                </span>
-                {item.label}
-              </a>
-            ))}
-          </nav>
-          <div className={styles.mastheadActions}>
-            <ThemeToggle />
-            <Link to="/signin?next=%2F" className={styles.signIn}>
-              Sign in
-            </Link>
-            <span className={styles.mastheadCta}>
-              <Button size="sm" onClick={start}>
-                Start sketching
-              </Button>
-            </span>
-            <button
-              type="button"
-              className={styles.indexButton}
-              aria-label="Sheet index"
-              aria-expanded={indexOpen}
-              aria-controls="landing-index"
-              onClick={() => setIndexOpen(!indexOpen)}
-            >
-              <Menu size={16} strokeWidth={1.5} aria-hidden="true" />
-            </button>
-          </div>
-          <span className={styles.progressRule} aria-hidden="true" />
-        </header>
-
-        {indexOpen ? (
-          <div className={styles.sheetOverlay} id="landing-index">
-            <div className={styles.sheetHead}>
-              <span className={styles.chip}>000 · INDEX</span>
-              <button
-                type="button"
-                className={styles.sheetClose}
-                onClick={() => setIndexOpen(false)}
-              >
-                Close
-              </button>
-            </div>
-            <nav aria-label="Sheet index">
-              <ul className={styles.sheetList}>
-                {INDEX.map((item) => (
-                  <li key={item.id}>
-                    <a href={`#${item.id}`} onClick={() => setIndexOpen(false)}>
-                      <span className={styles.stepNumber}>{item.number}</span>
-                      {item.label}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-            <div className={styles.sheetActions}>
-              <Button onClick={start}>Start sketching</Button>
-              <Link to="/signin?next=%2F" className={styles.sheetSignIn}>
-                Sign in
-              </Link>
-            </div>
-          </div>
-        ) : null}
+        <Nav />
 
         <section className={styles.hero} aria-labelledby="hero-title">
           <PixelField className={styles.field} />
@@ -298,48 +203,8 @@ export function Landing() {
             </div>
           </div>
 
-          <div className={styles.fragments} aria-hidden="true">
-            <div className={styles.fragProposed}>
-              <span className={styles.fragKind}>QUEUE · PROPOSED</span>
-              <span className={styles.fragName}>jobs</span>
-              <span className={styles.fragCost}>2 credits · accept to commit</span>
-            </div>
-            <div className={styles.fragLive}>
-              <ArcsIcon size={18} />
-              <span className={styles.fragLiveText}>AMARA IS HERE</span>
-            </div>
-          </div>
-
-          <div className={styles.liveWrap} data-reveal style={step(2)}>
-            <div className={styles.live} ref={plateRef} data-committed={committed}>
-              <div className={styles.liveBar}>
-                <span>SHEET 001 / PLAN</span>
-                <div className={styles.liveTools}>
-                  <span className={styles.liveState}>
-                    <i className={styles.liveDot} aria-hidden="true" />
-                    LIVE · 2
-                  </span>
-                  <span className={styles.liveZoom}>100%</span>
-                </div>
-              </div>
-              <div className={styles.liveBody}>
-                <SheetPlate committed={committed} />
-              </div>
-              <div className={styles.liveFoot}>
-                <p className={styles.liveNote} aria-live="polite">
-                  {committed
-                    ? "Committed. The queue is solid ink and counts in the spec."
-                    : "Dashed is proposed. Nothing counts until a person commits it."}
-                </p>
-                <Button
-                  size="sm"
-                  variant={committed ? "secondary" : "primary"}
-                  onClick={() => setCommitted(!committed)}
-                >
-                  {committed ? "Reset proposal" : "Commit proposal"}
-                </Button>
-              </div>
-            </div>
+          <div data-reveal style={step(2)}>
+            <Workbench />
           </div>
         </section>
 
