@@ -14,10 +14,10 @@
 .shell {
   position: relative;
   z-index: 1;
-  width: min(68rem, 100%);
+  width: min(60rem, 100%);
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
-  background: color-mix(in srgb, var(--surface) 80%, transparent);
+  background: var(--surface);
   border-radius: var(--r-sheet);
   box-shadow: var(--shadow-sheet-lg);
   overflow: clip;
@@ -26,9 +26,9 @@
 .panel {
   display: flex;
   flex-direction: column;
-  gap: calc(var(--sp-8) * 1.08);
+  gap: calc(var(--sp-6) * 1.08);
   min-width: 0;
-  padding: clamp(var(--sp-6), 4.75vw, calc(var(--sp-12) + var(--sp-1)));
+  padding: clamp(var(--sp-4), 3vw, var(--sp-12));
 }
 
 .top {
@@ -65,7 +65,7 @@
   justify-content: center;
   gap: calc(var(--sp-6) * 1.08);
   width: 100%;
-  max-width: calc(22rem * 1.08);
+  max-width: calc(20rem * 1.08);
   margin-inline: auto;
 }
 
@@ -160,7 +160,7 @@
   }
 
   .shell {
-    min-height: min(44rem, calc(100dvh - var(--sp-12)));
+    min-height: min(38rem, calc(100dvh - var(--sp-12)));
   }
 }
 

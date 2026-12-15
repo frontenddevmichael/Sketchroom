@@ -9,8 +9,8 @@ State of the build after the first session. Nothing here is a claim of completen
   only in commit 19fc7c8). `/` redirects signed-out visitors to `/signin`
   (`routes/Home.tsx`); signed-in members still get the dashboard. There is no
   marketing surface until a new landing is commissioned.
-- `/signin` rebuilt from scratch: a borderless, 80%-opaque glass sheet
-  (`min(68rem, 100%)`, `min(44rem, …)` tall) with large soft shadows floats over
+- `/signin` rebuilt from scratch: a borderless opaque sheet (`--surface`,
+  `min(60rem, 100%)`, `min(38rem, …)` tall) with large soft shadows floats over
   a full-viewport `MicroSlats` ground (React Bits, `ogl` 1.0.11, ported to
   strict TS in `routes/MicroSlats.tsx`): small monochrome square slats coloured
   from theme tokens, pointer stirring and click splashes, one static frame under
