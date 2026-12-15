@@ -2,6 +2,17 @@
 
 State of the build after the first session. Nothing here is a claim of completeness.
 
+## Dashboard de-clutter + premium stat tiles (2026-12)
+
+- Owner-directed: the Credits-spent chart card and the Credits stat card
+  are removed from the dashboard (balance remains in the sidebar card);
+  Recent rooms is now full-width. Stat cards redesigned Apple-style:
+  eyebrow label, squircle icon chip, large light numeral — the giant
+  ghost-icon watermark is gone. Shared/Archive empty states are now
+  borderless illustrated scenes (dashed-to-solid handoff; dashed-lid
+  crate) on the dot-grid ground, no card shadow. Verified live in Chrome
+  (DevTools browser walkthrough) and re-captured evidence; axe clean.
+
 ## One-screen workspace (2026-12)
 
 - Owner direction after finding the dashboard empty vs the `dash.jpg` ref:

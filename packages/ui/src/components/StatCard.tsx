@@ -8,19 +8,24 @@ export type StatCardProps = {
   note?: string;
 };
 
+/**
+ * Premium stat tile: eyebrow label + contained icon chip, large light
+ * numeral, quiet note. The icon sits in a squircle chip (Apple-style)
+ * rather than as a faint full-bleed watermark.
+ */
 export function StatCard({ label, value, icon, note }: StatCardProps) {
   return (
     <div className={styles.card}>
-      <div className={styles.text}>
+      <div className={styles.head}>
         <p className={styles.label}>{label}</p>
-        <p className={styles.value}>{value}</p>
-        {note ? <p className={styles.note}>{note}</p> : null}
+        {icon ? (
+          <span className={styles.chip} aria-hidden="true">
+            {icon}
+          </span>
+        ) : null}
       </div>
-      {icon ? (
-        <span className={styles.ghostIcon} aria-hidden="true">
-          {icon}
-        </span>
-      ) : null}
+      <p className={styles.value}>{value}</p>
+      {note ? <p className={styles.note}>{note}</p> : null}
     </div>
   );
 }

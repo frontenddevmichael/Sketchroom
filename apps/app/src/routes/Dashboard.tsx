@@ -4,7 +4,6 @@ import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import {
   Archive,
-  CreditCard,
   Download,
   Frame,
   LayoutGrid,
@@ -18,7 +17,6 @@ import {
   Avatar,
   Button,
   Card,
-  Chart,
   Dialog,
   EmptyState,
   Input,
@@ -35,42 +33,7 @@ import styles from "./dashboard.module.css";
 
 type View = "grid" | "table";
 
-type LedgerEntry = { delta: number; kind: string; createdAt: number };
-
-const DAY_MS = 86_400_000;
 const updatedFmt = new Intl.DateTimeFormat("en-NG", { month: "short", day: "numeric", year: "numeric" });
-
-/**
- * Net credit spend per day for the last 30 days, from the ledger:
- * reserves spend, refunds pay back. Projection is the trailing 7-day
- * daily average, drawn dashed (proposed) against the solid actual.
- */
-function spendSeries(entries: LedgerEntry[] | undefined, now = Date.now()) {
-  const days = 30;
-  const buckets = new Array<number>(days).fill(0);
-  const start = new Date(now);
-  start.setHours(0, 0, 0, 0);
-  const startMs = start.getTime() - (days - 1) * DAY_MS;
-  let hasSpend = false;
-  for (const entry of entries ?? []) {
-    if (entry.kind !== "reserve" && entry.kind !== "refund") continue;
-    const index = Math.floor((entry.createdAt - startMs) / DAY_MS);
-    if (index < 0 || index >= days) continue;
-    buckets[index] = (buckets[index] ?? 0) - entry.delta;
-    if (entry.kind === "reserve") hasSpend = true;
-  }
-  const clamped = buckets.map((value) => Math.max(0, Math.round(value)));
-  const fmt = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" });
-  const label = (offset: number) => fmt.format(new Date(startMs + offset * DAY_MS));
-  const actual = clamped.map((value, index) => ({ label: label(index), value }));
-  const recent = clamped.slice(-7);
-  const average = Math.round(recent.reduce((sum, value) => sum + value, 0) / Math.max(recent.length, 1));
-  const projected = Array.from({ length: 7 }, (_, index) => ({
-    label: label(days + index),
-    value: average,
-  }));
-  return { actual, projected, hasSpend };
-}
 
 function EmptyRoomsScene() {
   return (
@@ -90,6 +53,51 @@ function EmptyRoomsScene() {
       <rect x="148" y="52" width="64" height="40" rx="6" />
       <path d="M162 72 h36" opacity=".5" />
       <path d="M52 32 a14 14 0 0 1 14 14 M52 22 a24 24 0 0 1 24 24" opacity=".7" />
+    </svg>
+  );
+}
+
+/** A dashed proposal hands off to a solid block, presence arcs above. */
+function SharedScene() {
+  return (
+    <svg
+      viewBox="0 0 240 140"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.25"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <rect x="32" y="54" width="60" height="38" rx="6" strokeDasharray="3 4" opacity=".6" />
+      <path d="M92 73 H118" strokeDasharray="3 4" opacity=".6" />
+      <path d="M118 73 H140" />
+      <circle cx="140" cy="73" r="3" fill="currentColor" stroke="none" />
+      <rect x="144" y="54" width="60" height="38" rx="6" />
+      <path d="M158 73 h32" opacity=".5" />
+      <path d="M212 34 a12 12 0 0 1 12 12 M212 24 a22 22 0 0 1 22 22" opacity=".7" />
+    </svg>
+  );
+}
+
+/** A crate with a dashed lid: kept, not deleted. */
+function ArchiveScene() {
+  return (
+    <svg
+      viewBox="0 0 240 140"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.25"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <circle cx="128" cy="22" r="3" fill="currentColor" stroke="none" />
+      <path d="M64 66 L88 46 H192 L168 66 Z" strokeDasharray="3 4" opacity=".7" />
+      <path d="M168 66 L192 46 V98 L168 118" opacity=".7" />
+      <path d="M64 66 H168 V118 H64 Z" />
+      <path d="M64 92 H168" opacity=".5" />
+      <rect x="96" y="76" width="36" height="24" rx="4" strokeDasharray="3 4" opacity=".65" />
     </svg>
   );
 }
@@ -136,8 +144,6 @@ export function Dashboard() {
   const rooms = useQuery(api.rooms.list, {});
   const archivedRooms = useQuery(api.rooms.list, { archived: true });
   const stats = useQuery(api.rooms.stats, {});
-  const balance = useQuery(api.credits.balance, {});
-  const ledger = useQuery(api.credits.ledger, { limit: 100 });
   const profile = useQuery(api.profiles.me);
   const exportData = useQuery(api.settings.exportData, {});
   const create = useMutation(api.rooms.create);
@@ -158,8 +164,6 @@ export function Dashboard() {
     if (!id) return;
     document.getElementById(id)?.scrollIntoView({ behavior: "auto", block: "start" });
   }, [location.hash, dataReady]);
-
-  const series = useMemo(() => spendSeries(ledger), [ledger]);
 
   const owned = useMemo(() => (rooms ?? []).filter((room) => room.role === "owner"), [rooms]);
   const shared = useMemo(() => (rooms ?? []).filter((room) => room.role !== "owner"), [rooms]);
@@ -297,12 +301,6 @@ export function Dashboard() {
               icon={<Users size={120} strokeWidth={1} aria-hidden="true" />}
             />
             <StatCard
-              label="Credits"
-              value={stat(balance)}
-              note="Used for collaborator actions"
-              icon={<CreditCard size={120} strokeWidth={1} aria-hidden="true" />}
-            />
-            <StatCard
               label="Proposals"
               value={stat(stats?.proposalsThisMonth)}
               note="Started this month"
@@ -310,73 +308,48 @@ export function Dashboard() {
             />
           </section>
 
-          <div className={`sr-rise ${styles.midRow}`} style={{ "--rise-delay": "210ms" } as CSSProperties}>
-            <section aria-labelledby="usage-title">
-              <Card padding="lg" className={styles.chartCard}>
-                <div className={styles.cardHead}>
-                  <h2 id="usage-title" className={styles.cardTitle}>
-                    Credits spent
-                  </h2>
-                  <span className={styles.mono}>Last 30 days</span>
-                </div>
-                {series.hasSpend ? (
-                  <Chart
-                    label="Credits spent over the last 30 days, with a dashed projection at the current rate"
-                    actual={series.actual}
-                    projected={series.projected}
-                    height={180}
+          <section
+            className={`sr-rise ${styles.section}`}
+            style={{ "--rise-delay": "210ms" } as CSSProperties}
+            aria-labelledby="recent-title"
+          >
+            <Card padding="lg">
+              <div className={styles.cardHead}>
+                <h2 id="recent-title" className={styles.cardTitle}>
+                  Recent rooms
+                </h2>
+                <span className={styles.recentSearch}>
+                  <Search size={14} strokeWidth={1.5} aria-hidden="true" className={styles.recentSearchIcon} />
+                  <label className="sr-only" htmlFor="recent-search">
+                    Filter recent rooms
+                  </label>
+                  <input
+                    id="recent-search"
+                    className={styles.recentInput}
+                    type="search"
+                    placeholder="Search"
+                    value={recentQuery}
+                    onChange={(event) => setRecentQuery(event.target.value)}
                   />
-                ) : (
-                  <div className={styles.usageEmpty} role="status">
-                    <ProposedIcon size={40} aria-hidden="true" />
-                    <p className={styles.usageEmptyText}>
-                      Nothing spent yet. Build from prompt, prompt the collaborator or review the
-                      plan, and the cost appears here before each run.
-                    </p>
-                  </div>
-                )}
-              </Card>
-            </section>
-
-            <section aria-labelledby="recent-title">
-              <Card padding="lg" className={styles.chartCard}>
-                <div className={styles.cardHead}>
-                  <h2 id="recent-title" className={styles.cardTitle}>
-                    Recent rooms
-                  </h2>
-                  <span className={styles.recentSearch}>
-                    <Search size={14} strokeWidth={1.5} aria-hidden="true" className={styles.recentSearchIcon} />
-                    <label className="sr-only" htmlFor="recent-search">
-                      Filter recent rooms
-                    </label>
-                    <input
-                      id="recent-search"
-                      className={styles.recentInput}
-                      type="search"
-                      placeholder="Search"
-                      value={recentQuery}
-                      onChange={(event) => setRecentQuery(event.target.value)}
-                    />
-                  </span>
+                </span>
+              </div>
+              {rooms === undefined ? (
+                <p className={styles.recentEmpty} role="status">
+                  Loading rooms…
+                </p>
+              ) : recent.length === 0 ? (
+                <p className={styles.recentEmpty} role="status">
+                  {recentQuery.trim() ? "No rooms match that search." : "No rooms yet."}
+                </p>
+              ) : (
+                <div className={styles.recentRows}>
+                  {recent.map((room, index) => (
+                    <RecentRow key={room.id} room={room} index={index} />
+                  ))}
                 </div>
-                {rooms === undefined ? (
-                  <p className={styles.recentEmpty} role="status">
-                    Loading rooms…
-                  </p>
-                ) : recent.length === 0 ? (
-                  <p className={styles.recentEmpty} role="status">
-                    {recentQuery.trim() ? "No rooms match that search." : "No rooms yet."}
-                  </p>
-                ) : (
-                  <div className={styles.recentRows}>
-                    {recent.map((room, index) => (
-                      <RecentRow key={room.id} room={room} index={index} />
-                    ))}
-                  </div>
-                )}
-              </Card>
-            </section>
-          </div>
+              )}
+            </Card>
+          </section>
 
           <section
             id="your-rooms"
@@ -476,21 +449,20 @@ export function Dashboard() {
                 <span className={styles.mono}>{visibleShared.length} rooms</span>
               </div>
               {visibleShared.length === 0 ? (
-                <Card padding="none">
+                <div className={styles.emptyWrap}>
                   {queryText ? (
                     <EmptyState
                       title={`No shared rooms match "${params.get("q") ?? ""}".`}
                       help="Try a different name, or clear the search."
-                      compact
                     />
                   ) : (
                     <EmptyState
                       title="No rooms shared with you yet."
                       help="Rooms appear here when someone invites you as an editor or a viewer."
-                      compact
+                      scene={<SharedScene />}
                     />
                   )}
-                </Card>
+                </div>
               ) : (
                 grid(visibleShared, "shared")
               )}
@@ -511,13 +483,13 @@ export function Dashboard() {
                 <span className={styles.mono}>{archivedRooms.length} rooms</span>
               </div>
               {archivedRooms.length === 0 ? (
-                <Card padding="none">
+                <div className={styles.emptyWrap}>
                   <EmptyState
                     title="Nothing archived."
                     help="Archive a room to keep it out of your rooms list without deleting its plan."
-                    compact
+                    scene={<ArchiveScene />}
                   />
-                </Card>
+                </div>
               ) : (
                 grid(archivedRooms, "archive")
               )}

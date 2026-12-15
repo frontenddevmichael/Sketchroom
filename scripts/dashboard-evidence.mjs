@@ -131,8 +131,28 @@ async function axeGoto(url, width) {
       await axePage.setViewportSize({ width, height: 900 });
       await axePage.goto(url, { waitUntil: "networkidle", timeout: 30000 });
       // Let queries settle: a still-disabled Export button (opacity .4)
-      // otherwise reads as a contrast failure mid-load.
+      // otherwise reads as a contrast failure mid-load. Also wait out the
+      // sr-rise entrance (up to ~1.1s of staggered blur-fade).
       await axePage.waitForTimeout(1500);
+      await axePage
+        .waitForFunction(
+          () => [...document.querySelectorAll(".sr-rise")].every((el) => getComputedStyle(el).opacity === "1"),
+          { timeout: 8000 },
+        )
+        .catch(() => {});
+      // Export buttons enable once exportData resolves; axe reads their
+      // disabled state (40% opacity) as a contrast failure mid-load.
+      await axePage
+        .waitForFunction(
+          () => {
+            const btn = [...document.querySelectorAll("button")].find(
+              (b) => b.textContent.trim() === "Export",
+            );
+            return !btn || !btn.disabled;
+          },
+          { timeout: 10000 },
+        )
+        .catch(() => {});
       return;
     } catch (error) {
       console.log(`axe goto retry ${attempt} (${url}): ${String(error).split("\n")[0]}`);
