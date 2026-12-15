@@ -209,6 +209,17 @@
   }
 }
 
+/* Stacked portrait (phones/tablets): the photograph backs the whole sheet;
+   the form panel floats over it on its own overlay (see signin.module.css). */
+@media (max-width: 60rem) and (orientation: portrait) {
+  .pane {
+    position: absolute;
+    inset: 0;
+    min-height: 0;
+    border-radius: var(--r-bento);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .photo,
   .artLayer[data-active="true"] .photo {

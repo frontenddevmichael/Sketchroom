@@ -261,6 +261,7 @@ uniform vec2 uFluidTexel;
 uniform float uFluid;
 uniform float uInk;
 uniform float uLean;
+uniform float uIdle;
 out vec4 fragColor;
 
 const float TURN[4] = float[4](0.0, -0.95, 0.78, 1.62);
@@ -321,6 +322,9 @@ void main() {
   span = clamp(span, 0.08, 1.0) * mix(0.1, 1.0, reveal);
   float tint = clamp(max(glint * 1.4, glow * 0.9) + sweep, 0.0, 1.0);
   float lean = clamp(flow.x / 1400.0, -1.0, 1.0) * uLean * reveal;
+  /* Idle gate: near-invisible until a disturbance raises the envelope. */
+  light = clamp(light * uIdle, 0.0, 1.0);
+  tint *= uIdle;
 
   fragColor = vec4(clamp(light, 0.0, 1.0), span, tint, 0.5 + 0.5 * lean);
 }
@@ -573,6 +577,7 @@ export function MicroSlats({
       uFluid: { value: 0 },
       uInk: { value: 1 },
       uLean: { value: 0.5 },
+      uIdle: { value: 1 },
     };
     const fieldMesh = new Mesh(gl, {
       geometry,
@@ -661,6 +666,11 @@ export function MicroSlats({
     let fluidUntil = 0;
     let fluidDirty = false;
     let splashTurn = 0;
+    /* Disturbance envelope: full during the initial stimulus and interaction,
+       easing down to a near-invisible idle ghost afterwards. */
+    const IDLE_LEVEL = 0.06;
+    let reveal = reducedMotion ? IDLE_LEVEL : 1;
+    let disturbUntil = performance.now() + 2200;
     const splats: Splat[] = [];
     const pointer = { x: 0, y: 0, tracked: false };
 
@@ -845,6 +855,9 @@ export function MicroSlats({
       const introLinear = Math.min(introClock, 1);
       const introEase =
         introLinear < 0.5 ? 4 * introLinear * introLinear * introLinear : 1 - Math.pow(-2 * introLinear + 2, 3) / 2;
+      const revealTarget = reducedMotion || s.paused ? IDLE_LEVEL : now < disturbUntil ? 1 : IDLE_LEVEL;
+      reveal += (revealTarget - reveal) * Math.min(1, dt * 4);
+      if (Math.abs(revealTarget - reveal) < 0.002) reveal = revealTarget;
 
       if (fluid && splats.length) {
         const radius = Math.pow(clamp(s.cursorSize, 4, 600) / height, 2) * 0.35;
@@ -907,6 +920,7 @@ export function MicroSlats({
       fieldUniforms.uFluidTexel.value = fluidTexel.value;
       fieldUniforms.uInk.value = clamp(s.cursorStrength, 0, 3);
       fieldUniforms.uLean.value = clamp(s.lean, 0, 1);
+      fieldUniforms.uIdle.value = reveal;
       renderer.render({ scene: fieldMesh, target: fieldTarget });
 
       slatUniforms.uSize.value = [width, height];
@@ -921,7 +935,11 @@ export function MicroSlats({
       slatUniforms.uBackground.value = s.backgroundColor;
       renderer.render({ scene: slatMesh });
 
-      const moving = (!s.paused && !reducedMotion && s.speed !== 0) || introClock < 1;
+      const settling = reveal !== revealTarget;
+      const moving =
+        (!s.paused && !reducedMotion && s.speed !== 0 && reveal > IDLE_LEVEL + 0.01) ||
+        introClock < 1 ||
+        settling;
       if (visible && (moving || fluidActive || fluidDirty)) raf = requestAnimationFrame(frame);
     };
 
@@ -955,6 +973,7 @@ export function MicroSlats({
         pointer.tracked = false;
         return;
       }
+      disturbUntil = performance.now() + 1200;
       if (pointer.tracked && (spot.x !== pointer.x || spot.y !== pointer.y)) {
         queue(spot.u, spot.v, (spot.x - pointer.x) / spot.h, (pointer.y - spot.y) / spot.h, null);
       }
@@ -967,6 +986,7 @@ export function MicroSlats({
       const s = settingsRef.current;
       const spot = locate(e);
       if (!fluid || !s || !s.interactive || reducedMotion || !spot.inside) return;
+      disturbUntil = performance.now() + 2600;
       splashTurn += 2.39996;
       queue(spot.u, spot.v, 0, 0, splashTurn);
     };
