@@ -33,7 +33,7 @@
   --fw-display: 400;  --fw-ui: 500;  --fw-bold: 600;
   --fs-hero: clamp(3rem, 7.5vw, 6rem);      /* marketing, weight 400, tracking -0.04em */
   --fs-h2: clamp(2rem, 4.2vw, 3.5rem);
-  --fs-auth: clamp(1.5rem, 2.2vw, 1.9rem); /* account sheet heading */
+  --fs-auth: clamp(1.25rem, 1.8vw, 1.55rem); /* account sheet heading */
   --fs-h3: 1.5rem; --fs-lead: 1.125rem; --fs-body: .9375rem; --fs-sm: .8125rem; --fs-tag: .6875rem;
   --track-hero: -0.04em; --track-h: -0.025em; --track-eyebrow: .12em; /* eyebrow: mono, uppercase, 11px */
 

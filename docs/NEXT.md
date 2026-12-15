@@ -2,6 +2,41 @@
 
 State of the build after the first session. Nothing here is a claim of completeness.
 
+## Dashboard family rebuild: Rooms, Shared, Archive, Credits, Settings (2026-12)
+
+- Owner rules applied beyond auth/landing (parallel work untouched): shadows
+  over borders on rebuilt primitives (`Card`, `StatCard`, `Button`, `Input`,
+  `Dialog`, `CreditMeter`, `IconTile` gained an ink `tone`), Apple-quiet
+  layout splicing `dash.jpg` (grey sidebar, stat cards, chart + table,
+  upgrade-style balance card) with `dash 2.jpg` (warm ground, light display
+  headings, black icon tiles, grouped nav) into Sketchroom grammar: paper
+  ground, dot-grid room visuals, dashed = proposed/empty, solid = committed.
+  Colour from the refs (pink chart dots, coloured project dots) was dropped.
+- Entrance: `.sr-rise` blur-fade + settle, staggered via `--rise-delay`;
+  `prefers-reduced-motion` collapses to final states (verified frame).
+- `convex/rooms.ts` gained a `stats` query (auth-checked; live rooms,
+  distinct collaborators, proposals this month) with backend tests. The dev
+  deployment was re-pushed (`convex dev --once`) so the function exists.
+  The dashboard chart now derives from `credits.ledger`
+  (reserve spend minus refunds, 7-day-average projection) instead of
+  placeholder copy; Credits shows the real balance + ledger with running
+  balances (latest 100); Settings wires profile name, Hide AI, JSON export
+  and account deletion to `convex/settings.ts`. Shell search is real
+  (`/?q=`, `/` focuses). Shared/Archive query `rooms.list` instead of
+  permanent empty states; Archive restores (owner only).
+- Evidence: `docs/evidence/dashboard-rebuild/` (all five screens
+  375/768/1280/1920 × light/dark + reduced motion) via
+  `scripts/dashboard-evidence.mjs`; axe WCAG 2.2 AA serious/critical = 0 on
+  every route/theme/width checked (`--ink-3` small labels were raised to
+  `--ink-2` to pass contrast).
+- Known gaps: room-card Share action and canvas SVG thumbnails not built
+  (cards use the dashed-to-solid diagram visual); ledger capped at the
+  latest 100 entries for chart + table; Paystack `Buy` stays disabled until
+  keys are wired; Settings Security has no backend (honest status rows);
+  profile email is not exposed by `profiles.me`, so no email field is faked.
+  Decision pending: `motion` (already sanctioned in 02-STACK) vs the current
+  CSS entrance — CSS shipped now at zero dependency cost.
+
 ## Auth rebuild, MicroSlats ground, landing removed (2026-12)
 
 - Landing deleted by owner decision: `apps/app/src/landing`, `AuthBot`, the old
@@ -14,7 +49,7 @@ State of the build after the first session. Nothing here is a claim of completen
   a full-viewport `MicroSlats` ground (React Bits, `ogl` 1.0.11, ported to
   strict TS in `routes/MicroSlats.tsx`): small monochrome square slats coloured
   from theme tokens, pointer stirring and click splashes, one static frame under
-  reduced motion. Left pane (Inter; controls +8%, type at token sizes):
+  reduced motion. Left pane (Inter; controls +8%, type reduced below tokens):
   filled inputs with box-shadow only (subtle idle → ink ring + lift on focus),
   placeholders, trailing password reveal, ink submit, borderless theme disc.
   Right pane: three owner-supplied abstract photographs

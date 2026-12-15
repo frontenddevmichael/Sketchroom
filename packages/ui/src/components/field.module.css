@@ -101,9 +101,9 @@
 
 /* Soft filled field: no border, elevation from a hairline shadow and a fill. */
 .filled {
-  min-height: calc(var(--target) * 1.08);
-  padding-inline: calc(var(--sp-4) * 1.08);
-  font-size: var(--fs-body);
+  min-height: var(--target);
+  padding-inline: var(--sp-4);
+  font-size: calc(var(--fs-body) * 0.9);
   border-color: transparent;
   border-radius: var(--r-3);
   background: var(--fill-2);
@@ -130,7 +130,7 @@
 }
 
 .filled.hasTrailing {
-  padding-inline-end: calc(var(--sp-12) * 1.08);
+  padding-inline-end: var(--sp-12);
 }
 
 .hint {
