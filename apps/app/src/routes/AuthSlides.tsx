@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ArrowLeft, ArrowRight, Pause, Play } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import styles from "./auth-slides.module.css";
 
 /** How long each canvas state stays on the pane before the next fades in. */
@@ -31,20 +31,18 @@ function prefersReducedMotion(): boolean {
 /**
  * The visual pane of the account sheet. Three abstract frames rotate on a
  * timer, each with its own line; frame and line blur-fade together. Auto-play
- * starts off under reduced motion, pauses on hover and when the tab is hidden,
- * and has an explicit play/pause control.
+ * does not start under reduced motion and pauses on hover and when the tab is
+ * hidden. The lines sit directly on the photograph, over a subtle foot shade.
  */
 export function AuthSlides() {
   const [index, setIndex] = useState(0);
-  const [playing, setPlaying] = useState(() => !prefersReducedMotion());
+  const [reducedMotion, setReducedMotion] = useState(() => prefersReducedMotion());
   const [hovered, setHovered] = useState(false);
   const [hidden, setHidden] = useState(() => typeof document !== "undefined" && document.hidden);
 
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const onChange = () => {
-      if (reduced.matches) setPlaying(false);
-    };
+    const onChange = () => setReducedMotion(reduced.matches);
     reduced.addEventListener("change", onChange);
     return () => reduced.removeEventListener("change", onChange);
   }, []);
@@ -56,12 +54,12 @@ export function AuthSlides() {
   }, []);
 
   useEffect(() => {
-    if (!playing || hovered || hidden) return;
+    if (reducedMotion || hovered || hidden) return;
     const timer = window.setTimeout(() => {
       setIndex((current) => (current + 1) % SLIDES.length);
     }, ROTATE_MS);
     return () => window.clearTimeout(timer);
-  }, [index, playing, hovered, hidden]);
+  }, [index, reducedMotion, hovered, hidden]);
 
   const count = SLIDES.length;
   const previous = () => setIndex((current) => (current - 1 + count) % count);
@@ -89,7 +87,7 @@ export function AuthSlides() {
       </div>
       <div className={styles.shade} aria-hidden="true" />
 
-      <div className={styles.glass}>
+      <div className={styles.captionBlock}>
         <div className={styles.captions}>
           {SLIDES.map((slide, i) => (
             <div
@@ -117,18 +115,6 @@ export function AuthSlides() {
           <div className={styles.buttons}>
             <button type="button" className={styles.control} onClick={previous} aria-label="Previous state">
               <ArrowLeft size={18} strokeWidth={1.5} aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              className={styles.control}
-              onClick={() => setPlaying((value) => !value)}
-              aria-label={playing ? "Pause slideshow" : "Play slideshow"}
-            >
-              {playing ? (
-                <Pause size={18} strokeWidth={1.5} aria-hidden="true" />
-              ) : (
-                <Play size={18} strokeWidth={1.5} aria-hidden="true" />
-              )}
             </button>
             <button type="button" className={styles.control} onClick={next} aria-label="Next state">
               <ArrowRight size={18} strokeWidth={1.5} aria-hidden="true" />

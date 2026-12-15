@@ -1,4 +1,4 @@
-/* The visual pane of the account sheet: a framed photograph with a glass caption. */
+/* The visual pane of the account sheet: a framed photograph, captions on a subtle shade. */
 .pane {
   position: relative;
   min-height: 24rem;
@@ -46,7 +46,7 @@
   transform: scale(1.08);
 }
 
-/* Soft foot shadow so the glass card separates from the photograph. */
+/* Subtle foot shade on the photograph itself, so caption ink stays legible. */
 .shade {
   position: absolute;
   inset: 0;
@@ -54,12 +54,12 @@
   pointer-events: none;
   background: linear-gradient(
     to top,
-    color-mix(in srgb, var(--night) 44%, transparent) 0%,
-    transparent 52%
+    color-mix(in srgb, var(--night) 54%, transparent) 0%,
+    transparent 58%
   );
 }
 
-.glass {
+.captionBlock {
   position: absolute;
   z-index: 2;
   inset-inline: calc(var(--sp-4) * 1.08);
@@ -67,12 +67,6 @@
   display: flex;
   flex-direction: column;
   gap: calc(var(--sp-4) * 1.08);
-  padding: calc(var(--sp-6) * 1.08);
-  border-radius: var(--r-bento);
-  background: color-mix(in srgb, var(--night) 56%, transparent);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.35);
-  backdrop-filter: blur(var(--glass-blur)) saturate(1.35);
-  box-shadow: var(--shadow-float);
   color: var(--band-ink);
 }
 
@@ -179,24 +173,16 @@
   outline-color: var(--band-ink);
 }
 
-@media (prefers-reduced-transparency: reduce) {
-  .glass {
-    background: color-mix(in srgb, var(--night) 88%, transparent);
-  }
-}
-
 @media (max-width: 60rem) {
   .pane {
     min-height: 23rem;
     border-radius: 0 0 var(--r-bento) var(--r-bento);
   }
 
-  .glass {
+  .captionBlock {
     inset-inline: calc(var(--sp-3) * 1.08);
     bottom: calc(var(--sp-3) * 1.08);
     gap: calc(var(--sp-3) * 1.08);
-    padding: calc(var(--sp-4) * 1.08);
-    border-radius: var(--r-bento);
   }
 
   .statement {
