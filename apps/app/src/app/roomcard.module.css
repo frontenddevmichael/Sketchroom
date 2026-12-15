@@ -109,7 +109,8 @@
   color: var(--on-ink);
 }
 
-.row {
+.rowWrap {
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--sp-3);
@@ -119,12 +120,36 @@
   background: var(--tile);
   border-radius: var(--r-2);
   color: var(--ink);
-  text-align: start;
   transition: background-color var(--t-fast) var(--ease-out);
 }
 
-.row:hover {
+.rowWrap:hover {
   background: var(--fill-3);
+}
+
+.rowContent {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  flex: 1;
+  min-width: 0;
+  pointer-events: none;
+}
+
+.rowPill {
+  display: inline-flex;
+  flex: none;
+}
+
+.rowShare {
+  position: relative;
+  z-index: 1;
+}
+
+.rowChevronWrap {
+  display: inline-flex;
+  flex: none;
+  pointer-events: none;
 }
 
 .rowName {

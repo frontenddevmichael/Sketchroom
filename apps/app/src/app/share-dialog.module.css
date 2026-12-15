@@ -1,0 +1,137 @@
+.body {
+  display: grid;
+  gap: var(--sp-6);
+}
+
+.section {
+  display: grid;
+  gap: var(--sp-3);
+}
+
+.sectionTitle {
+  font-family: var(--font-mono);
+  font-size: var(--fs-tag);
+  letter-spacing: var(--track-eyebrow);
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.inviteForm {
+  display: flex;
+  gap: var(--sp-2);
+  align-items: flex-start;
+}
+
+.emailField {
+  flex: 1;
+  min-width: 0;
+}
+
+.roleField {
+  width: 8.5rem;
+  flex: none;
+}
+
+.inviteActions {
+  display: flex;
+}
+
+.linkRow {
+  display: flex;
+  gap: var(--sp-2);
+  align-items: flex-end;
+}
+
+.linkField {
+  flex: 1;
+  min-width: 0;
+}
+
+.rows {
+  display: grid;
+  gap: var(--sp-2);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-height: var(--target);
+  padding: var(--sp-2) var(--sp-3);
+  background: var(--fill-2);
+  border-radius: var(--r-3);
+}
+
+.rowIcon {
+  color: var(--ink-2);
+  flex: none;
+}
+
+.rowText {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+}
+
+.rowTitle {
+  font-weight: var(--fw-ui);
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rowSub {
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.roleSelect {
+  width: 8.5rem;
+  flex: none;
+}
+
+.iconButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--sp-8);
+  height: var(--sp-8);
+  flex: none;
+  border-radius: var(--r-pill);
+  background: var(--tile);
+  color: var(--ink-2);
+  transition:
+    background-color var(--t-fast) var(--ease-out),
+    color var(--t-fast) var(--ease-out);
+}
+
+.iconButton:hover {
+  background: var(--ink);
+  color: var(--on-ink);
+}
+
+.confirmGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  flex: none;
+}
+
+.loading {
+  display: grid;
+  gap: var(--sp-3);
+}
+
+@media (max-width: 30rem) {
+  .inviteForm {
+    flex-direction: column;
+  }
+
+  .roleField {
+    width: 100%;
+  }
+}

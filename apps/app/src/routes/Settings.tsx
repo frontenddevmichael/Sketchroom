@@ -9,6 +9,7 @@ import {
   Download,
   KeyRound,
   Laptop,
+  Mail,
   Monitor,
   Moon,
   Sun,
@@ -193,6 +194,18 @@ export function Settings() {
                           autoComplete="name"
                         />
                       </div>
+                    </div>
+                    <div className={styles.row}>
+                      <span className={styles.rowText}>
+                        <Mail size={16} strokeWidth={1.5} aria-hidden="true" className={styles.rowIcon} />
+                        <span>
+                          <span className={styles.rowTitle}>Email</span>
+                          <span className={styles.rowSub}>
+                            {profile?.email ?? "No email on this account"}
+                          </span>
+                        </span>
+                      </span>
+                      <Tag>From sign-in</Tag>
                     </div>
                     <div className={styles.panelActions}>
                       <Button

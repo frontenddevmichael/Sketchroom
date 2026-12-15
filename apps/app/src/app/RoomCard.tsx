@@ -2,7 +2,7 @@ import { useQuery } from "convex/react";
 import type { CSSProperties, ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { AvatarStack, Pill, Skeleton } from "@sketchroom/ui";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, Share2 } from "lucide-react";
 import { api } from "../../../../convex/_generated/api";
 import type { Id } from "../../../../convex/_generated/dataModel";
 import styles from "./roomcard.module.css";
@@ -57,9 +57,11 @@ export type RoomCardProps = {
   index?: number;
   /** Secondary footer action (archive / restore), owner-gated by the parent. */
   action?: { label: string; icon: ReactNode; onClick: () => void };
+  /** Opens the share dialog; rendered only for owners by the parent. */
+  onShare?: () => void;
 };
 
-export function RoomCard({ room, index = 0, action }: RoomCardProps) {
+export function RoomCard({ room, index = 0, action, onShare }: RoomCardProps) {
   const navigate = useNavigate();
   const members = useQuery(api.members.list, { roomId: room.id });
 
@@ -96,6 +98,17 @@ export function RoomCard({ room, index = 0, action }: RoomCardProps) {
             </>
           )}
           <span className={styles.edited}>{editedLabel(room.updatedAt)}</span>
+          {onShare ? (
+            <button
+              type="button"
+              className={styles.actionButton}
+              onClick={onShare}
+              aria-label={`Share ${room.name}`}
+              title="Share"
+            >
+              <Share2 size={16} strokeWidth={1.5} aria-hidden="true" />
+            </button>
+          ) : null}
           {action ? (
             <button
               type="button"
@@ -116,27 +129,55 @@ export function RoomCard({ room, index = 0, action }: RoomCardProps) {
 export type RoomRowProps = {
   room: RoomSummary;
   index?: number;
+  onShare?: () => void;
 };
 
 /** Table-view row: a grey tile pill, per the dashboard reference. */
-export function RoomRow({ room, index = 0 }: RoomRowProps) {
+export function RoomRow({ room, index = 0, onShare }: RoomRowProps) {
   const navigate = useNavigate();
   const members = useQuery(api.members.list, { roomId: room.id });
 
   return (
-    <button
-      type="button"
-      className={`sr-rise ${styles.row}`}
+    <div
+      className={`sr-rise ${styles.rowWrap}`}
       style={{ "--rise-delay": `${index * 50}ms` } as CSSProperties}
-      onClick={() => navigate(`/room/${room.id}`)}
     >
-      <span className={styles.rowName}>{room.name}</span>
-      <Pill>{ROLE_LABEL[room.role]}</Pill>
-      <span className={styles.rowMeta}>
-        {members === undefined ? "…" : `${members.length} ${members.length === 1 ? "member" : "members"}`}
+      <button
+        type="button"
+        className={styles.stretch}
+        onClick={() => navigate(`/room/${room.id}`)}
+        aria-label={`Open room ${room.name}`}
+      >
+        <span className="sr-only">
+          {room.name}, {ROLE_LABEL[room.role]}
+        </span>
+      </button>
+      <div className={styles.rowContent} aria-hidden="true">
+        <span className={styles.rowName}>{room.name}</span>
+        <span className={styles.rowPill}>
+          <Pill>{ROLE_LABEL[room.role]}</Pill>
+        </span>
+        <span className={styles.rowMeta}>
+          {members === undefined
+            ? "…"
+            : `${members.length} ${members.length === 1 ? "member" : "members"}`}
+        </span>
+        <span className={styles.edited}>{editedLabel(room.updatedAt)}</span>
+      </div>
+      {onShare ? (
+        <button
+          type="button"
+          className={`${styles.actionButton} ${styles.rowShare}`}
+          onClick={onShare}
+          aria-label={`Share ${room.name}`}
+          title="Share"
+        >
+          <Share2 size={16} strokeWidth={1.5} aria-hidden="true" />
+        </button>
+      ) : null}
+      <span className={styles.rowChevronWrap} aria-hidden="true">
+        <ChevronRight size={16} strokeWidth={1.5} className={styles.rowChevron} />
       </span>
-      <span className={styles.edited}>{editedLabel(room.updatedAt)}</span>
-      <ChevronRight size={16} strokeWidth={1.5} aria-hidden="true" className={styles.rowChevron} />
-    </button>
+    </div>
   );
 }

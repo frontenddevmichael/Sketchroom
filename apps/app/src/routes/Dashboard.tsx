@@ -16,7 +16,8 @@ import {
 } from "@sketchroom/ui";
 import { api } from "../../../../convex/_generated/api";
 import { AppShell } from "../app/AppShell";
-import { RoomCard, RoomRow } from "../app/RoomCard";
+import { RoomCard, RoomRow, type RoomSummary } from "../app/RoomCard";
+import { ShareDialog } from "../app/ShareDialog";
 import styles from "./dashboard.module.css";
 
 type View = "grid" | "table";
@@ -93,6 +94,7 @@ export function Dashboard() {
 
   const [view, setView] = useState<View>("grid");
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [shareRoom, setShareRoom] = useState<RoomSummary | null>(null);
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -285,6 +287,7 @@ export function Dashboard() {
                     key={room.id}
                     room={room}
                     index={index}
+                    onShare={room.role === "owner" ? () => setShareRoom(room) : undefined}
                     action={
                       room.role === "owner"
                         ? {
@@ -301,7 +304,12 @@ export function Dashboard() {
               <Card padding="md">
                 <div className={styles.rows}>
                   {visible.map((room, index) => (
-                    <RoomRow key={room.id} room={room} index={index} />
+                    <RoomRow
+                      key={room.id}
+                      room={room}
+                      index={index}
+                      onShare={room.role === "owner" ? () => setShareRoom(room) : undefined}
+                    />
                   ))}
                 </div>
               </Card>
@@ -336,6 +344,13 @@ export function Dashboard() {
           }}
         />
       </Dialog>
+
+      <ShareDialog
+        room={shareRoom}
+        onOpenChange={(open) => {
+          if (!open) setShareRoom(null);
+        }}
+      />
     </AppShell>
   );
 }

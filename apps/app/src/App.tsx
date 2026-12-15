@@ -5,6 +5,7 @@ import { Toaster } from "@sketchroom/ui";
 import { Collection } from "./routes/Collection";
 import { Credits } from "./routes/Credits";
 import { Home } from "./routes/Home";
+import { InviteAccept } from "./routes/InviteAccept";
 import { Kit } from "./routes/Kit";
 import { NotFound } from "./routes/NotFound";
 import { Settings } from "./routes/Settings";
@@ -52,6 +53,7 @@ export function App() {
           }
         />
         <Route path="/signin" element={<SignIn />} />
+        <Route path="/invite/:token" element={<InviteAccept />} />
         <Route path="/dev/kit" element={<Kit />} />
         <Route
           path="/room/:roomId"

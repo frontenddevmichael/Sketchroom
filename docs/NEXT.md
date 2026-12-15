@@ -2,6 +2,27 @@
 
 State of the build after the first session. Nothing here is a claim of completeness.
 
+## Share dialog + invite accept (2026-12)
+
+- Owner room cards/rows now carry a Share action (`app/ShareDialog.tsx`):
+  create invite link (role select, optional email label, clipboard copy with
+  a visible-link fallback), pending invites with revoke, member roles and
+  two-step remove — wired to `invites.create/list/revoke`,
+  `members.setRole/remove`. `/invite/:token` (`routes/InviteAccept.tsx`)
+  renders room, inviter, role and expiry from a new public
+  `invites.preview` query (token-as-capability; invalid/used/expired are
+  plain states), sign-in/create return via `next`, join lands in the room.
+  `profiles.me` now also returns `email` (Settings shows it read-only).
+- Proven end to end in `scripts/share-evidence.mjs`: owner creates a link,
+  a signed-out visitor sees the sheet, a brand-new account joins through it
+  and the room appears in Shared. Frames in
+  `docs/evidence/dashboard-rebuild/` (`share-*`, `invite-*`,
+  `shared-after-join-*`); axe clean on dialog + accept states.
+- Gotcha found: a long-running `vite dev` can serve a stale `App.tsx`
+  transform after route edits (new route 404s). Use a fresh port after
+  routing changes; the 5174 server from the auth session is affected.
+- Still open: email delivery of invites (needs Resend), canvas thumbnails.
+
 ## Dashboard family rebuild: Rooms, Shared, Archive, Credits, Settings (2026-12)
 
 - Owner rules applied beyond auth/landing (parallel work untouched): shadows
