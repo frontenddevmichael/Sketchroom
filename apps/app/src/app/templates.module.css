@@ -1,0 +1,50 @@
+.body {
+  display: grid;
+  gap: var(--sp-4);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-3);
+}
+
+.card {
+  display: grid;
+  gap: var(--sp-2);
+  justify-items: start;
+  align-content: start;
+  padding: var(--sp-4);
+  background: var(--surface);
+  border-radius: var(--r-3);
+  box-shadow: var(--shadow-card);
+  color: var(--ink);
+  text-align: start;
+  transition: box-shadow var(--t-panel) var(--ease-out);
+}
+
+.card:hover {
+  box-shadow: var(--shadow-lift);
+}
+
+.card[aria-checked="true"] {
+  box-shadow: 0 0 0 var(--stroke) var(--ink), var(--shadow-card);
+}
+
+.cardName {
+  font-weight: var(--fw-ui);
+  font-size: var(--fs-body);
+  letter-spacing: var(--track-h);
+}
+
+.cardBlurb {
+  font-size: var(--fs-sm);
+  color: var(--ink-2);
+  line-height: 1.45;
+}
+
+@media (max-width: 30rem) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -17,9 +17,7 @@ import {
   Avatar,
   Button,
   Card,
-  Dialog,
   EmptyState,
-  Input,
   ProposedIcon,
   SkeletonCard,
   StatCard,
@@ -29,6 +27,7 @@ import type { Id } from "../../../../convex/_generated/dataModel";
 import { AppShell } from "../app/AppShell";
 import { RoomCard, RoomRow, type RoomSummary } from "../app/RoomCard";
 import { ShareDialog } from "../app/ShareDialog";
+import { TemplatesModal } from "../app/TemplatesModal";
 import styles from "./dashboard.module.css";
 
 type View = "grid" | "table";
@@ -146,14 +145,11 @@ export function Dashboard() {
   const stats = useQuery(api.rooms.stats, {});
   const profile = useQuery(api.profiles.me);
   const exportData = useQuery(api.settings.exportData, {});
-  const create = useMutation(api.rooms.create);
   const setArchived = useMutation(api.rooms.archive);
 
   const [view, setView] = useState<View>("grid");
   const [pickerOpen, setPickerOpen] = useState(false);
   const [shareRoom, setShareRoom] = useState<RoomSummary | null>(null);
-  const [name, setName] = useState("");
-  const [busy, setBusy] = useState(false);
 
   const dataReady = rooms !== undefined && archivedRooms !== undefined;
 
@@ -177,22 +173,6 @@ export function Dashboard() {
     const q = recentQuery.trim().toLowerCase();
     return (q ? all.filter((room) => room.name.toLowerCase().includes(q)) : all).slice(0, 5);
   }, [rooms, recentQuery]);
-
-  const createRoom = async () => {
-    const trimmed = name.trim();
-    if (trimmed.length === 0 || busy) return;
-    setBusy(true);
-    try {
-      const id = await create({ name: trimmed });
-      setName("");
-      setPickerOpen(false);
-      navigate(`/room/${id}`);
-    } catch {
-      toast("That room could not be created");
-    } finally {
-      setBusy(false);
-    }
-  };
 
   const onArchive = async (roomId: Id<"rooms">, roomName: string, archived: boolean) => {
     try {
@@ -498,32 +478,7 @@ export function Dashboard() {
         </div>
       </div>
 
-      <Dialog
-        open={pickerOpen}
-        onOpenChange={setPickerOpen}
-        title="New room"
-        description="Name it after the plan it holds. The canvas opens empty and saves as you draw."
-        footer={
-          <>
-            <Button variant="secondary" onClick={() => setPickerOpen(false)}>
-              Cancel
-            </Button>
-            <Button onClick={() => void createRoom()} disabled={busy || name.trim().length === 0}>
-              Create room
-            </Button>
-          </>
-        }
-      >
-        <Input
-          label="Room name"
-          placeholder="Web app architecture"
-          value={name}
-          onChange={(event) => setName(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key === "Enter") void createRoom();
-          }}
-        />
-      </Dialog>
+      <TemplatesModal open={pickerOpen} onOpenChange={setPickerOpen} />
 
       <ShareDialog
         room={shareRoom}

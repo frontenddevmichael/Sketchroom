@@ -2,6 +2,21 @@
 
 State of the build after the first session. Nothing here is a claim of completeness.
 
+## Settings customizations + templates modal (2026-12)
+
+- Settings gains real customization: avatar upload/remove
+  (`settings.avatarUploadUrl` → Convex storage → `updateAvatar`, CSP
+  `img-src` extended to `*.convex.cloud` after evidence caught blocked
+  avatars) and a Motion preference (System/Reduced/Full; `sr-motion`,
+  `resolveMotion` + tests, `:root[data-motion="reduced"]` zeroes duration
+  tokens). No density/accent controls: the monochrome token system is locked.
+- "New room" now opens a templates modal (Blank / Web app architecture /
+  SaaS with billing / Mobile app + API). Starters seed committed typed
+  blocks + bound connectors via the room's own `blockSkeleton` /
+  `connectorSkeleton` builders, lazy-imported so Excalidraw stays out of
+  the dashboard bundle. Proven end to end (`scripts/templates-evidence.mjs`):
+  the SaaS room opens populated and editable; axe clean on modal + Settings.
+
 ## Dashboard de-clutter + premium stat tiles (2026-12)
 
 - Owner-directed: the Credits-spent chart card and the Credits stat card
