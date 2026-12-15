@@ -2,27 +2,40 @@
 
 State of the build after the first session. Nothing here is a claim of completeness.
 
-## Landing at the public root
+## Auth rebuild, MicroSlats ground, landing removed (2026-12)
 
-- The marketing sheet is back, inside the product app: `apps/app/src/landing`
-  renders at `/` for a visitor without a session, and `/` still renders the
-  dashboard for a signed-in member (`routes/Home.tsx`). This replaces the deleted
-  `apps/site`; there is still no separate site package.
-- The page follows docs/03 4.1: sticky masthead with a page-progress rule,
-  numbered index, three line H1, `PixelField` ink behind the hero, a real block
-  plate with a working `Commit proposal` control and pointer tilt, a pinned
-  three-stage method whose SVG figure moves sketch → propose → commit, one
-  inverted compiler band with a line-by-line code reveal, stacking commit-weight
-  cards, the price ledger from `config/pricing.ts`, numbered questions, a
-  stretching dashed closing rule and a title-block footer.
-- Motion is one scroll director (`useLandingMotion`, one rAF loop, CSS vars and
-  data attributes) with blur/translate reveals, parallax, the pinned method, the
-  card stack and a slow state tape. No animation library, no scroll hijacking;
-  reduced motion keeps only final states. Evidence in
-  `docs/evidence/landing/`.
-- Known gaps: legal pages and SEO (canonical, sitemap, robots, JSON-LD) still
-  need the domain; prices remain provisional; the WebGL storyline from the old
-  site is not rebuilt — the ink field and the static plate replace it.
+- Landing deleted by owner decision: `apps/app/src/landing`, `AuthBot`, the old
+  nav/workbench evidence and `@dicebear/*` are gone (the last landing WIP exists
+  only in commit 19fc7c8). `/` redirects signed-out visitors to `/signin`
+  (`routes/Home.tsx`); signed-in members still get the dashboard. There is no
+  marketing surface until a new landing is commissioned.
+- `/signin` rebuilt from scratch: a borderless, 80%-opaque glass sheet
+  (`min(68rem, 100%)`, `min(44rem, …)` tall) with large soft shadows floats over
+  a full-viewport `MicroSlats` ground (React Bits, `ogl` 1.0.11, ported to
+  strict TS in `routes/MicroSlats.tsx`): small monochrome square slats coloured
+  from theme tokens, pointer stirring and click splashes, one static frame under
+  reduced motion. When the sheet clears the top-left corner, idle slats form the
+  locked cube mark (`public/auth/mark.svg` alpha mask); it fades while the
+  pointer moves and returns ~1.2s after idle. Left pane (Inter, +8% scale):
+  filled inputs with box-shadow only (subtle idle → ink ring + lift on focus),
+  placeholders, trailing password reveal, ink submit, borderless theme disc.
+  Right pane: three owner-supplied abstract photographs
+  (`public/auth/proposed.webp`, `committed.webp`, `presence.webp`) cycling every
+  6s with blur-faded captions in a glass card, segment meter and circular
+  controls; pauses on hover, tab hide and the pause control; reduced motion
+  starts paused. The photo pane is flush to the sheet's top/right/bottom edges;
+  the old eyebrow/counter row is gone. Evidence:
+  `docs/evidence/auth-rebuild/` (375/768/1280/1920, light + dark, create, error,
+  slides, focus, reduced motion checked); axe clean in both themes.
+- Tokens added: `--fs-auth`, `--fw-bold`, `--font-auth`, `--shadow-field`,
+  `--shadow-field-active`; `Input` gained `variant="filled"` and a `trailing`
+  slot. `ogl` and `@fontsource-variable/inter` are recorded in
+  `docs/DEPENDENCIES.md`; the deleted landing helpers (`PixelField`,
+  `DitherField`, `SheetPlate`) and section 5 of docs/03 are retired, and
+  `docs/03-UI-SPEC.md` 4.1/4.2 describe the current state.
+- Known gaps: `/privacy` and `/terms` routes still do not exist although the
+  auth legal line names them; `/credits` is auth-gated; no landing to rebuild
+  against yet.
 
 ## Canvas properties, custom cursor and the companion
 

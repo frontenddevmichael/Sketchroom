@@ -1,26 +1,15 @@
 import { useAuthActions, useConvexAuth } from "@convex-dev/auth/react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { Button, Input, Logo } from "@sketchroom/ui";
-import { TriangleAlert } from "lucide-react";
+import { Eye, EyeOff, TriangleAlert } from "lucide-react";
 import { applyTheme } from "../app/theme";
 import { ThemeToggle } from "../app/ThemeToggle";
-import { AuthBot, type AuthMood } from "./AuthBot";
+import { AuthBackdrop } from "./AuthBackdrop";
+import { AuthSlides } from "./AuthSlides";
 import styles from "./signin.module.css";
 
 type Mode = "sign-in" | "create";
-type Field = "none" | "name" | "email" | "password";
-
-/** The stage caption: the companion's current state, said out loud. */
-const MOOD_LABELS: Record<AuthMood, string> = {
-  idle: "Idle",
-  listening: "Listening",
-  writing: "Writing",
-  working: "Working",
-  curious: "Curious",
-  confused: "Try again",
-  sleeping: "Looking away",
-};
 
 /** Only same-origin paths come back from `next`; anything else lands in Rooms. */
 function safeNext(raw: string | null): string {
@@ -42,11 +31,13 @@ export function SignIn() {
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
-  const [field, setField] = useState<Field>("none");
-  const [hover, setHover] = useState(false);
-  const [poke, setPoke] = useState(0);
+
+  useEffect(() => {
+    setError(null);
+  }, [mode]);
 
   const href = (target: Mode) => {
     const query = new URLSearchParams({ mode: target });
@@ -54,25 +45,12 @@ export function SignIn() {
     return `/signin?${query.toString()}`;
   };
 
-  /** What the avatar is doing: the form's state, not our own guesses. */
-  const mood = useMemo<AuthMood>(() => {
-    if (pending) return "working";
-    if (error) return "confused";
-    if (field === "password") return "sleeping";
-    if (field === "email" || field === "name") {
-      return email.length > 0 || name.length > 0 ? "writing" : "listening";
-    }
-    if (hover) return "curious";
-    return "idle";
-  }, [pending, error, field, hover, email, name]);
-
   if (!isLoading && isAuthenticated) return <Navigate to={next} replace />;
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
     setError(null);
     setPending(true);
-    setPoke((value) => value + 1);
     try {
       await signIn("password", {
         email: email.trim(),
@@ -97,117 +75,102 @@ export function SignIn() {
 
   return (
     <main className={styles.page}>
-      <div className={styles.sheet}>
-        <section className={styles.stage} aria-label="Sketchroom companion">
-          <div className={styles.stageRow} aria-hidden="true">
-            <span>Companion / 001</span>
-            <span>Sheet</span>
-          </div>
-          <div className={styles.stageBot}>
-            <AuthBot
-              mood={mood}
-              poke={poke}
-              label="Sketchroom companion"
-              lookAtForm={field === "name" || field === "email"}
-            />
-          </div>
-          <div className={styles.stageRow} aria-hidden="true">
-            <span>{MOOD_LABELS[mood]}</span>
-            <span>Poke to spin</span>
-          </div>
-        </section>
-
+      <AuthBackdrop />
+      <div className={styles.shell} data-auth-shell>
         <section className={styles.panel} aria-labelledby="auth-title">
-          <div className={styles.panelTop}>
+          <header className={styles.top}>
             <Link to="/" className={styles.brand} aria-label="Sketchroom home">
               <Logo variant="wordmark" size="md" />
             </Link>
-            <div className={styles.panelTopRight}>
-              <ThemeToggle />
-              <Link to={href(mode === "create" ? "sign-in" : "create")} className={styles.topLink}>
-                {mode === "create" ? "Log in" : "Create account"}
-              </Link>
-            </div>
-          </div>
+            <ThemeToggle className={styles.theme} />
+          </header>
 
-          <div className={styles.head}>
-            <h1 id="auth-title" className={styles.title}>
-              {mode === "create" ? "Create an account" : "Log in"}
-            </h1>
-            <p className={styles.lead}>
-              {mode === "create"
-                ? "Enter your details below to create your account"
-                : "Enter your email below to open your rooms"}
+          <div className={styles.body}>
+            <div className={styles.head}>
+              <h1 id="auth-title" className={styles.title}>
+                {mode === "create" ? "Create an account" : "Welcome back"}
+              </h1>
+            </div>
+
+            <form className={styles.form} onSubmit={submit} noValidate>
+              {mode === "create" ? (
+                <Input
+                  label="Name"
+                  variant="filled"
+                  autoComplete="name"
+                  placeholder="Your name"
+                  value={name}
+                  onChange={(event) => {
+                    setName(event.target.value);
+                    setError(null);
+                  }}
+                />
+              ) : null}
+              <Input
+                label="Email"
+                variant="filled"
+                type="email"
+                inputMode="email"
+                autoComplete="email"
+                placeholder="you@studio.com"
+                value={email}
+                onChange={(event) => {
+                  setEmail(event.target.value);
+                  setError(null);
+                }}
+                required
+              />
+              <Input
+                label="Password"
+                variant="filled"
+                type={showPassword ? "text" : "password"}
+                autoComplete={mode === "create" ? "new-password" : "current-password"}
+                placeholder="Your password"
+                hint={mode === "create" ? "At least eight characters." : undefined}
+                value={password}
+                onChange={(event) => {
+                  setPassword(event.target.value);
+                  setError(null);
+                }}
+                required
+                trailing={
+                  <button
+                    type="button"
+                    className={styles.reveal}
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    onClick={() => setShowPassword((value) => !value)}
+                  >
+                    {showPassword ? (
+                      <EyeOff size={16} strokeWidth={1.5} aria-hidden="true" />
+                    ) : (
+                      <Eye size={16} strokeWidth={1.5} aria-hidden="true" />
+                    )}
+                  </button>
+                }
+              />
+              {error ? (
+                <p className={styles.status} role="alert">
+                  <TriangleAlert size={16} strokeWidth={1.5} aria-hidden="true" />
+                  <span>{error}</span>
+                </p>
+              ) : null}
+              <Button type="submit" size="lg" className={styles.submit} loading={pending}>
+                {mode === "create" ? "Create account" : "Log in"}
+              </Button>
+            </form>
+
+            <p className={styles.switch}>
+              {mode === "create" ? "Already have an account?" : "New to Sketchroom?"}{" "}
+              <Link to={href(mode === "create" ? "sign-in" : "create")}>
+                {mode === "create" ? "Log in" : "Create an account"}
+              </Link>
             </p>
           </div>
 
-          <form className={styles.form} onSubmit={submit} noValidate>
-            {mode === "create" ? (
-              <Input
-                label="Name"
-                autoComplete="name"
-                placeholder="Ada Okonkwo"
-                value={name}
-                onFocus={() => setField("name")}
-                onBlur={() => setField("none")}
-                onChange={(event) => {
-                  setName(event.target.value);
-                  setError(null);
-                }}
-              />
-            ) : null}
-            <Input
-              label="Email"
-              type="email"
-              inputMode="email"
-              autoComplete="email"
-              placeholder="you@studio.com"
-              value={email}
-              onFocus={() => setField("email")}
-              onBlur={() => setField("none")}
-              onChange={(event) => {
-                setEmail(event.target.value);
-                setError(null);
-              }}
-              required
-            />
-            <Input
-              label="Password"
-              type="password"
-              autoComplete={mode === "create" ? "new-password" : "current-password"}
-              hint={mode === "create" ? "At least eight characters." : undefined}
-              value={password}
-              onFocus={() => setField("password")}
-              onBlur={() => setField("none")}
-              onChange={(event) => {
-                setPassword(event.target.value);
-                setError(null);
-              }}
-              required
-            />
-            {error ? (
-              <p className={styles.status} role="alert">
-                <TriangleAlert size={16} strokeWidth={1.5} aria-hidden="true" />
-                <span>{error}</span>
-              </p>
-            ) : null}
-            <Button
-              type="submit"
-              className={styles.submit}
-              loading={pending}
-              onMouseEnter={() => setHover(true)}
-              onMouseLeave={() => setHover(false)}
-              onFocus={() => setHover(true)}
-              onBlur={() => setHover(false)}
-            >
-              {mode === "create" ? "Sign up with email" : "Sign in with email"}
-            </Button>
-          </form>
-
-          <p className={styles.legal}>
-            By continuing you agree to the Terms and the Privacy notice.
-          </p>
+          <p className={styles.legal}>By continuing you agree to the Terms and the Privacy notice.</p>
         </section>
+
+        <AuthSlides />
       </div>
     </main>
   );

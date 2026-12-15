@@ -11,6 +11,29 @@
   color: var(--ink-2);
 }
 
+.controlWrap {
+  position: relative;
+  display: flex;
+}
+
+.controlWrap > .control {
+  flex: 1;
+  min-width: 0;
+}
+
+.hasTrailing {
+  padding-inline-end: var(--sp-12);
+}
+
+.trailing {
+  position: absolute;
+  inset-inline-end: var(--sp-1);
+  top: 50%;
+  translate: 0 -50%;
+  display: flex;
+  align-items: center;
+}
+
 .control {
   width: 100%;
   min-height: var(--control-h);
@@ -73,6 +96,40 @@
 
 .invalid {
   border-color: var(--danger);
+}
+
+/* Soft filled field: no border, elevation from a hairline shadow and a fill. */
+.filled {
+  min-height: calc(var(--target) * 1.08);
+  padding-inline: calc(var(--sp-4) * 1.08);
+  font-size: calc(var(--fs-body) * 1.08);
+  border-color: transparent;
+  border-radius: var(--r-3);
+  background: var(--fill-2);
+  box-shadow: var(--shadow-field);
+}
+
+.filled:hover {
+  border-color: transparent;
+  background: var(--fill-1);
+  box-shadow: var(--shadow-raise);
+}
+
+.filled:focus-visible {
+  background: var(--surface);
+  box-shadow: var(--shadow-field-active);
+}
+
+.filled.invalid {
+  box-shadow: 0 0 0 var(--stroke-ghost) var(--danger), var(--shadow-field);
+}
+
+.filled.invalid:focus-visible {
+  box-shadow: 0 0 0 var(--stroke) var(--danger), var(--shadow-field-active);
+}
+
+.filled.hasTrailing {
+  padding-inline-end: calc(var(--sp-12) * 1.08);
 }
 
 .hint {

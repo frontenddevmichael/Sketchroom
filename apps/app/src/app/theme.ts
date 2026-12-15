@@ -2,7 +2,7 @@
  * Theme preference shared by every surface: URL override for evidence runs,
  * then the stored choice, then light. Light is the product default; the OS
  * preference is deliberately not consulted, so a visitor always gets the same
- * sheet on first paint. The landing exposes the toggle.
+ * sheet on first paint. Account and app chrome expose the toggle.
  */
 export type Theme = "light" | "dark";
 

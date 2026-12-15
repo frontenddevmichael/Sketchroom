@@ -10,14 +10,13 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@dicebear/core": "9.4.3",
-    "@dicebear/open-peeps": "9.4.3",
     "@excalidraw/excalidraw": "0.18.0",
     "@sketchroom/spec": "workspace:*",
     "@sketchroom/tokens": "workspace:*",
     "@sketchroom/ui": "workspace:*",
     "convex": "1.51.0",
     "lucide-react": "0.553.0",
+    "ogl": "1.0.11",
     "react": "19.2.0",
     "react-dom": "19.2.0",
     "react-router-dom": "7.9.5",

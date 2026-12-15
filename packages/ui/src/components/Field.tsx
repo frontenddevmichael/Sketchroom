@@ -1,5 +1,5 @@
 import { useId } from "react";
-import type { InputHTMLAttributes, SelectHTMLAttributes, TextareaHTMLAttributes } from "react";
+import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from "react";
 import styles from "./field.module.css";
 
 type Base = {
@@ -9,9 +9,25 @@ type Base = {
   hideLabel?: boolean;
 };
 
-export type InputProps = Base & InputHTMLAttributes<HTMLInputElement>;
+export type InputProps = Base &
+  InputHTMLAttributes<HTMLInputElement> & {
+    /** Adornment flush with the control's end edge, e.g. a visibility toggle. */
+    trailing?: ReactNode;
+    /** `filled` drops the border for the soft shadowed fields of the account sheet. */
+    variant?: "outlined" | "filled";
+  };
 
-export function Input({ label, hint, error, hideLabel = false, className, id, ...rest }: InputProps) {
+export function Input({
+  label,
+  hint,
+  error,
+  hideLabel = false,
+  trailing,
+  variant = "outlined",
+  className,
+  id,
+  ...rest
+}: InputProps) {
   const generated = useId();
   const inputId = id ?? generated;
   const describedBy = error ? `${inputId}-error` : hint ? `${inputId}-hint` : undefined;
@@ -21,13 +37,24 @@ export function Input({ label, hint, error, hideLabel = false, className, id, ..
       <label htmlFor={inputId} className={hideLabel ? "sr-only" : styles.label}>
         {label}
       </label>
-      <input
-        {...rest}
-        id={inputId}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={describedBy}
-        className={[styles.control, error ? styles.invalid : "", className].filter(Boolean).join(" ")}
-      />
+      <div className={styles.controlWrap}>
+        <input
+          {...rest}
+          id={inputId}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={describedBy}
+          className={[
+            styles.control,
+            variant === "filled" ? styles.filled : "",
+            error ? styles.invalid : "",
+            trailing ? styles.hasTrailing : "",
+            className,
+          ]
+            .filter(Boolean)
+            .join(" ")}
+        />
+        {trailing ? <span className={styles.trailing}>{trailing}</span> : null}
+      </div>
       {error ? (
         <p id={`${inputId}-error`} className={styles.error}>
           <ErrorIcon />

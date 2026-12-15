@@ -1,0 +1,213 @@
+/* The visual pane of the account sheet: a framed photograph with a glass caption. */
+.pane {
+  position: relative;
+  min-height: 24rem;
+  border-radius: 0 var(--r-sheet) var(--r-sheet) 0;
+  background: var(--band);
+  overflow: clip;
+  isolation: isolate;
+}
+
+.artStack {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.artLayer {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  filter: blur(var(--blur-in));
+  transform: scale(1.03);
+  transition:
+    opacity var(--t-reveal) var(--ease-out),
+    filter var(--t-reveal) var(--ease-out),
+    transform var(--t-reveal) var(--ease-out);
+}
+
+.artLayer[data-active="true"] {
+  opacity: 1;
+  filter: blur(0);
+  transform: none;
+}
+
+.photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 42%;
+  transform: scale(1.02);
+  transition: transform 8s linear;
+  user-select: none;
+}
+
+.artLayer[data-active="true"] .photo {
+  transform: scale(1.08);
+}
+
+/* Soft foot shadow so the glass card separates from the photograph. */
+.shade {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--night) 44%, transparent) 0%,
+    transparent 52%
+  );
+}
+
+.glass {
+  position: absolute;
+  z-index: 2;
+  inset-inline: calc(var(--sp-4) * 1.08);
+  bottom: calc(var(--sp-4) * 1.08);
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--sp-4) * 1.08);
+  padding: calc(var(--sp-6) * 1.08);
+  border-radius: var(--r-bento);
+  background: color-mix(in srgb, var(--night) 56%, transparent);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.35);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.35);
+  box-shadow: var(--shadow-float);
+  color: var(--band-ink);
+}
+
+.captions {
+  display: grid;
+}
+
+.caption {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--sp-2) * 1.08);
+  opacity: 0;
+  filter: blur(var(--blur-in-soft));
+  transform: translateY(var(--sp-2));
+  transition:
+    opacity var(--t-reveal) var(--ease-out),
+    filter var(--t-reveal) var(--ease-out),
+    transform var(--t-reveal) var(--ease-out);
+  pointer-events: none;
+}
+
+.caption[data-active="true"] {
+  opacity: 1;
+  filter: blur(0);
+  transform: none;
+  pointer-events: auto;
+}
+
+.statement {
+  max-width: 30ch;
+  font-size: clamp(calc(var(--fs-lead) * 1.08), 1.62vw, calc(var(--fs-h3) * 1.08));
+  font-weight: var(--fw-ui);
+  line-height: 1.28;
+  letter-spacing: var(--track-h);
+  color: var(--band-ink);
+  text-wrap: balance;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--sp-4) * 1.08);
+}
+
+.meter {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+}
+
+.segment {
+  width: calc(var(--sp-6) * 1.08);
+  height: var(--stroke-ghost);
+  border-radius: var(--r-pill);
+  background: var(--band-ink);
+  opacity: .3;
+  transition:
+    opacity var(--t-fast) var(--ease-out),
+    height var(--t-fast) var(--ease-out);
+}
+
+.segment[data-active="true"] {
+  height: var(--sp-1);
+  opacity: 1;
+}
+
+.segment[data-past="true"] {
+  opacity: .6;
+}
+
+.buttons {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--sp-2) * 1.08);
+}
+
+.control {
+  display: grid;
+  place-items: center;
+  width: calc(var(--target) * 1.08);
+  height: calc(var(--target) * 1.08);
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--band-ink) 14%, transparent);
+  box-shadow: var(--shadow-raise);
+  color: var(--band-ink);
+  transition:
+    background-color var(--t-fast) var(--ease-out),
+    color var(--t-fast) var(--ease-out),
+    transform var(--t-fast) var(--ease-out);
+}
+
+.control:hover {
+  background: var(--band-ink);
+  color: var(--band);
+}
+
+.control:active {
+  transform: scale(0.96);
+}
+
+.control:focus-visible {
+  outline-color: var(--band-ink);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass {
+    background: color-mix(in srgb, var(--night) 88%, transparent);
+  }
+}
+
+@media (max-width: 60rem) {
+  .pane {
+    min-height: 23rem;
+    border-radius: 0 0 var(--r-bento) var(--r-bento);
+  }
+
+  .glass {
+    inset-inline: calc(var(--sp-3) * 1.08);
+    bottom: calc(var(--sp-3) * 1.08);
+    gap: calc(var(--sp-3) * 1.08);
+    padding: calc(var(--sp-4) * 1.08);
+    border-radius: var(--r-bento);
+  }
+
+  .statement {
+    max-width: 34ch;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photo,
+  .artLayer[data-active="true"] .photo {
+    transform: none;
+    transition: none;
+  }
+}

@@ -1,11 +1,11 @@
 import { useConvexAuth } from "@convex-dev/auth/react";
-import { Landing } from "../landing/Landing";
+import { Navigate } from "react-router-dom";
 import { Dashboard } from "./Dashboard";
 import styles from "./home.module.css";
 
 /**
- * The root is two surfaces. A visitor sees the marketing sheet; a session sees
- * the dashboard that the sheet's account actions lead into.
+ * The root is two surfaces. A session sees the dashboard; a signed-out visitor
+ * is sent to the account sheet (the landing is being rebuilt and will return here).
  */
 export function Home() {
   const { isLoading, isAuthenticated } = useConvexAuth();
@@ -18,5 +18,5 @@ export function Home() {
     );
   }
 
-  return isAuthenticated ? <Dashboard /> : <Landing />;
+  return isAuthenticated ? <Dashboard /> : <Navigate to="/signin" replace />;
 }

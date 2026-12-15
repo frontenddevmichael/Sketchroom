@@ -2,8 +2,7 @@ import { execSync } from "node:child_process";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 
-/* The short commit this bundle was built from. The landing footer prints it as
-   the drawing's revision, so the plate states a real fact instead of a label. */
+/* The short commit this bundle was built from, exposed as a build-time fact. */
 function buildRevision() {
   try {
     return execSync("git rev-parse --short HEAD", {
