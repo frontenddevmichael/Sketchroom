@@ -14,9 +14,7 @@ State of the build after the first session. Nothing here is a claim of completen
   a full-viewport `MicroSlats` ground (React Bits, `ogl` 1.0.11, ported to
   strict TS in `routes/MicroSlats.tsx`): small monochrome square slats coloured
   from theme tokens, pointer stirring and click splashes, one static frame under
-  reduced motion. When the sheet clears the top-left corner, idle slats form the
-  locked cube mark (`public/auth/mark.svg` alpha mask); it fades while the
-  pointer moves and returns ~1.2s after idle. Left pane (Inter, +8% scale):
+  reduced motion. Left pane (Inter; controls +8%, type at token sizes):
   filled inputs with box-shadow only (subtle idle → ink ring + lift on focus),
   placeholders, trailing password reveal, ink submit, borderless theme disc.
   Right pane: three owner-supplied abstract photographs

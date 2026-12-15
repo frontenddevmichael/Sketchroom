@@ -104,7 +104,7 @@
 
 .statement {
   max-width: 30ch;
-  font-size: clamp(calc(var(--fs-lead) * 1.08), 1.62vw, calc(var(--fs-h3) * 1.08));
+  font-size: clamp(var(--fs-lead), 1.35vw, var(--fs-h3));
   font-weight: var(--fw-ui);
   line-height: 1.28;
   letter-spacing: var(--track-h);

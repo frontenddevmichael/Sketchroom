@@ -89,7 +89,7 @@
 }
 
 .form label {
-  font-size: calc(var(--fs-sm) * 1.08);
+  font-size: var(--fs-sm);
 }
 
 .form input::placeholder {
@@ -101,7 +101,7 @@
   display: flex;
   align-items: flex-start;
   gap: calc(var(--sp-2) * 1.08);
-  font-size: calc(var(--fs-sm) * 1.08);
+  font-size: var(--fs-sm);
   line-height: 1.45;
   color: var(--danger);
 }
@@ -136,7 +136,7 @@
 }
 
 .switch {
-  font-size: calc(var(--fs-sm) * 1.08);
+  font-size: var(--fs-sm);
   color: var(--ink-2);
   text-align: center;
 }
@@ -147,7 +147,7 @@
 }
 
 .legal {
-  font-size: calc(var(--fs-tag) * 1.08);
+  font-size: var(--fs-tag);
   line-height: 1.5;
   color: var(--ink-2);
   text-align: center;

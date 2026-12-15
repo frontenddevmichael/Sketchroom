@@ -261,9 +261,6 @@ uniform vec2 uFluidTexel;
 uniform float uFluid;
 uniform float uInk;
 uniform float uLean;
-uniform sampler2D tLogo;
-uniform vec4 uLogoRect;
-uniform float uLogo;
 out vec4 fragColor;
 
 const float TURN[4] = float[4](0.0, -0.95, 0.78, 1.62);
@@ -324,18 +321,6 @@ void main() {
   span = clamp(span, 0.08, 1.0) * mix(0.1, 1.0, reveal);
   float tint = clamp(max(glint * 1.4, glow * 0.9) + sweep, 0.0, 1.0);
   float lean = clamp(flow.x / 1400.0, -1.0, 1.0) * uLean * reveal;
-
-  float logo = 0.0;
-  if (uLogo > 0.001) {
-    vec2 luv = (center - uLogoRect.xy) / uLogoRect.zw;
-    if (luv.x > 0.0 && luv.x < 1.0 && luv.y > 0.0 && luv.y < 1.0) {
-      float mask = texture(tLogo, vec2(luv.x, 1.0 - luv.y)).a;
-      logo = smoothstep(0.32, 0.62, mask) * uLogo;
-    }
-  }
-  light = max(light, logo);
-  tint = max(tint, logo);
-  span = mix(span, 1.0, logo);
 
   fragColor = vec4(clamp(light, 0.0, 1.0), span, tint, 0.5 + 0.5 * lean);
 }
@@ -414,13 +399,6 @@ export interface MicroSlatsProps {
   intro?: boolean;
   introDuration?: number;
   paused?: boolean;
-  /** Alpha mask of the idle mark drawn across the slats (top-left, CSS px). */
-  logo?: string;
-  logoWidth?: number;
-  logoInset?: number;
-  logoAspect?: number;
-  logoMinWidth?: number;
-  logoVisible?: boolean;
   className?: string;
   style?: CSSProperties;
 }
@@ -489,24 +467,12 @@ export function MicroSlats({
   intro = true,
   introDuration = 1.5,
   paused = false,
-  logo,
-  logoWidth = 300,
-  logoInset = 20,
-  logoAspect = 1,
-  logoMinWidth = 640,
-  logoVisible = true,
   className = "",
   style,
 }: MicroSlatsProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const settingsRef = useRef<SlatSettings | null>(null);
   const wakeRef = useRef<(() => void) | null>(null);
-  const logoVisibleRef = useRef(logoVisible);
-
-  useEffect(() => {
-    logoVisibleRef.current = logoVisible;
-    wakeRef.current?.();
-  }, [logoVisible]);
 
   const base = SWELL_PRESETS[preset] ?? SWELL_PRESETS.swell;
   const pick = (value: number | undefined, key: keyof PresetValues) => (value == null ? base[key] : value);
@@ -607,9 +573,6 @@ export function MicroSlats({
       uFluid: { value: 0 },
       uInk: { value: 1 },
       uLean: { value: 0.5 },
-      tLogo: { value: blank },
-      uLogoRect: { value: [0, 0, 0, 0] },
-      uLogo: { value: 0 },
     };
     const fieldMesh = new Mesh(gl, {
       geometry,
@@ -698,40 +661,8 @@ export function MicroSlats({
     let fluidUntil = 0;
     let fluidDirty = false;
     let splashTurn = 0;
-    let logoTexture: Texture | null = null;
-    let logoReady = false;
-    let logoAlpha = 1;
-    let logoFadeUntil = 0;
     const splats: Splat[] = [];
     const pointer = { x: 0, y: 0, tracked: false };
-
-    if (logo) {
-      const image = new Image();
-      image.decoding = "async";
-      image.onload = () => {
-        if (!alive) return;
-        const rasterH = 120;
-        const rasterW = Math.max(1, Math.round(rasterH * logoAspect));
-        const mask = document.createElement("canvas");
-        mask.width = rasterW;
-        mask.height = rasterH;
-        const ctx = mask.getContext("2d");
-        if (!ctx) return;
-        ctx.clearRect(0, 0, rasterW, rasterH);
-        ctx.drawImage(image, 0, 0, rasterW, rasterH);
-        logoTexture = new Texture(gl, {
-          image: mask,
-          generateMipmaps: false,
-          minFilter: gl.LINEAR,
-          magFilter: gl.LINEAR,
-          flipY: true,
-        });
-        fieldUniforms.tLogo.value = logoTexture;
-        logoReady = true;
-        start();
-      };
-      image.src = logo;
-    }
 
     const run = (mesh: Mesh, target?: RenderTarget) => renderer.render({ scene: mesh, target, clear: false });
 
@@ -976,16 +907,6 @@ export function MicroSlats({
       fieldUniforms.uFluidTexel.value = fluidTexel.value;
       fieldUniforms.uInk.value = clamp(s.cursorStrength, 0, 3);
       fieldUniforms.uLean.value = clamp(s.lean, 0, 1);
-      const showLogo = logoReady && logoVisibleRef.current && width >= logoMinWidth;
-      const logoTarget = now < logoFadeUntil ? 0 : 1;
-      logoAlpha += (logoTarget - logoAlpha) * Math.min(1, dt * 5);
-      fieldUniforms.uLogoRect.value = [
-        logoInset,
-        logoInset,
-        logoWidth,
-        logoWidth / Math.max(logoAspect, 0.01),
-      ];
-      fieldUniforms.uLogo.value = showLogo ? logoAlpha : 0;
       renderer.render({ scene: fieldMesh, target: fieldTarget });
 
       slatUniforms.uSize.value = [width, height];
@@ -1034,7 +955,6 @@ export function MicroSlats({
         pointer.tracked = false;
         return;
       }
-      logoFadeUntil = performance.now() + 1400;
       if (pointer.tracked && (spot.x !== pointer.x || spot.y !== pointer.y)) {
         queue(spot.u, spot.v, (spot.x - pointer.x) / spot.h, (pointer.y - spot.y) / spot.h, null);
       }
@@ -1047,7 +967,6 @@ export function MicroSlats({
       const s = settingsRef.current;
       const spot = locate(e);
       if (!fluid || !s || !s.interactive || reducedMotion || !spot.inside) return;
-      logoFadeUntil = performance.now() + 1400;
       splashTurn += 2.39996;
       queue(spot.u, spot.v, 0, 0, splashTurn);
     };
@@ -1100,7 +1019,6 @@ export function MicroSlats({
       document.removeEventListener("visibilitychange", onVisibility);
       motionQuery?.removeEventListener("change", onMotionChange);
       wakeRef.current = null;
-      if (logoTexture) gl.deleteTexture(logoTexture.texture);
       disposeFluid();
       dispose(fieldTarget);
       gl.getExtension("WEBGL_lose_context")?.loseContext();

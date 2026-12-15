@@ -76,7 +76,7 @@ export function SignIn() {
   return (
     <main className={styles.page}>
       <AuthBackdrop />
-      <div className={styles.shell} data-auth-shell>
+      <div className={styles.shell}>
         <section className={styles.panel} aria-labelledby="auth-title">
           <header className={styles.top}>
             <Link to="/" className={styles.brand} aria-label="Sketchroom home">

@@ -38,14 +38,13 @@
   width: 100%;
   min-height: var(--control-h);
   padding: var(--sp-2) var(--sp-3);
-  background: var(--surface);
-  border: var(--stroke-ghost) solid var(--hair-strong);
-  border-radius: var(--r-1);
-  box-shadow: var(--shadow-sheet);
+  background: var(--fill-2);
+  border: var(--stroke-ghost) solid transparent;
+  border-radius: var(--r-2);
+  box-shadow: var(--shadow-field);
   color: var(--ink);
   font-size: var(--fs-body);
   transition:
-    border-color var(--t-fast) var(--ease-out),
     box-shadow var(--t-fast) var(--ease-out),
     background-color var(--t-fast) var(--ease-out);
 }
@@ -55,16 +54,18 @@
 }
 
 .control:hover {
-  border-color: var(--ink-2);
+  background: var(--fill-1);
+  box-shadow: var(--shadow-raise);
 }
 
 .control:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 var(--stroke) var(--ink);
+  background: var(--surface);
+  box-shadow: var(--shadow-field-active);
 }
 
 .invalid:focus-visible {
-  box-shadow: 0 0 0 var(--stroke) var(--danger);
+  box-shadow: 0 0 0 var(--stroke) var(--danger), var(--shadow-field-active);
 }
 
 .textarea {
@@ -95,14 +96,14 @@
 }
 
 .invalid {
-  border-color: var(--danger);
+  box-shadow: 0 0 0 var(--stroke-ghost) var(--danger), var(--shadow-field);
 }
 
 /* Soft filled field: no border, elevation from a hairline shadow and a fill. */
 .filled {
   min-height: calc(var(--target) * 1.08);
   padding-inline: calc(var(--sp-4) * 1.08);
-  font-size: calc(var(--fs-body) * 1.08);
+  font-size: var(--fs-body);
   border-color: transparent;
   border-radius: var(--r-3);
   background: var(--fill-2);
