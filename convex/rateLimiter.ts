@@ -12,4 +12,5 @@ export const rateLimiter = new RateLimiter(components.rateLimiter, {
   comments: { kind: "fixed window", rate: 30, period: MINUTE },
   snapshotCreate: { kind: "token bucket", rate: 10, period: HOUR, capacity: 10 },
   aiRun: { kind: "fixed window", rate: 6, period: MINUTE },
+  avatarUpload: { kind: "fixed window", rate: 30, period: HOUR },
 });

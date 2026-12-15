@@ -19,6 +19,38 @@ export const updateProfile = mutation({
   },
 });
 
+/** One-time upload URL for a profile avatar; the client POSTs the file, then calls updateAvatar. */
+export const avatarUploadUrl = mutation({
+  args: {},
+  handler: async (ctx) => {
+    const user = await requireUser(ctx);
+    await rateLimiter.limit(ctx, "avatarUpload", { key: user.userId, throws: true });
+    return await ctx.storage.generateUploadUrl();
+  },
+});
+
+export const updateAvatar = mutation({
+  args: { storageId: v.id("_storage") },
+  handler: async (ctx, { storageId }) => {
+    const user = await requireUser(ctx);
+    const url = await ctx.storage.getUrl(storageId);
+    if (!url) fail("INVALID", "That image could not be used.");
+    const profileId = await ensureProfile(ctx, user);
+    await ctx.db.patch(profileId, { avatarUrl: url });
+    return null;
+  },
+});
+
+export const removeAvatar = mutation({
+  args: {},
+  handler: async (ctx) => {
+    const user = await requireUser(ctx);
+    const profileId = await ensureProfile(ctx, user);
+    await ctx.db.patch(profileId, { avatarUrl: undefined });
+    return null;
+  },
+});
+
 export const setHideAi = mutation({
   args: { hideAi: v.boolean() },
   handler: async (ctx, { hideAi }) => {

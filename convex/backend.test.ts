@@ -410,6 +410,25 @@ describe("settings", () => {
     expect(profile?.hideAi).toBe(true);
   });
 
+  it("sets and removes an avatar through storage", async () => {
+    const t = setup();
+    const ownerTest = t.withIdentity(owner);
+    await ownerTest.mutation(api.profiles.ensure, {});
+
+    const uploadUrl = await ownerTest.mutation(api.settings.avatarUploadUrl, {});
+    expect(typeof uploadUrl).toBe("string");
+
+    const storageId = await t.run(async (ctx) =>
+      ctx.storage.store(new Blob(["fake-png"], { type: "image/png" })),
+    );
+    await ownerTest.mutation(api.settings.updateAvatar, { storageId });
+    const withAvatar = await ownerTest.query(api.profiles.me, {});
+    expect(withAvatar?.avatarUrl).toBeTruthy();
+
+    await ownerTest.mutation(api.settings.removeAvatar, {});
+    expect((await ownerTest.query(api.profiles.me, {}))?.avatarUrl).toBeNull();
+  });
+
   it("repairs a placeholder profile from the token claims on sign-in", async () => {
     const t = setup();
     const roomId = await seedRoom(t);
