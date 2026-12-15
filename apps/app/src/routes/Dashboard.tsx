@@ -13,7 +13,6 @@ import {
   Rows3,
   Search,
   Share2,
-  Users,
 } from "lucide-react";
 import {
   Avatar,
@@ -22,9 +21,7 @@ import {
   Card,
   EmptyState,
   Pill,
-  ProposedIcon,
   SkeletonCard,
-  StatCard,
 } from "@sketchroom/ui";
 import { api } from "../../../../convex/_generated/api";
 import type { Id } from "../../../../convex/_generated/dataModel";
@@ -251,7 +248,6 @@ export function Dashboard() {
 
   const rooms = useQuery(api.rooms.list, {});
   const archivedRooms = useQuery(api.rooms.list, { archived: true });
-  const stats = useQuery(api.rooms.stats, {});
   const exportData = useQuery(api.settings.exportData, {});
   const setArchived = useMutation(api.rooms.archive);
 
@@ -287,13 +283,6 @@ export function Dashboard() {
   const recentEdits = sorted.slice(0, 4);
   const continueRoom = sorted[0] ?? null;
 
-  const scrollTo = (id: string) => {
-    const el = document.getElementById(id);
-    if (!el) return;
-    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    el.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
-  };
-
   const onArchive = async (roomId: Id<"rooms">, roomName: string, archived: boolean) => {
     try {
       await setArchived({ roomId, archived });
@@ -313,8 +302,6 @@ export function Dashboard() {
     link.click();
     URL.revokeObjectURL(url);
   };
-
-  const stat = (value: number | undefined) => (value === undefined ? "–" : String(value));
 
   const grid = (list: RoomSummary[], section: "owned" | "shared" | "archive") => (
     <div className={styles.grid}>
@@ -374,24 +361,6 @@ export function Dashboard() {
           </header>
 
           <div className={`sr-rise ${styles.bento}`} style={{ "--rise-delay": "70ms" } as CSSProperties}>
-            <StatCard
-              className={styles.slot}
-              label="Rooms"
-              value={stat(stats?.rooms)}
-              unit="live"
-              icon={<LayoutGrid size={24} strokeWidth={1.5} aria-hidden="true" />}
-              foot={<span className={styles.footMono}>{archivedRooms?.length ?? "–"} archived</span>}
-              onOpen={() => scrollTo("your-rooms")}
-              openLabel="Go to your rooms"
-            />
-            <StatCard
-              className={styles.slot}
-              label="Collaborators"
-              value={stat(stats?.collaborators)}
-              unit="people"
-              icon={<Users size={24} strokeWidth={1.5} aria-hidden="true" />}
-              foot={<span className={styles.footMono}>with access</span>}
-            />
             <section className={styles.slotRecent} aria-labelledby="recent-title">
               <Card padding="lg" className={styles.bentoCard}>
                 <div className={styles.cardHead}>
@@ -430,25 +399,6 @@ export function Dashboard() {
                 )}
               </Card>
             </section>
-
-            <StatCard
-              className={styles.slot}
-              label="Proposals"
-              value={stat(stats?.proposalsThisMonth)}
-              unit="this month"
-              icon={<ProposedIcon size={24} aria-hidden="true" />}
-              foot={<span className={styles.footMono}>started by you</span>}
-            />
-            <StatCard
-              className={styles.slot}
-              label="Shared with me"
-              value={stat(shared.length === 0 && rooms === undefined ? undefined : shared.length)}
-              unit="rooms"
-              icon={<Share2 size={24} strokeWidth={1.5} aria-hidden="true" />}
-              foot={<span className={styles.footMono}>as editor or viewer</span>}
-              onOpen={() => scrollTo("shared")}
-              openLabel="Go to shared rooms"
-            />
 
             <section className={styles.slotEdits} aria-labelledby="edits-title">
               <Card padding="lg" className={styles.bentoCard}>

@@ -2,6 +2,15 @@
 
 State of the build after the first session. Nothing here is a claim of completeness.
 
+## Shell v4: backgroundless nav, fixed-height sidebar, stats only in nav (2026-12)
+
+- Owner-directed: no visible scrollbars anywhere; the sidebar has a fixed
+  viewport height in both expanded and collapsed modes (width-only
+  animation); the top nav is backgroundless with text-only greeting left
+  and stat chips far right; the duplicate stat tiles are removed from the
+  bento (stats live in the nav only). Verified live in Chrome (both
+  sidebar states screenshotted full-height); evidence re-captured.
+
 ## Shell v3: bento sidebar + nav cards, no sheet (2026-12)
 
 - Owner-directed: the Rooms-by-access ring card is removed; the floating

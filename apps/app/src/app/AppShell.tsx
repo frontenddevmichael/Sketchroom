@@ -356,7 +356,6 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className={styles.content}>
           <header className={styles.bar}>
             <span className={styles.greeting}>
-              <Avatar name={accountName} size="sm" src={profile?.avatarUrl ?? undefined} />
               <span className={styles.greetingText}>Hey {firstName}</span>
             </span>
 

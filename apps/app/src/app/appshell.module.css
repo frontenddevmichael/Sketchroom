@@ -1,5 +1,19 @@
 /* Bento-card shell: grey ground, floating sidebar card (segmented +
-   collapsible) and floating ink nav bar. No sheet wrapper. */
+   collapsible) and a backgroundless nav row. No sheet wrapper, and no
+   visible scrollbars anywhere (content still scrolls). */
+:global(html) {
+  scrollbar-width: none;
+}
+
+:global(body) {
+  scrollbar-width: none;
+}
+
+:global(::-webkit-scrollbar) {
+  display: none;
+  width: 0;
+  height: 0;
+}
 .shell {
   min-height: 100dvh;
   padding: var(--sp-4);
@@ -19,8 +33,10 @@
   position: sticky;
   top: var(--sp-4);
   width: 16.5rem;
-  max-height: calc(100dvh - var(--sp-8));
+  /* Fixed height in both modes: only the width animates on collapse. */
+  height: calc(100dvh - var(--sp-8));
   overflow-y: auto;
+  scrollbar-width: none;
   display: flex;
   flex-direction: column;
   gap: var(--sp-4);
@@ -414,40 +430,35 @@
   gap: var(--sp-4);
 }
 
+/* Backgroundless nav row: greeting left, stat chips far right. */
 .bar {
   display: flex;
   align-items: center;
   gap: var(--sp-3);
   flex-wrap: wrap;
-  padding: var(--sp-3) var(--sp-4);
-  background: var(--ink);
-  color: var(--on-ink);
-  border-radius: var(--r-card);
-  box-shadow: var(--shadow-lift);
+  padding: var(--sp-2) var(--sp-1);
 }
 
 .greeting {
   display: inline-flex;
   align-items: center;
-  gap: var(--sp-2);
   font-weight: var(--fw-ui);
-  font-size: var(--fs-sm);
+  font-size: var(--fs-lead);
   letter-spacing: var(--track-h);
   white-space: nowrap;
+  color: var(--ink);
 }
 
 .greetingText {
-  color: var(--on-ink);
+  color: inherit;
 }
 
 .statSegment {
+  margin-inline-start: auto;
   display: inline-flex;
-  align-items: stretch;
-  padding: var(--sp-1);
-  background: var(--paper);
-  color: var(--ink);
-  border-radius: var(--r-pill);
-  box-shadow: var(--shadow-field);
+  align-items: center;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
 }
 
 .segItem,
@@ -457,26 +468,24 @@
   gap: var(--sp-1);
   min-height: var(--sp-8);
   padding: 0 var(--sp-3);
+  background: var(--surface);
+  border-radius: var(--r-pill);
+  box-shadow: var(--shadow-field);
   font-size: var(--fs-sm);
   color: var(--ink-2);
   white-space: nowrap;
-}
-
-.segItem + .segItem,
-.segItemButton {
-  border-inline-start: var(--stroke-ghost) solid var(--hair);
+  transition: box-shadow var(--t-fast) var(--ease-out);
 }
 
 .segItemButton {
-  border-radius: var(--r-pill);
   font: inherit;
   font-size: var(--fs-sm);
   cursor: pointer;
-  transition: background-color var(--t-fast) var(--ease-out);
+  border-radius: var(--r-pill);
 }
 
 .segItemButton:hover {
-  background: var(--tint);
+  box-shadow: var(--shadow-raise);
 }
 
 .segValue {
@@ -505,6 +514,7 @@
   .sidebar {
     position: static;
     width: auto;
+    height: auto;
     max-height: none;
     flex-direction: row;
     flex-wrap: wrap;

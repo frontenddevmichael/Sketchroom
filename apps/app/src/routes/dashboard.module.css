@@ -47,14 +47,6 @@
   white-space: nowrap;
 }
 
-.footMono {
-  font-family: var(--font-mono);
-  font-size: var(--fs-tag);
-  letter-spacing: var(--track-eyebrow);
-  text-transform: uppercase;
-  color: var(--ink-2);
-}
-
 /* --- Bento grid ---------------------------------------------------------- */
 .bento {
   display: grid;
@@ -62,12 +54,8 @@
   gap: var(--sp-4);
 }
 
-.slot {
-  grid-column: span 3;
-}
-
 .slotRecent {
-  grid-column: span 6;
+  grid-column: span 8;
   grid-row: span 2;
   min-width: 0;
   display: flex;
@@ -81,6 +69,7 @@
 
 .slotContinue {
   grid-column: span 4;
+  grid-row: span 2;
   min-width: 0;
   display: flex;
 }
@@ -416,12 +405,8 @@
 }
 
 @media (max-width: 64rem) {
-  .slot,
-  .slotEdits {
-    grid-column: span 6;
-  }
-
   .slotRecent,
+  .slotEdits,
   .slotContinue {
     grid-column: span 12;
     grid-row: auto;
@@ -429,7 +414,6 @@
 }
 
 @media (max-width: 30rem) {
-  .slot,
   .slotEdits,
   .slotRecent,
   .slotContinue {
