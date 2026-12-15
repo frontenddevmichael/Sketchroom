@@ -306,9 +306,9 @@ export function Kit() {
 
       <Section eyebrow="006" title="Data display" note="Solid actual, dashed projected. Ghost icon fills the right half.">
         <div className={styles.statGrid}>
-          <StatCard label="Rooms" value="4" icon={<Frame size={120} />} />
-          <StatCard label="Collaborators" value="7" icon={<Users size={120} />} />
-          <StatCard label="Credits" value="128" note="12 this month" icon={<CreditCard size={120} />} />
+          <StatCard label="Rooms" value="4" unit="live" icon={<Frame size={20} />} />
+          <StatCard label="Collaborators" value="7" unit="people" icon={<Users size={20} />} />
+          <StatCard label="Credits" value="128" unit="credits" icon={<CreditCard size={20} />} foot="12 this month" />
         </div>
         <Card padding="md">
           <div className={styles.chartHead}>

@@ -1,11 +1,12 @@
 .card {
+  position: relative;
   display: grid;
-  gap: var(--sp-3);
+  gap: var(--sp-2);
   align-content: start;
   min-height: calc(var(--sp-16) + var(--sp-12));
   padding: var(--sp-6);
   background: var(--surface);
-  border-radius: var(--r-3);
+  border-radius: var(--r-card);
   box-shadow: var(--shadow-card);
   transition: box-shadow var(--t-panel) var(--ease-out);
 }
@@ -22,15 +23,15 @@
 }
 
 .label {
-  font-family: var(--font-mono);
-  font-size: var(--fs-tag);
-  letter-spacing: var(--track-eyebrow);
-  text-transform: uppercase;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-ui);
+  letter-spacing: var(--track-h);
   color: var(--ink-2);
-  padding-block-start: var(--sp-2);
+  padding-block-start: var(--sp-1);
 }
 
 .chip {
+  margin-inline-start: auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -48,15 +49,65 @@
   height: var(--sp-6);
 }
 
+.arrow {
+  position: absolute;
+  top: calc(var(--sp-6) * -1);
+  inset-inline-end: var(--sp-6);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--sp-8);
+  height: var(--sp-8);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  box-shadow: var(--shadow-lift);
+  color: var(--ink);
+  transition:
+    transform var(--t-fast) var(--ease-out),
+    background-color var(--t-fast) var(--ease-out),
+    color var(--t-fast) var(--ease-out);
+}
+
+.arrow:hover {
+  background: var(--ink);
+  color: var(--on-ink);
+  transform: translate(calc(var(--sp-1) * 0.5), calc(var(--sp-1) * -0.5));
+}
+
+.arrowIcon {
+  width: var(--sp-4);
+  height: var(--sp-4);
+}
+
+.valueRow {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-2);
+}
+
 .value {
-  font-size: var(--fs-h2);
+  font-size: clamp(2rem, 3.4vw, 2.75rem);
   font-weight: var(--fw-display);
-  letter-spacing: var(--track-h);
+  letter-spacing: var(--track-hero);
   font-variant-numeric: tabular-nums;
   line-height: 1;
 }
 
-.note {
+.unit {
   font-size: var(--fs-sm);
   color: var(--ink-2);
+}
+
+.foot {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: var(--sp-6);
+  margin-block-start: var(--sp-1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arrow:hover {
+    transform: none;
+  }
 }
