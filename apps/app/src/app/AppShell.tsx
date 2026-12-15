@@ -17,22 +17,16 @@ import {
 import { applyTheme } from "./theme";
 import styles from "./appshell.module.css";
 
-const NAV_GROUPS = [
-  {
-    label: "Workspace",
-    items: [
-      { to: "/", label: "Rooms", Icon: LayoutGrid, end: true },
-      { to: "/shared", label: "Shared with me", Icon: Share2, end: false },
-      { to: "/archive", label: "Archive", Icon: Archive, end: false },
-    ],
-  },
-  {
-    label: "Account",
-    items: [
-      { to: "/credits", label: "Credits", Icon: CreditCard, end: false },
-      { to: "/settings", label: "Settings", Icon: Settings, end: false },
-    ],
-  },
+/** One workspace screen: these scroll to sections on the dashboard. */
+const WORKSPACE_LINKS = [
+  { id: "your-rooms", label: "Rooms", Icon: LayoutGrid },
+  { id: "shared", label: "Shared with me", Icon: Share2 },
+  { id: "archive", label: "Archive", Icon: Archive },
+] as const;
+
+const ACCOUNT_LINKS = [
+  { to: "/credits", label: "Credits", Icon: CreditCard },
+  { to: "/settings", label: "Settings", Icon: Settings },
 ] as const;
 
 export function AppShell({ children }: { children: ReactNode }) {
@@ -47,6 +41,55 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [params] = useSearchParams();
   const searchRef = useRef<HTMLInputElement>(null);
   const [draft, setDraft] = useState("");
+  const [activeSection, setActiveSection] = useState<string>("your-rooms");
+
+  // Scrollspy for the one-screen workspace; sections render after data
+  // loads, so retry observing a couple of times before giving up.
+  useEffect(() => {
+    if (location.pathname !== "/") return;
+    let observer: IntersectionObserver | null = null;
+    const timers: number[] = [];
+    const observe = () => {
+      const els = WORKSPACE_LINKS.map((link) => document.getElementById(link.id)).filter(
+        (el): el is HTMLElement => el !== null,
+      );
+      if (els.length === 0) return false;
+      observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) setActiveSection(entry.target.id);
+          }
+        },
+        { rootMargin: "-25% 0% -65% 0%", threshold: 0 },
+      );
+      els.forEach((el) => observer?.observe(el));
+      return true;
+    };
+    if (!observe()) {
+      timers.push(window.setTimeout(observe, 700), window.setTimeout(observe, 1600));
+    }
+    return () => {
+      observer?.disconnect();
+      timers.forEach((timer) => window.clearTimeout(timer));
+    };
+  }, [location.pathname]);
+
+  const goToSection = (id: string) => {
+    setActiveSection(id);
+    const scroll = () => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      el.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+    };
+    if (location.pathname !== "/") {
+      navigate("/");
+      requestAnimationFrame(() => requestAnimationFrame(scroll));
+      window.setTimeout(scroll, 350);
+    } else {
+      scroll();
+    }
+  };
 
   // Wait for the session to reach the socket: calling before the token is
   // attached fails with UNAUTHENTICATED and leaves the profile nameless.
@@ -111,24 +154,39 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
 
         <nav className={styles.nav} aria-label="Primary">
-          {NAV_GROUPS.map((group) => (
-            <div key={group.label} className={styles.navGroup}>
-              <p className={styles.navLabel}>{group.label}</p>
-              {group.items.map(({ to, label, Icon, end }) => (
-                <NavLink
-                  key={to}
-                  to={to}
-                  end={end}
-                  className={({ isActive }) =>
-                    [styles.navItem, isActive ? styles.active : ""].join(" ")
-                  }
+          <div className={styles.navGroup}>
+            <p className={styles.navLabel}>Workspace</p>
+            {WORKSPACE_LINKS.map(({ id, label, Icon }) => {
+              const isActive = location.pathname === "/" && activeSection === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  className={[styles.navItem, isActive ? styles.active : ""].join(" ")}
+                  aria-current={isActive ? "true" : undefined}
+                  onClick={() => goToSection(id)}
                 >
                   <Icon size={16} strokeWidth={1.5} aria-hidden="true" />
                   {label}
-                </NavLink>
-              ))}
-            </div>
-          ))}
+                </button>
+              );
+            })}
+          </div>
+          <div className={styles.navGroup}>
+            <p className={styles.navLabel}>Account</p>
+            {ACCOUNT_LINKS.map(({ to, label, Icon }) => (
+              <NavLink
+                key={to}
+                to={to}
+                className={({ isActive }) =>
+                  [styles.navItem, isActive ? styles.active : ""].join(" ")
+                }
+              >
+                <Icon size={16} strokeWidth={1.5} aria-hidden="true" />
+                {label}
+              </NavLink>
+            ))}
+          </div>
         </nav>
 
         <div className={styles.credits}>

@@ -36,8 +36,25 @@
 .role {
   position: absolute;
   top: var(--sp-3);
-  inset-inline-end: var(--sp-3);
+  inset-inline-start: var(--sp-3);
   pointer-events: none;
+}
+
+.visualStack {
+  position: absolute;
+  top: var(--sp-3);
+  inset-inline-end: var(--sp-3);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  pointer-events: none;
+}
+
+.visualCount {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
 }
 
 .stretch {
@@ -50,9 +67,8 @@
   position: relative;
   z-index: 1;
   pointer-events: none;
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-2);
+  display: grid;
+  gap: var(--sp-1);
   padding: var(--sp-4);
 }
 
@@ -65,27 +81,53 @@
   text-overflow: ellipsis;
 }
 
-.meta {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-2);
-  min-height: var(--sp-8);
-}
-
-.count {
-  font-size: var(--fs-sm);
-  color: var(--ink-2);
-  white-space: nowrap;
-}
-
-.edited {
-  margin-inline-start: auto;
+.subline {
   font-family: var(--font-mono);
   font-size: var(--fs-tag);
   letter-spacing: var(--track-eyebrow);
   text-transform: uppercase;
   color: var(--ink-2);
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-block-start: var(--sp-3);
+  min-height: var(--sp-8);
+}
+
+.sharePill {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  min-height: var(--sp-8);
+  padding: 0 var(--sp-4);
+  border-radius: var(--r-pill);
+  background: var(--ink);
+  color: var(--on-ink);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-ui);
+  transition: opacity var(--t-fast) var(--ease-out);
+}
+
+.sharePill:hover {
+  opacity: .86;
+}
+
+.openGhost {
+  margin-inline-start: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-ui);
+  pointer-events: none;
 }
 
 .actionButton {
@@ -163,6 +205,16 @@
 
 .rowMeta {
   font-size: var(--fs-sm);
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.edited {
+  margin-inline-start: auto;
+  font-family: var(--font-mono);
+  font-size: var(--fs-tag);
+  letter-spacing: var(--track-eyebrow);
+  text-transform: uppercase;
   color: var(--ink-2);
   white-space: nowrap;
 }

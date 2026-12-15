@@ -1,8 +1,8 @@
 import { useQuery } from "convex/react";
 import type { CSSProperties, ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
-import { AvatarStack, Pill, Skeleton } from "@sketchroom/ui";
-import { ChevronRight, Share2 } from "lucide-react";
+import { AvatarStack, Pill } from "@sketchroom/ui";
+import { ArrowUpRight, ChevronRight, Share2 } from "lucide-react";
 import { api } from "../../../../convex/_generated/api";
 import type { Id } from "../../../../convex/_generated/dataModel";
 import styles from "./roomcard.module.css";
@@ -27,6 +27,8 @@ export function editedLabel(updatedAt: number): string {
   if (days < 30) return `Edited ${days}d ago`;
   return `Edited ${Math.floor(days / 30)}mo ago`;
 }
+
+const editedFmt = new Intl.DateTimeFormat("en-NG", { month: "short", day: "numeric", year: "numeric" });
 
 /** Dashed proposal settling into a solid block: the mark, kept abstract. */
 function Diagram() {
@@ -75,6 +77,12 @@ export function RoomCard({ room, index = 0, action, onShare }: RoomCardProps) {
         <span className={styles.role}>
           <Pill>{ROLE_LABEL[room.role]}</Pill>
         </span>
+        {members !== undefined && members.length > 0 ? (
+          <span className={styles.visualStack}>
+            <span className={styles.visualCount}>{members.length}</span>
+            <AvatarStack people={members.map((member) => ({ name: member.name }))} max={2} />
+          </span>
+        ) : null}
       </div>
       <button
         type="button"
@@ -82,33 +90,29 @@ export function RoomCard({ room, index = 0, action, onShare }: RoomCardProps) {
         onClick={() => navigate(`/room/${room.id}`)}
         aria-label={`Open room ${room.name}`}
       >
-        <span className="sr-only">{room.name}, {ROLE_LABEL[room.role]}</span>
+        <span className="sr-only">
+          {room.name}, {ROLE_LABEL[room.role]}
+        </span>
       </button>
       <div className={styles.body}>
         <p className={styles.name}>{room.name}</p>
-        <div className={styles.meta}>
-          {members === undefined ? (
-            <Skeleton variant="line" width="40%" label="Loading members" />
-          ) : (
-            <>
-              <AvatarStack people={members.map((member) => ({ name: member.name }))} />
-              <span className={styles.count}>
-                {members.length} {members.length === 1 ? "member" : "members"}
-              </span>
-            </>
-          )}
-          <span className={styles.edited}>{editedLabel(room.updatedAt)}</span>
+        <p className={styles.subline}>{editedLabel(room.updatedAt)}</p>
+        <div className={styles.actions}>
           {onShare ? (
             <button
               type="button"
-              className={styles.actionButton}
+              className={styles.sharePill}
               onClick={onShare}
               aria-label={`Share ${room.name}`}
-              title="Share"
             >
-              <Share2 size={16} strokeWidth={1.5} aria-hidden="true" />
+              <Share2 size={14} strokeWidth={1.5} aria-hidden="true" />
+              Share
             </button>
           ) : null}
+          <span className={styles.openGhost} aria-hidden="true">
+            Open
+            <ArrowUpRight size={14} strokeWidth={1.5} />
+          </span>
           {action ? (
             <button
               type="button"
@@ -162,7 +166,7 @@ export function RoomRow({ room, index = 0, onShare }: RoomRowProps) {
             ? "…"
             : `${members.length} ${members.length === 1 ? "member" : "members"}`}
         </span>
-        <span className={styles.edited}>{editedLabel(room.updatedAt)}</span>
+        <span className={styles.edited}>{editedFmt.format(room.updatedAt)}</span>
       </div>
       {onShare ? (
         <button

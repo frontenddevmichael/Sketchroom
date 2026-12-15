@@ -2,6 +2,22 @@
 
 State of the build after the first session. Nothing here is a claim of completeness.
 
+## One-screen workspace (2026-12)
+
+- Owner direction after finding the dashboard empty vs the `dash.jpg` ref:
+  `/` is now a single workspace screen in the ref's anatomy — sub-header,
+  greeting with Export (own-data JSON) + New room, stat row, a two-card row
+  (Credits spent chart restored in the chart slot, solid actual vs dashed
+  projection; Recent rooms table with local filter), then Your rooms /
+  Shared with me / Archive as anchored sections. Sidebar Workspace items
+  anchor-scroll with scrollspy; `/shared` + `/archive` redirect to hashes;
+  `Collection` screens deleted. Room cards restyled to the ref footer
+  (member stack on the visual, black Share pill, Open, archive icon).
+- Evidence re-captured (`docs/evidence/dashboard-rebuild/`, 41 frames +
+  share loop); axe clean. Evidence-script fixes along the way: axe phase
+  needs queries settled (a loading-disabled Export button read as a
+  contrast failure) and runs in a fresh context (see previous entry).
+
 ## Workspace + settings refinements (2026-12)
 
 - Owner-directed: the dashboard's "Credits spent" chart section is removed

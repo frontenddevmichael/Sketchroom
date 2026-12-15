@@ -7,7 +7,7 @@
 import { mkdirSync, readFileSync } from "node:fs";
 import { chromium } from "playwright-core";
 
-const BASE = process.env.BASE ?? "http://127.0.0.1:5174";
+const BASE = process.env.BASE ?? "http://127.0.0.1:5176";
 const OUT = "docs/evidence/dashboard-rebuild";
 mkdirSync(OUT, { recursive: true });
 
@@ -47,6 +47,7 @@ owner.on("console", (m) => {
 });
 await signInFresh(owner);
 
+await owner.getByRole("button", { name: /^Share / }).first().waitFor({ timeout: 20000 });
 await owner.getByRole("button", { name: /^Share / }).first().click();
 await owner.getByRole("dialog").waitFor({ state: "visible", timeout: 10000 });
 await owner.waitForTimeout(1000);
@@ -65,6 +66,7 @@ await shoot(owner, `${OUT}/share-1280-light-link.png`);
 // Dark + mobile dialog frames.
 await owner.goto(`${BASE}/?theme=dark`, { waitUntil: "networkidle", timeout: 30000 });
 await owner.waitForTimeout(1200);
+await owner.getByRole("button", { name: /^Share / }).first().waitFor({ timeout: 20000 });
 await owner.getByRole("button", { name: /^Share / }).first().click();
 await owner.getByRole("dialog").waitFor({ state: "visible", timeout: 10000 });
 await owner.waitForTimeout(1000);
@@ -73,6 +75,7 @@ await shoot(owner, `${OUT}/share-1280-dark.png`);
 await owner.setViewportSize({ width: 375, height: 812 });
 await owner.goto(`${BASE}/?theme=light`, { waitUntil: "networkidle", timeout: 30000 });
 await owner.waitForTimeout(1200);
+await owner.getByRole("button", { name: /^Share / }).first().waitFor({ timeout: 20000 });
 await owner.getByRole("button", { name: /^Share / }).first().click();
 await owner.getByRole("dialog").waitFor({ state: "visible", timeout: 10000 });
 await owner.waitForTimeout(1000);
@@ -143,6 +146,7 @@ async function axe(page, label) {
 const axeCtx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
 const axePage = await axeCtx.newPage();
 await signInFresh(axePage);
+await axePage.getByRole("button", { name: /^Share / }).first().waitFor({ timeout: 20000 });
 await axePage.getByRole("button", { name: /^Share / }).first().click();
 await axePage.getByRole("dialog").waitFor({ state: "visible", timeout: 10000 });
 await axePage.waitForTimeout(800);
@@ -152,6 +156,7 @@ const anon2 = await (await browser.newContext({ viewport: { width: 1280, height:
 // The first token was consumed by the invitee join above; mint a fresh one.
 await axePage.keyboard.press("Escape");
 await axePage.waitForTimeout(600);
+await axePage.getByRole("button", { name: /^Share / }).first().waitFor({ timeout: 20000 });
 await axePage.getByRole("button", { name: /^Share / }).first().click();
 await axePage.getByRole("dialog").waitFor({ state: "visible", timeout: 10000 });
 await axePage.getByRole("button", { name: /create invite link/i }).click();

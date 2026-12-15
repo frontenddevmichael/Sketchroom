@@ -12,11 +12,15 @@ mkdirSync(OUT, { recursive: true });
 
 const ROUTES = [
   ["dashboard", "/"],
-  ["shared", "/shared"],
-  ["archive", "/archive"],
+  ["shared", "/#shared"],
+  ["archive", "/#archive"],
   ["credits", "/credits"],
   ["settings", "/settings"],
 ];
+
+/** Hash sections live on `/`; theme must stay in the query, before the hash. */
+const urlFor = (path, theme) =>
+  path.startsWith("/#") ? `${BASE}/?theme=${theme}${path}` : `${BASE}${path}?theme=${theme}`;
 const WIDTHS = [375, 768, 1280, 1920];
 const THEMES = ["light", "dark"];
 
@@ -88,7 +92,7 @@ console.log("signed in; dashboard heading:", await page.locator("h1").first().in
 for (const theme of THEMES) {
   for (const width of WIDTHS) {
     for (const [name, path] of ROUTES) {
-      const url = `${BASE}${path}${path.includes("?") ? "&" : "?"}theme=${theme}`;
+      const url = urlFor(path, theme);
       const file = `${OUT}/${name}-${width}-${theme}.png`;
       await capture(url, width, file); // entrance (sr-rise, 700ms) settled inside
       console.log(`wrote ${file}`);
@@ -126,6 +130,9 @@ async function axeGoto(url, width) {
     try {
       await axePage.setViewportSize({ width, height: 900 });
       await axePage.goto(url, { waitUntil: "networkidle", timeout: 30000 });
+      // Let queries settle: a still-disabled Export button (opacity .4)
+      // otherwise reads as a contrast failure mid-load.
+      await axePage.waitForTimeout(1500);
       return;
     } catch (error) {
       console.log(`axe goto retry ${attempt} (${url}): ${String(error).split("\n")[0]}`);
@@ -138,7 +145,7 @@ async function axeGoto(url, width) {
 for (const theme of THEMES) {
   for (const width of [375, 1280]) {
     for (const [name, path] of ROUTES) {
-      const target = `${BASE}${path}${path.includes("?") ? "&" : "?"}theme=${theme}`;
+      const target = urlFor(path, theme);
       await axeGoto(target, width);
       const page = axePage;
       await page.addScriptTag({ content: axeSource });

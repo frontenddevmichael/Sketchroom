@@ -1,8 +1,7 @@
 import { lazy, Suspense } from "react";
-import { Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes } from "react-router-dom";
 import { RequireAuth } from "./app/RequireAuth";
 import { Toaster } from "@sketchroom/ui";
-import { Collection } from "./routes/Collection";
 import { Credits } from "./routes/Credits";
 import { Home } from "./routes/Home";
 import { InviteAccept } from "./routes/InviteAccept";
@@ -20,22 +19,9 @@ export function App() {
     <>
       <Routes>
         <Route path="/" element={<Home />} />
-        <Route
-          path="/shared"
-          element={
-            <RequireAuth>
-              <Collection kind="shared" />
-            </RequireAuth>
-          }
-        />
-        <Route
-          path="/archive"
-          element={
-            <RequireAuth>
-              <Collection kind="archive" />
-            </RequireAuth>
-          }
-        />
+        {/* One workspace screen: shared/archive are sections on `/`. */}
+        <Route path="/shared" element={<Navigate to="/#shared" replace />} />
+        <Route path="/archive" element={<Navigate to="/#archive" replace />} />
         <Route
           path="/credits"
           element={
