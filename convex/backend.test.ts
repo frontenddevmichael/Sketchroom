@@ -171,6 +171,49 @@ describe("invites", () => {
     );
   });
 
+  it("previews a token without auth and reports its state", async () => {
+    const t = setup();
+    const roomId = await seedRoom(t);
+    await t.withIdentity(owner).mutation(api.profiles.ensure, {});
+    const { token, expiresAt } = await t
+      .withIdentity(owner)
+      .mutation(api.invites.create, { roomId, role: "editor" });
+
+    expect(await t.query(api.invites.preview, { token })).toEqual({
+      state: "valid",
+      roomName: "Web app",
+      role: "editor",
+      inviterName: "Ada",
+      expiresAt,
+    });
+    expect(await t.query(api.invites.preview, { token: "b".repeat(64) })).toEqual({
+      state: "invalid",
+    });
+    expect(await t.query(api.invites.preview, { token: "short" })).toEqual({ state: "invalid" });
+
+    await t.withIdentity(stranger).mutation(api.invites.accept, { token });
+    expect(await t.query(api.invites.preview, { token })).toEqual({
+      state: "used",
+      roomName: "Web app",
+    });
+  });
+
+  it("previews an expired token as expired", async () => {
+    const t = setup();
+    const roomId = await seedRoom(t);
+    const { token } = await t
+      .withIdentity(owner)
+      .mutation(api.invites.create, { roomId, role: "viewer" });
+    await t.run(async (ctx) => {
+      const invite = await ctx.db.query("invites").first();
+      if (invite) await ctx.db.patch(invite._id, { expiresAt: Date.now() - 1000 });
+    });
+    expect(await t.query(api.invites.preview, { token })).toEqual({
+      state: "expired",
+      roomName: "Web app",
+    });
+  });
+
   it("rate-limits invite creation per owner", async () => {
     const t = setup();
     const roomId = await seedRoom(t);
@@ -397,6 +440,7 @@ describe("settings", () => {
     await editorTest.mutation(api.profiles.ensure, {});
 
     expect((await editorTest.query(api.profiles.me, {}))?.name).toBe("Bo T");
+    expect((await editorTest.query(api.profiles.me, {}))?.email).toBe("bo@example.com");
     const rows = await t.withIdentity(owner).query(api.members.list, { roomId });
     expect(rows.find((row) => row.userId === editor.subject)).toMatchObject({
       name: "Bo T",

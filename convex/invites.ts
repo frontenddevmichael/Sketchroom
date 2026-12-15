@@ -89,6 +89,41 @@ export const accept = mutation({
   },
 });
 
+/**
+ * Public preview for the accept page: the token itself is the capability, so
+ * anyone holding it may see the room name, role and inviter. Nothing else
+ * about the room leaks; unknown tokens read as invalid.
+ */
+export const preview = query({
+  args: { token: v.string() },
+  handler: async (ctx, { token }) => {
+    if (token.length < 16) return { state: "invalid" as const };
+    const tokenHash = await hashToken(token);
+    const invite = await ctx.db
+      .query("invites")
+      .withIndex("by_token_hash", (q) => q.eq("tokenHash", tokenHash))
+      .unique();
+    if (!invite) return { state: "invalid" as const };
+    const room = await ctx.db.get(invite.roomId);
+    if (!room) return { state: "invalid" as const };
+    if (invite.usedAt !== undefined) return { state: "used" as const, roomName: room.name };
+    if (invite.expiresAt < Date.now()) {
+      return { state: "expired" as const, roomName: room.name };
+    }
+    const inviter = await ctx.db
+      .query("profiles")
+      .withIndex("by_user", (q) => q.eq("userId", invite.createdBy))
+      .unique();
+    return {
+      state: "valid" as const,
+      roomName: room.name,
+      role: invite.role,
+      inviterName: inviter?.name ?? null,
+      expiresAt: invite.expiresAt,
+    };
+  },
+});
+
 export const revoke = mutation({
   args: { inviteId: v.id("invites") },
   handler: async (ctx, { inviteId }) => {

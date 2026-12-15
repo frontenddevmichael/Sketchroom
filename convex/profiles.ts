@@ -21,6 +21,7 @@ export const me = query({
     return profile
       ? {
           name: profile.name,
+          email: profile.email ?? null,
           avatarUrl: profile.avatarUrl ?? null,
           hideAi: profile.hideAi,
           onboardedAt: profile.onboardedAt ?? null,
