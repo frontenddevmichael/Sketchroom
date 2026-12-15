@@ -2,7 +2,7 @@ import { useMutation } from "convex/react";
 import { useEffect, useState, type CSSProperties } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
-import { Plus } from "lucide-react";
+import { Check, Plus } from "lucide-react";
 import { Button, Dialog, Input } from "@sketchroom/ui";
 import { api } from "../../../../convex/_generated/api";
 import { TEMPLATES, seedTemplate, type PushRecord } from "./templates";
@@ -81,30 +81,30 @@ export function TemplatesModal({
       }
     >
       <div className={styles.body}>
-        <div className={styles.list} role="radiogroup" aria-label="Room template">
+        <div className={styles.grid} role="radiogroup" aria-label="Room template">
           {TEMPLATES.map((entry, index) => (
             <button
               key={entry.id}
               type="button"
               role="radio"
               aria-checked={templateId === entry.id}
-              className={`sr-rise ${styles.row}`}
+              className={styles.card}
               style={{ "--rise-delay": `${index * 60}ms` } as CSSProperties}
               onClick={() => setTemplateId(entry.id)}
             >
-              <span className={styles.thumb} aria-hidden="true">
+              <span className={styles.preview} aria-hidden="true">
                 {entry.id === "blank" ? (
-                  <Plus size={22} strokeWidth={1.5} />
+                  <Plus size={26} strokeWidth={1.5} />
                 ) : (
                   <TemplateThumb id={entry.id} />
                 )}
               </span>
-              <span className={styles.rowText}>
-                <span className={styles.rowName}>{entry.name}</span>
-                <span className={styles.rowBlurb}>{entry.blurb}</span>
+              <span className={styles.cardText}>
+                <span className={styles.cardName}>{entry.name}</span>
+                <span className={styles.cardBlurb}>{entry.blurb}</span>
               </span>
-              <span className={styles.radioDot} aria-hidden="true">
-                <span className={styles.radioFill} />
+              <span className={styles.check} aria-hidden="true">
+                <Check size={12} strokeWidth={2.5} />
               </span>
             </button>
           ))}

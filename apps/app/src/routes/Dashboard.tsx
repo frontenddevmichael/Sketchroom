@@ -7,7 +7,6 @@ import {
   ArrowUpRight,
   Frame,
   LayoutGrid,
-  Plus,
   RotateCcw,
   Rows3,
   Share2,
@@ -269,11 +268,7 @@ export function Dashboard() {
                   aria-label={`Start from ${template.name}`}
                 >
                   <span className={styles.tileThumb}>
-                    {template.id === "blank" ? (
-                      <Plus size={28} strokeWidth={1.5} aria-hidden="true" />
-                    ) : (
-                      <TemplateThumb id={template.id} />
-                    )}
+                    <TemplateThumb id={template.id} />
                   </span>
                   <span className={styles.tileLabel}>
                     {template.id === "blank" ? "Create blank room" : template.name}
