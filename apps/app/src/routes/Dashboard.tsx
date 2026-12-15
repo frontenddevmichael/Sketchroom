@@ -4,6 +4,7 @@ import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import {
   Archive,
+  ArrowUpRight,
   Download,
   Frame,
   LayoutGrid,
@@ -11,13 +12,16 @@ import {
   RotateCcw,
   Rows3,
   Search,
+  Share2,
   Users,
 } from "lucide-react";
 import {
   Avatar,
+  AvatarStack,
   Button,
   Card,
   EmptyState,
+  Pill,
   ProposedIcon,
   SkeletonCard,
   StatCard,
@@ -25,7 +29,7 @@ import {
 import { api } from "../../../../convex/_generated/api";
 import type { Id } from "../../../../convex/_generated/dataModel";
 import { AppShell } from "../app/AppShell";
-import { RoomCard, RoomRow, type RoomSummary } from "../app/RoomCard";
+import { RoomCard, RoomRow, editedLabel, type RoomSummary } from "../app/RoomCard";
 import { ShareDialog } from "../app/ShareDialog";
 import { TemplatesModal } from "../app/TemplatesModal";
 import styles from "./dashboard.module.css";
@@ -33,6 +37,8 @@ import styles from "./dashboard.module.css";
 type View = "grid" | "table";
 
 const updatedFmt = new Intl.DateTimeFormat("en-NG", { month: "short", day: "numeric", year: "numeric" });
+
+const ROLE_LABEL = { owner: "Owner", editor: "Editor", viewer: "Viewer" } as const;
 
 function EmptyRoomsScene() {
   return (
@@ -101,7 +107,29 @@ function ArchiveScene() {
   );
 }
 
-/** One recent-rooms row: name, owner, last edit. Mirrors the ref table. */
+/** The dashed-to-solid mark, inverted for the ink feature card. */
+function ContinueDiagram() {
+  return (
+    <svg
+      viewBox="0 0 128 64"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.25"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={styles.continueDiagram}
+    >
+      <rect x="10" y="20" width="36" height="24" rx="4" strokeDasharray="3 4" opacity=".55" />
+      <path d="M46 32 H66" strokeDasharray="3 4" opacity=".55" />
+      <path d="M66 32 H82" />
+      <circle cx="82" cy="32" r="2.5" fill="currentColor" stroke="none" />
+      <rect x="86" y="20" width="36" height="24" rx="4" />
+      <path d="M94 32 h20" opacity=".5" />
+    </svg>
+  );
+}
+
 function RecentRow({ room, index }: { room: RoomSummary; index: number }) {
   const navigate = useNavigate();
   const members = useQuery(api.members.list, { roomId: room.id });
@@ -129,7 +157,123 @@ function RecentRow({ room, index }: { room: RoomSummary; index: number }) {
         )}
       </span>
       <span className={styles.recentDate}>{updatedFmt.format(room.updatedAt)}</span>
+      <span className={styles.rowArrow} aria-hidden="true">
+        <ArrowUpRight size={14} strokeWidth={1.5} />
+      </span>
     </button>
+  );
+}
+
+function EditRow({ room, index }: { room: RoomSummary; index: number }) {
+  const navigate = useNavigate();
+  return (
+    <button
+      type="button"
+      className={`sr-rise ${styles.editRow}`}
+      style={{ "--rise-delay": `${index * 50}ms` } as CSSProperties}
+      onClick={() => navigate(`/room/${room.id}`)}
+    >
+      <span className={styles.recentIcon} aria-hidden="true">
+        <Frame size={16} strokeWidth={1.5} />
+      </span>
+      <span className={styles.recentName}>{room.name}</span>
+      <span className={styles.editWhen}>{editedLabel(room.updatedAt)}</span>
+      <Pill>{ROLE_LABEL[room.role]}</Pill>
+    </button>
+  );
+}
+
+function RingCard({ owned, shared }: { owned: number; shared: number }) {
+  const total = owned + shared;
+  const pct = total === 0 ? 0 : Math.round((owned / total) * 100);
+  const circumference = 2 * Math.PI * 34;
+  return (
+    <Card padding="lg" className={styles.ringCard}>
+      <h3 className={styles.cardTitle}>Rooms by access</h3>
+      <div className={styles.ringWrap}>
+        <svg viewBox="0 0 96 96" className={styles.ringSvg} aria-hidden="true">
+          <circle cx="48" cy="48" r="34" className={styles.ringTrack} />
+          <circle
+            cx="48"
+            cy="48"
+            r="34"
+            className={styles.ringValue}
+            strokeDasharray={`${(pct / 100) * circumference} ${circumference}`}
+            transform="rotate(-90 48 48)"
+          />
+        </svg>
+        <span className={styles.ringPct}>{total === 0 ? "—" : `${pct}%`}</span>
+      </div>
+      <div className={styles.legend}>
+        <span className={styles.legendRow}>
+          <span className={`${styles.swatch} ${styles.swatchInk}`} aria-hidden="true" />
+          Yours · {owned}
+        </span>
+        <span className={styles.legendRow}>
+          <span className={`${styles.swatch} ${styles.swatchShared}`} aria-hidden="true" />
+          Shared · {shared}
+        </span>
+      </div>
+    </Card>
+  );
+}
+
+function ContinueCard({
+  room,
+  onCreate,
+  onShare,
+}: {
+  room: RoomSummary | null;
+  onCreate: () => void;
+  onShare: (room: RoomSummary) => void;
+}) {
+  const navigate = useNavigate();
+  const members = useQuery(api.members.list, room ? { roomId: room.id } : "skip");
+
+  return (
+    <div className={styles.continueCard}>
+      <p className={styles.continueEyebrow}>{room ? "Continue" : "Start here"}</p>
+      {room ? (
+        <>
+          <h3 className={styles.continueName}>{room.name}</h3>
+          <ContinueDiagram />
+          <div className={styles.continueMeta}>
+            {members !== undefined ? (
+              <AvatarStack people={members.map((member) => ({ name: member.name }))} max={3} />
+            ) : null}
+            <span className={styles.continueWhen}>{editedLabel(room.updatedAt)}</span>
+          </div>
+          <div className={styles.continueActions}>
+            <Button onClick={() => navigate(`/room/${room.id}`)} arrow>
+              Open room
+            </Button>
+            {room.role === "owner" ? (
+              <button
+                type="button"
+                className={styles.continueShare}
+                onClick={() => onShare(room)}
+                aria-label={`Share ${room.name}`}
+              >
+                <Share2 size={14} strokeWidth={1.5} aria-hidden="true" />
+                Share
+              </button>
+            ) : null}
+          </div>
+        </>
+      ) : (
+        <>
+          <h3 className={styles.continueName}>Your first plan</h3>
+          <p className={styles.continueHelp}>
+            Sketch typed blocks, commit what matters, and compile it into a spec an agent can build.
+          </p>
+          <div className={styles.continueActions}>
+            <Button onClick={onCreate} arrow>
+              Create a room
+            </Button>
+          </div>
+        </>
+      )}
+    </div>
   );
 }
 
@@ -143,7 +287,6 @@ export function Dashboard() {
   const rooms = useQuery(api.rooms.list, {});
   const archivedRooms = useQuery(api.rooms.list, { archived: true });
   const stats = useQuery(api.rooms.stats, {});
-  const profile = useQuery(api.profiles.me);
   const exportData = useQuery(api.settings.exportData, {});
   const setArchived = useMutation(api.rooms.archive);
 
@@ -168,11 +311,23 @@ export function Dashboard() {
   const visibleOwned = byQuery(owned);
   const visibleShared = byQuery(shared);
 
+  const sorted = useMemo(
+    () => [...(rooms ?? [])].sort((a, b) => b.updatedAt - a.updatedAt),
+    [rooms],
+  );
   const recent = useMemo(() => {
-    const all = [...(rooms ?? [])].sort((a, b) => b.updatedAt - a.updatedAt);
     const q = recentQuery.trim().toLowerCase();
-    return (q ? all.filter((room) => room.name.toLowerCase().includes(q)) : all).slice(0, 5);
-  }, [rooms, recentQuery]);
+    return (q ? sorted.filter((room) => room.name.toLowerCase().includes(q)) : sorted).slice(0, 5);
+  }, [sorted, recentQuery]);
+  const recentEdits = sorted.slice(0, 4);
+  const continueRoom = sorted[0] ?? null;
+
+  const scrollTo = (id: string) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+  };
 
   const onArchive = async (roomId: Id<"rooms">, roomName: string, archived: boolean) => {
     try {
@@ -195,7 +350,6 @@ export function Dashboard() {
   };
 
   const stat = (value: number | undefined) => (value === undefined ? "–" : String(value));
-  const latestUpdate = rooms && rooms.length > 0 ? (rooms[0]?.updatedAt ?? null) : null;
 
   const grid = (list: RoomSummary[], section: "owned" | "shared" | "archive") => (
     <div className={styles.grid}>
@@ -231,21 +385,12 @@ export function Dashboard() {
     <AppShell>
       <div className={styles.page}>
         <div className={styles.inner}>
-          <div className={`sr-rise ${styles.subhead}`}>
-            <span className={styles.subheadLabel}>
-              <LayoutGrid size={16} strokeWidth={1.5} aria-hidden="true" />
-              Dashboard
-            </span>
-            {latestUpdate !== null ? (
-              <span className={styles.mono}>Last update {updatedFmt.format(latestUpdate)}</span>
-            ) : null}
-          </div>
-
-          <header className={`sr-rise ${styles.greetRow}`} style={{ "--rise-delay": "70ms" } as CSSProperties}>
-            <h1 className={styles.title}>
-              {profile?.name ? `Welcome back, ${profile.name}` : "Rooms"}
-            </h1>
-            <div className={styles.greetActions}>
+          <header className={`sr-rise ${styles.headRow}`}>
+            <div>
+              <p className={styles.eyebrow}>/ Workspace</p>
+              <h1 className={styles.title}>Rooms</h1>
+            </div>
+            <div className={styles.headActions}>
               <Button
                 variant="secondary"
                 icon={<Download size={16} strokeWidth={1.5} aria-hidden="true" />}
@@ -263,78 +408,124 @@ export function Dashboard() {
             </div>
           </header>
 
-          <section
-            className={`sr-rise ${styles.stats}`}
-            style={{ "--rise-delay": "140ms" } as CSSProperties}
-            aria-label="Workspace numbers"
-          >
+          <div className={`sr-rise ${styles.bento}`} style={{ "--rise-delay": "70ms" } as CSSProperties}>
             <StatCard
+              className={styles.slot}
               label="Rooms"
               value={stat(stats?.rooms)}
-              note="Live in this workspace"
-              icon={<LayoutGrid size={120} strokeWidth={1} aria-hidden="true" />}
+              unit="live"
+              icon={<LayoutGrid size={24} strokeWidth={1.5} aria-hidden="true" />}
+              foot={<span className={styles.footMono}>{archivedRooms?.length ?? "–"} archived</span>}
+              onOpen={() => scrollTo("your-rooms")}
+              openLabel="Go to your rooms"
             />
             <StatCard
+              className={styles.slot}
               label="Collaborators"
               value={stat(stats?.collaborators)}
-              note="People with access"
-              icon={<Users size={120} strokeWidth={1} aria-hidden="true" />}
+              unit="people"
+              icon={<Users size={24} strokeWidth={1.5} aria-hidden="true" />}
+              foot={<span className={styles.footMono}>with access</span>}
             />
+            <section className={styles.slotRecent} aria-labelledby="recent-title">
+              <Card padding="lg" className={styles.bentoCard}>
+                <div className={styles.cardHead}>
+                  <h2 id="recent-title" className={styles.cardTitle}>
+                    Recent rooms
+                  </h2>
+                  <span className={styles.recentSearch}>
+                    <Search size={14} strokeWidth={1.5} aria-hidden="true" className={styles.recentSearchIcon} />
+                    <label className="sr-only" htmlFor="recent-search">
+                      Filter recent rooms
+                    </label>
+                    <input
+                      id="recent-search"
+                      className={styles.recentInput}
+                      type="search"
+                      placeholder="Search"
+                      value={recentQuery}
+                      onChange={(event) => setRecentQuery(event.target.value)}
+                    />
+                  </span>
+                </div>
+                {rooms === undefined ? (
+                  <p className={styles.recentEmpty} role="status">
+                    Loading rooms…
+                  </p>
+                ) : recent.length === 0 ? (
+                  <p className={styles.recentEmpty} role="status">
+                    {recentQuery.trim() ? "No rooms match that search." : "No rooms yet."}
+                  </p>
+                ) : (
+                  <div className={styles.recentRows}>
+                    {recent.map((room, index) => (
+                      <RecentRow key={room.id} room={room} index={index} />
+                    ))}
+                  </div>
+                )}
+              </Card>
+            </section>
+
             <StatCard
+              className={styles.slot}
               label="Proposals"
               value={stat(stats?.proposalsThisMonth)}
-              note="Started this month"
-              icon={<ProposedIcon size={120} aria-hidden="true" />}
+              unit="this month"
+              icon={<ProposedIcon size={24} aria-hidden="true" />}
+              foot={<span className={styles.footMono}>started by you</span>}
             />
-          </section>
+            <StatCard
+              className={styles.slot}
+              label="Shared with me"
+              value={stat(shared.length === 0 && rooms === undefined ? undefined : shared.length)}
+              unit="rooms"
+              icon={<Share2 size={24} strokeWidth={1.5} aria-hidden="true" />}
+              foot={<span className={styles.footMono}>as editor or viewer</span>}
+              onOpen={() => scrollTo("shared")}
+              openLabel="Go to shared rooms"
+            />
 
-          <section
-            className={`sr-rise ${styles.section}`}
-            style={{ "--rise-delay": "210ms" } as CSSProperties}
-            aria-labelledby="recent-title"
-          >
-            <Card padding="lg">
-              <div className={styles.cardHead}>
-                <h2 id="recent-title" className={styles.cardTitle}>
-                  Recent rooms
-                </h2>
-                <span className={styles.recentSearch}>
-                  <Search size={14} strokeWidth={1.5} aria-hidden="true" className={styles.recentSearchIcon} />
-                  <label className="sr-only" htmlFor="recent-search">
-                    Filter recent rooms
-                  </label>
-                  <input
-                    id="recent-search"
-                    className={styles.recentInput}
-                    type="search"
-                    placeholder="Search"
-                    value={recentQuery}
-                    onChange={(event) => setRecentQuery(event.target.value)}
-                  />
-                </span>
-              </div>
-              {rooms === undefined ? (
-                <p className={styles.recentEmpty} role="status">
-                  Loading rooms…
-                </p>
-              ) : recent.length === 0 ? (
-                <p className={styles.recentEmpty} role="status">
-                  {recentQuery.trim() ? "No rooms match that search." : "No rooms yet."}
-                </p>
-              ) : (
-                <div className={styles.recentRows}>
-                  {recent.map((room, index) => (
-                    <RecentRow key={room.id} room={room} index={index} />
-                  ))}
+            <div className={styles.slotRing}>
+              <RingCard owned={owned.length} shared={shared.length} />
+            </div>
+            <section className={styles.slotEdits} aria-labelledby="edits-title">
+              <Card padding="lg" className={styles.bentoCard}>
+                <div className={styles.cardHead}>
+                  <h2 id="edits-title" className={styles.cardTitle}>
+                    Recent edits
+                  </h2>
+                  <span className={styles.mono}>Latest first</span>
                 </div>
-              )}
-            </Card>
-          </section>
+                {rooms === undefined ? (
+                  <p className={styles.recentEmpty} role="status">
+                    Loading rooms…
+                  </p>
+                ) : recentEdits.length === 0 ? (
+                  <p className={styles.recentEmpty} role="status">
+                    Nothing edited yet.
+                  </p>
+                ) : (
+                  <div className={styles.recentRows}>
+                    {recentEdits.map((room, index) => (
+                      <EditRow key={room.id} room={room} index={index} />
+                    ))}
+                  </div>
+                )}
+              </Card>
+            </section>
+            <div className={styles.slotContinue}>
+              <ContinueCard
+                room={continueRoom}
+                onCreate={() => setPickerOpen(true)}
+                onShare={setShareRoom}
+              />
+            </div>
+          </div>
 
           <section
             id="your-rooms"
             className={`sr-rise ${styles.section}`}
-            style={{ "--rise-delay": "280ms" } as CSSProperties}
+            style={{ "--rise-delay": "140ms" } as CSSProperties}
             aria-labelledby="rooms-title"
           >
             <div className={styles.sectionHead}>
@@ -419,7 +610,7 @@ export function Dashboard() {
             <section
               id="shared"
               className={`sr-rise ${styles.section}`}
-              style={{ "--rise-delay": "350ms" } as CSSProperties}
+              style={{ "--rise-delay": "210ms" } as CSSProperties}
               aria-labelledby="shared-title"
             >
               <div className={styles.sectionHead}>
@@ -453,7 +644,7 @@ export function Dashboard() {
             <section
               id="archive"
               className={`sr-rise ${styles.section}`}
-              style={{ "--rise-delay": "420ms" } as CSSProperties}
+              style={{ "--rise-delay": "280ms" } as CSSProperties}
               aria-labelledby="archive-title"
             >
               <div className={styles.sectionHead}>

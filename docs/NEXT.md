@@ -2,6 +2,18 @@
 
 State of the build after the first session. Nothing here is a claim of completeness.
 
+## Dashboard complete rebuild: sheet shell + bento (2026-12)
+
+- Owner-directed full redesign from the Skead ref, translated to
+  monochrome ink-on-paper: the app shell is now one floating sheet
+  (`--r-bento`) on a grey ground with an icon rail and an ink top-bar
+  (greeting, live stat segment incl. credits balance, search pill).
+  The dashboard is a 12-column bento: four mini stat tiles with corner
+  arrow chips, tall Recent rooms, Rooms-by-access ring (real counts),
+  Recent edits, and a dark Continue feature card. Room cards rebuilt
+  (`--r-card` radius, corner arrow chip, member row, diagram hover).
+  Verified live in Chrome + evidence re-captured; axe clean.
+
 ## Settings customizations + templates modal (2026-12)
 
 - Settings gains real customization: avatar upload/remove

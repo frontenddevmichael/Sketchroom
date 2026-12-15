@@ -1,31 +1,15 @@
 .page {
-  padding: var(--sp-8) var(--page-pad) var(--sp-16);
+  padding: var(--sp-6) var(--page-pad) var(--sp-16);
 }
 
 .inner {
   max-width: var(--col);
   margin-inline: auto;
   display: grid;
-  gap: var(--sp-6);
+  gap: var(--sp-8);
 }
 
-.subhead {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--sp-4);
-}
-
-.subheadLabel {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sp-2);
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-ui);
-  letter-spacing: var(--track-h);
-}
-
-.greetRow {
+.headRow {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
@@ -33,16 +17,25 @@
   flex-wrap: wrap;
 }
 
-.greetActions {
+.headActions {
   display: flex;
   gap: var(--sp-2);
   flex-wrap: wrap;
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: var(--fs-tag);
+  letter-spacing: var(--track-eyebrow);
+  text-transform: uppercase;
+  color: var(--ink-2);
 }
 
 .title {
   font-size: var(--fs-h2);
   font-weight: var(--fw-display);
   letter-spacing: var(--track-hero);
+  margin-block-start: var(--sp-1);
 }
 
 .mono {
@@ -54,18 +47,56 @@
   white-space: nowrap;
 }
 
-.stats {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--sp-3);
+.footMono {
+  font-family: var(--font-mono);
+  font-size: var(--fs-tag);
+  letter-spacing: var(--track-eyebrow);
+  text-transform: uppercase;
+  color: var(--ink-2);
 }
 
-/* Borderless empty states: dot-grid ground, illustration does the work. */
-.emptyWrap {
-  background-image: var(--canvas-dot);
-  background-size: var(--canvas-dot-size);
-  border-radius: var(--r-3);
-  padding-block: var(--sp-4);
+/* --- Bento grid ---------------------------------------------------------- */
+.bento {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: var(--sp-4);
+}
+
+.slot {
+  grid-column: span 3;
+}
+
+.slotRecent {
+  grid-column: span 6;
+  grid-row: span 2;
+  min-width: 0;
+  display: flex;
+}
+
+.slotRing {
+  grid-column: span 3;
+  min-width: 0;
+  display: flex;
+}
+
+.slotEdits {
+  grid-column: span 5;
+  min-width: 0;
+  display: flex;
+}
+
+.slotContinue {
+  grid-column: span 4;
+  min-width: 0;
+  display: flex;
+}
+
+.bentoCard {
+  flex: 1;
+  display: grid;
+  gap: var(--sp-3);
+  align-content: start;
+  border-radius: var(--r-card);
 }
 
 .cardHead {
@@ -82,6 +113,7 @@
   line-height: 1.2;
 }
 
+/* Recent rows */
 .recentSearch {
   display: inline-flex;
   align-items: center;
@@ -120,7 +152,8 @@
   gap: var(--sp-2);
 }
 
-.recentRow {
+.recentRow,
+.editRow {
   display: flex;
   align-items: center;
   gap: var(--sp-3);
@@ -128,13 +161,14 @@
   min-height: var(--target);
   padding: var(--sp-2) var(--sp-3);
   background: var(--tile);
-  border-radius: var(--r-2);
+  border-radius: var(--r-3);
   color: var(--ink);
   text-align: start;
   transition: background-color var(--t-fast) var(--ease-out);
 }
 
-.recentRow:hover {
+.recentRow:hover,
+.editRow:hover {
   background: var(--fill-3);
 }
 
@@ -187,6 +221,29 @@
   flex: none;
 }
 
+.editWhen {
+  font-family: var(--font-mono);
+  font-size: var(--fs-tag);
+  letter-spacing: var(--track-eyebrow);
+  text-transform: uppercase;
+  color: var(--ink-2);
+  white-space: nowrap;
+  flex: none;
+}
+
+.rowArrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--sp-8);
+  height: var(--sp-8);
+  flex: none;
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  box-shadow: var(--shadow-field);
+  color: var(--ink-2);
+}
+
 .recentEmpty {
   display: grid;
   place-items: center;
@@ -198,6 +255,173 @@
   text-align: center;
 }
 
+/* Ring card */
+.ringCard {
+  flex: 1;
+  display: grid;
+  gap: var(--sp-3);
+  align-content: start;
+  justify-items: center;
+  text-align: center;
+  border-radius: var(--r-card);
+}
+
+.ringCard .cardTitle {
+  justify-self: start;
+}
+
+.ringWrap {
+  position: relative;
+  width: calc(var(--sp-24) + var(--sp-2));
+  height: calc(var(--sp-24) + var(--sp-2));
+}
+
+.ringSvg {
+  width: 100%;
+  height: 100%;
+}
+
+.ringTrack {
+  fill: none;
+  stroke: var(--tile);
+  stroke-width: 10;
+}
+
+.ringValue {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 10;
+  stroke-linecap: round;
+  transition: stroke-dasharray var(--t-reveal) var(--ease-out);
+}
+
+.ringPct {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: var(--fs-h3);
+  font-weight: var(--fw-display);
+  font-variant-numeric: tabular-nums;
+}
+
+.legend {
+  display: grid;
+  gap: var(--sp-1);
+  justify-items: start;
+  font-size: var(--fs-sm);
+  color: var(--ink-2);
+}
+
+.legendRow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.swatch {
+  width: var(--sp-3);
+  height: var(--sp-3);
+  border-radius: var(--r-pill);
+  flex: none;
+}
+
+.swatchInk {
+  background: var(--ink);
+}
+
+.swatchShared {
+  background: var(--fill-4);
+}
+
+/* Continue (dark feature) card */
+.continueCard {
+  flex: 1;
+  display: grid;
+  gap: var(--sp-3);
+  align-content: start;
+  padding: var(--sp-6);
+  background: var(--ink);
+  color: var(--on-ink);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-lift);
+  overflow: hidden;
+}
+
+.continueEyebrow {
+  font-family: var(--font-mono);
+  font-size: var(--fs-tag);
+  letter-spacing: var(--track-eyebrow);
+  text-transform: uppercase;
+  opacity: .65;
+}
+
+.continueName {
+  font-size: var(--fs-h3);
+  font-weight: var(--fw-display);
+  letter-spacing: var(--track-h);
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.continueDiagram {
+  width: 100%;
+  max-width: 13rem;
+  height: auto;
+  justify-self: center;
+  margin-block: var(--sp-2);
+}
+
+.continueHelp {
+  opacity: .75;
+  max-width: 34ch;
+  font-size: var(--fs-sm);
+  line-height: 1.55;
+}
+
+.continueMeta {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-height: var(--sp-8);
+}
+
+.continueWhen {
+  font-family: var(--font-mono);
+  font-size: var(--fs-tag);
+  letter-spacing: var(--track-eyebrow);
+  text-transform: uppercase;
+  opacity: .65;
+}
+
+.continueActions {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+  margin-block-start: auto;
+  padding-block-start: var(--sp-3);
+}
+
+.continueShare {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  min-height: var(--control-h);
+  padding: 0 var(--sp-4);
+  border-radius: var(--r-pill);
+  color: var(--on-ink);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-ui);
+  box-shadow: inset 0 0 0 var(--stroke-ghost) var(--hair-strong);
+  transition: opacity var(--t-fast) var(--ease-out);
+}
+
+.continueShare:hover {
+  opacity: .8;
+}
+
+/* --- Sections below the bento ------------------------------------------- */
 .section {
   display: grid;
   gap: var(--sp-3);
@@ -257,6 +481,14 @@
   color: var(--ink);
 }
 
+/* Borderless empty states: dot-grid ground, illustration does the work. */
+.emptyWrap {
+  background-image: var(--canvas-dot);
+  background-size: var(--canvas-dot-size);
+  border-radius: var(--r-card);
+  padding-block: var(--sp-4);
+}
+
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
@@ -269,14 +501,26 @@
 }
 
 @media (max-width: 64rem) {
-  .stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .slot,
+  .slotRing,
+  .slotEdits {
+    grid-column: span 6;
+  }
+
+  .slotRecent,
+  .slotContinue {
+    grid-column: span 12;
+    grid-row: auto;
   }
 }
 
 @media (max-width: 30rem) {
-  .stats {
-    grid-template-columns: 1fr;
+  .slot,
+  .slotRing,
+  .slotEdits,
+  .slotRecent,
+  .slotContinue {
+    grid-column: span 12;
   }
 
   .recentOwnerName {

@@ -77,12 +77,9 @@ export function RoomCard({ room, index = 0, action, onShare }: RoomCardProps) {
         <span className={styles.role}>
           <Pill>{ROLE_LABEL[room.role]}</Pill>
         </span>
-        {members !== undefined && members.length > 0 ? (
-          <span className={styles.visualStack}>
-            <span className={styles.visualCount}>{members.length}</span>
-            <AvatarStack people={members.map((member) => ({ name: member.name }))} max={2} />
-          </span>
-        ) : null}
+        <span className={styles.arrowChip}>
+          <ArrowUpRight size={16} strokeWidth={1.5} />
+        </span>
       </div>
       <button
         type="button"
@@ -96,7 +93,17 @@ export function RoomCard({ room, index = 0, action, onShare }: RoomCardProps) {
       </button>
       <div className={styles.body}>
         <p className={styles.name}>{room.name}</p>
-        <p className={styles.subline}>{editedLabel(room.updatedAt)}</p>
+        <div className={styles.metaRow}>
+          {members !== undefined ? (
+            <>
+              <AvatarStack people={members.map((member) => ({ name: member.name }))} />
+              <span className={styles.memberCount}>
+                {members.length} {members.length === 1 ? "member" : "members"}
+              </span>
+            </>
+          ) : null}
+          <span className={styles.edited}>{editedLabel(room.updatedAt)}</span>
+        </div>
         <div className={styles.actions}>
           {onShare ? (
             <button
