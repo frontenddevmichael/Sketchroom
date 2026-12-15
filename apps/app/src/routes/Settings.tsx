@@ -1,154 +1,328 @@
-import { useEffect, useState } from "react";
+import { useMutation, useQuery } from "convex/react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { useNavigate } from "react-router-dom";
+import { toast } from "sonner";
+import { useAuthActions } from "@convex-dev/auth/react";
 import {
+  Check,
+  Cpu,
+  Download,
+  KeyRound,
+  Laptop,
+  Monitor,
+  Moon,
+  Sun,
+  User,
+} from "lucide-react";
+import {
+  Avatar,
   Button,
   Card,
   Dialog,
+  IconTile,
   Input,
+  SkeletonCard,
   Switch,
   TabPanel,
   Tabs,
   Tag,
 } from "@sketchroom/ui";
+import { api } from "../../../../convex/_generated/api";
 import { AppShell } from "../app/AppShell";
+import { setTheme } from "../app/theme";
 import styles from "./settings.module.css";
 
 type ThemeChoice = "system" | "light" | "dark";
 
 function storedTheme(): ThemeChoice {
+  // URL wins (evidence captures), then storage, then system — mirrors theme.ts.
+  const requested = new URLSearchParams(window.location.search).get("theme");
+  if (requested === "light" || requested === "dark") return requested;
   const value = localStorage.getItem("sr-theme");
   return value === "light" || value === "dark" ? value : "system";
 }
 
+function PanelHead({ icon, title, help }: { icon: ReactNode; title: string; help: string }) {
+  return (
+    <div className={styles.panelHead}>
+      <IconTile icon={icon} tone="ink" />
+      <div>
+        <h2 className={styles.panelTitle}>{title}</h2>
+        <p className={styles.panelHelp}>{help}</p>
+      </div>
+    </div>
+  );
+}
+
 export function Settings() {
+  const navigate = useNavigate();
+  const { signOut } = useAuthActions();
+  const profile = useQuery(api.profiles.me);
+  const exportData = useQuery(api.settings.exportData, {});
+  const updateProfile = useMutation(api.settings.updateProfile);
+  const saveHideAi = useMutation(api.settings.setHideAi);
+  const deleteAccount = useMutation(api.settings.deleteAccount);
+
   const [tab, setTab] = useState("profile");
-  const [theme, setTheme] = useState<ThemeChoice>(storedTheme);
-  const [hideAi, setHideAi] = useState(false);
+  const [theme, setThemeChoice] = useState<ThemeChoice>(storedTheme);
+
+  const [name, setName] = useState("");
+  const [syncedName, setSyncedName] = useState<string | null>(null);
+  const [savingName, setSavingName] = useState(false);
+
+  const [hideAiDraft, setHideAiDraft] = useState<boolean | null>(null);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [confirmation, setConfirmation] = useState("");
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
-    localStorage.setItem("sr-theme", theme);
-    const dark =
-      theme === "dark" ||
-      (theme === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
-    document.documentElement.dataset.theme = dark ? "dark" : "light";
-    document.documentElement.style.colorScheme = dark ? "dark" : "light";
+    if (profile && syncedName !== profile.name) {
+      setSyncedName(profile.name);
+      setName(profile.name);
+    }
+  }, [profile, syncedName]);
+
+  useEffect(() => {
+    if (theme === "system") {
+      localStorage.removeItem("sr-theme");
+      const dark = matchMedia("(prefers-color-scheme: dark)").matches;
+      document.documentElement.dataset.theme = dark ? "dark" : "light";
+      document.documentElement.style.colorScheme = dark ? "dark" : "light";
+    } else {
+      setTheme(theme);
+    }
   }, [theme]);
+
+  const hideAi = hideAiDraft ?? profile?.hideAi ?? false;
+  const nameDirty = name.trim().length > 0 && name.trim() !== syncedName;
+
+  const saveName = async () => {
+    if (!nameDirty || savingName) return;
+    setSavingName(true);
+    try {
+      const trimmed = name.trim();
+      await updateProfile({ name: trimmed });
+      setSyncedName(trimmed);
+      toast("Profile saved");
+    } catch {
+      toast("That name could not be saved");
+    } finally {
+      setSavingName(false);
+    }
+  };
+
+  const onHideAi = (next: boolean) => {
+    setHideAiDraft(next);
+    saveHideAi({ hideAi: next }).catch(() => {
+      setHideAiDraft(null);
+      toast("That setting could not be saved");
+    });
+  };
+
+  const downloadExport = () => {
+    if (!exportData) return;
+    const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "sketchroom-export.json";
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const confirmDelete = async () => {
+    if (deleting || confirmation.trim().toLowerCase() !== "delete my account") return;
+    setDeleting(true);
+    try {
+      await deleteAccount({ confirm: "delete my account" });
+      await signOut();
+      navigate("/signin", { replace: true });
+    } catch {
+      toast("That account could not be deleted");
+      setDeleting(false);
+    }
+  };
+
+  const themeChoices: { value: ThemeChoice; label: string; icon: ReactNode }[] = [
+    { value: "system", label: "System", icon: <Monitor size={20} strokeWidth={1.5} aria-hidden="true" /> },
+    { value: "light", label: "Light", icon: <Sun size={20} strokeWidth={1.5} aria-hidden="true" /> },
+    { value: "dark", label: "Dark", icon: <Moon size={20} strokeWidth={1.5} aria-hidden="true" /> },
+  ];
 
   return (
     <AppShell>
-      <div className={styles.header}>
-        <p className={styles.eyebrow}>/ Settings</p>
-        <h1 className={styles.title}>Settings</h1>
-      </div>
+      <div className={styles.page}>
+        <div className={styles.inner}>
+          <header className={`sr-rise ${styles.header}`}>
+            <p className={styles.eyebrow}>/ Settings</p>
+            <h1 className={styles.title}>Settings</h1>
+          </header>
 
-      <div className={styles.body}>
-        <Tabs
-          tabs={[
-            { value: "profile", label: "Profile" },
-            { value: "security", label: "Security" },
-            { value: "appearance", label: "Appearance" },
-            { value: "ai", label: "AI" },
-            { value: "data", label: "Data" },
-          ]}
-          value={tab}
-          onValueChange={setTab}
-          label="Settings sections"
-        >
-          <TabPanel value="profile">
-            <Card padding="lg" className={styles.panel}>
-              <h2 className={styles.panelTitle}>Profile</h2>
-              <p className={styles.panelHelp}>
-                Your name appears on cursors and proposals. Sign-in connects with the backend, so
-                these fields are read-only for now.
-              </p>
-              <Input label="Name" value="" readOnly placeholder="Not signed in" />
-              <Input label="Email" value="" readOnly placeholder="Not signed in" />
-            </Card>
-          </TabPanel>
+          <div className="sr-rise" style={{ "--rise-delay": "70ms" } as CSSProperties}>
+            <Tabs
+              variant="pill"
+              tabs={[
+                { value: "profile", label: "Profile" },
+                { value: "security", label: "Security" },
+                { value: "appearance", label: "Appearance" },
+                { value: "ai", label: "AI" },
+                { value: "data", label: "Data" },
+              ]}
+              value={tab}
+              onValueChange={setTab}
+              label="Settings sections"
+            >
+              <TabPanel value="profile">
+                {profile === undefined ? (
+                  <SkeletonCard label="Loading profile" />
+                ) : (
+                  <Card padding="lg" className={styles.panel}>
+                    <PanelHead
+                      icon={<User size={20} strokeWidth={1.5} aria-hidden="true" />}
+                      title="Profile"
+                      help="Your name appears on cursors and proposals."
+                    />
+                    <div className={styles.profileRow}>
+                      <Avatar name={profile?.name ?? "You"} src={profile?.avatarUrl ?? undefined} />
+                      <div className={styles.profileField}>
+                        <Input
+                          label="Name"
+                          value={name}
+                          onChange={(event) => setName(event.target.value)}
+                          placeholder="Your name"
+                          autoComplete="name"
+                        />
+                      </div>
+                    </div>
+                    <div className={styles.panelActions}>
+                      <Button
+                        variant="secondary"
+                        onClick={() => void saveName()}
+                        disabled={!nameDirty}
+                        loading={savingName}
+                      >
+                        Save name
+                      </Button>
+                    </div>
+                  </Card>
+                )}
+              </TabPanel>
 
-          <TabPanel value="security">
-            <Card padding="lg" className={styles.panel}>
-              <h2 className={styles.panelTitle}>Security</h2>
-              <p className={styles.panelHelp}>Connected providers and sessions arrive with sign-in.</p>
-              <div className={styles.row}>
-                <span>Providers</span>
-                <Tag variant="status">None connected</Tag>
-              </div>
-              <div className={styles.row}>
-                <span>Sessions</span>
-                <Tag variant="status">None</Tag>
-              </div>
-              <Button variant="secondary" disabled>
-                Sign out other sessions
-              </Button>
-            </Card>
-          </TabPanel>
+              <TabPanel value="security">
+                <Card padding="lg" className={styles.panel}>
+                  <PanelHead
+                    icon={<KeyRound size={20} strokeWidth={1.5} aria-hidden="true" />}
+                    title="Security"
+                    help="Connected providers and sessions arrive with sign-in management."
+                  />
+                  <div className={styles.row}>
+                    <span className={styles.rowText}>
+                      <KeyRound size={16} strokeWidth={1.5} aria-hidden="true" className={styles.rowIcon} />
+                      <span>
+                        <span className={styles.rowTitle}>Providers</span>
+                        <span className={styles.rowSub}>How you sign in</span>
+                      </span>
+                    </span>
+                    <Tag variant="status">None connected</Tag>
+                  </div>
+                  <div className={styles.row}>
+                    <span className={styles.rowText}>
+                      <Laptop size={16} strokeWidth={1.5} aria-hidden="true" className={styles.rowIcon} />
+                      <span>
+                        <span className={styles.rowTitle}>Sessions</span>
+                        <span className={styles.rowSub}>Devices signed in</span>
+                      </span>
+                    </span>
+                    <Tag variant="status">None</Tag>
+                  </div>
+                  <div className={styles.panelActions}>
+                    <Button variant="secondary" disabled>
+                      Sign out other sessions
+                    </Button>
+                  </div>
+                </Card>
+              </TabPanel>
 
-          <TabPanel value="appearance">
-            <Card padding="lg" className={styles.panel}>
-              <h2 className={styles.panelTitle}>Appearance</h2>
-              <p className={styles.panelHelp}>
-                Saved in this browser. Follows the system until you choose.
-              </p>
-              <div className={styles.themeGroup} role="group" aria-label="Theme">
-                {(["system", "light", "dark"] as const).map((choice) => (
-                  <Button
-                    key={choice}
-                    variant={theme === choice ? "primary" : "secondary"}
-                    aria-pressed={theme === choice}
-                    onClick={() => setTheme(choice)}
-                  >
-                    {choice.charAt(0).toUpperCase() + choice.slice(1)}
-                  </Button>
-                ))}
-              </div>
-            </Card>
-          </TabPanel>
+              <TabPanel value="appearance">
+                <Card padding="lg" className={styles.panel}>
+                  <PanelHead
+                    icon={<Sun size={20} strokeWidth={1.5} aria-hidden="true" />}
+                    title="Appearance"
+                    help="Saved in this browser. System follows your operating setting."
+                  />
+                  <div className={styles.themeGrid} role="radiogroup" aria-label="Theme">
+                    {themeChoices.map((choice) => (
+                      <button
+                        key={choice.value}
+                        type="button"
+                        role="radio"
+                        aria-checked={theme === choice.value}
+                        className={styles.themeTile}
+                        onClick={() => setThemeChoice(choice.value)}
+                      >
+                        <IconTile icon={choice.icon} />
+                        <span className={styles.themeLabel}>{choice.label}</span>
+                        {theme === choice.value ? (
+                          <Check size={16} strokeWidth={1.5} aria-hidden="true" className={styles.themeCheck} />
+                        ) : null}
+                      </button>
+                    ))}
+                  </div>
+                </Card>
+              </TabPanel>
 
-          <TabPanel value="ai">
-            <Card padding="lg" className={styles.panel}>
-              <h2 className={styles.panelTitle}>AI</h2>
-              <Switch
-                label="Hide AI"
-                hint="Removes the collaborator from rooms and hides proposals. The canvas keeps working."
-                checked={hideAi}
-                onCheckedChange={setHideAi}
-              />
-              <p className={styles.panelHelp}>
-                Stored in this browser until settings sync with the backend.
-              </p>
-            </Card>
-          </TabPanel>
+              <TabPanel value="ai">
+                <Card padding="lg" className={styles.panel}>
+                  <PanelHead
+                    icon={<Cpu size={20} strokeWidth={1.5} aria-hidden="true" />}
+                    title="AI"
+                    help="The collaborator proposes in dashed lines. Hiding it never blocks the canvas."
+                  />
+                  <Switch
+                    label="Hide AI"
+                    hint="Removes the collaborator from rooms and hides proposals. The canvas keeps working."
+                    checked={hideAi}
+                    onCheckedChange={onHideAi}
+                  />
+                  <p className={styles.panelHelp}>Stored on your account and applied in every room.</p>
+                </Card>
+              </TabPanel>
 
-          <TabPanel value="data">
-            <Card padding="lg" className={styles.panel}>
-              <h2 className={styles.panelTitle}>Data</h2>
-              <div className={styles.row}>
-                <div>
-                  <p className={styles.rowTitle}>Export my data</p>
-                  <p className={styles.panelHelp}>
-                    Specs, notes and room metadata as a Markdown pack and JSON.
-                  </p>
-                </div>
-                <Button variant="secondary" disabled>
-                  Export
-                </Button>
-              </div>
-              <div className={styles.danger}>
-                <div>
-                  <p className={styles.rowTitle}>Delete account</p>
-                  <p className={styles.panelHelp}>
-                    Removes your rooms, memberships, credits and history. This cannot be undone.
-                  </p>
-                </div>
-                <Button variant="danger" onClick={() => setDeleteOpen(true)}>
-                  Delete account
-                </Button>
-              </div>
-            </Card>
-          </TabPanel>
-        </Tabs>
+              <TabPanel value="data">
+                <Card padding="lg" className={styles.panel}>
+                  <PanelHead
+                    icon={<Download size={20} strokeWidth={1.5} aria-hidden="true" />}
+                    title="Data"
+                    help="Your export holds your own content only: profile, rooms, memberships, ledger and payments."
+                  />
+                  <div className={styles.row}>
+                    <span className={styles.rowText}>
+                      <Download size={16} strokeWidth={1.5} aria-hidden="true" className={styles.rowIcon} />
+                      <span>
+                        <span className={styles.rowTitle}>Export my data</span>
+                        <span className={styles.rowSub}>As JSON, downloaded to this device</span>
+                      </span>
+                    </span>
+                    <Button variant="secondary" onClick={downloadExport} disabled={!exportData}>
+                      Export
+                    </Button>
+                  </div>
+                  <div className={styles.danger}>
+                    <div>
+                      <p className={styles.rowTitle}>Delete account</p>
+                      <p className={styles.panelHelp}>
+                        Removes your rooms, memberships, credits and history. This cannot be undone.
+                      </p>
+                    </div>
+                    <Button variant="danger" onClick={() => setDeleteOpen(true)}>
+                      Delete account
+                    </Button>
+                  </div>
+                </Card>
+              </TabPanel>
+            </Tabs>
+          </div>
+        </div>
       </div>
 
       <Dialog
@@ -161,16 +335,14 @@ export function Settings() {
         description="Rooms, memberships, credits and history are removed. Owned rooms are deleted for everyone in them."
         footer={
           <>
-            <Button variant="secondary" onClick={() => setDeleteOpen(false)}>
+            <Button variant="secondary" onClick={() => setDeleteOpen(false)} disabled={deleting}>
               Keep account
             </Button>
             <Button
               variant="danger"
               disabled={confirmation.trim().toLowerCase() !== "delete my account"}
-              onClick={() => {
-                setDeleteOpen(false);
-                setConfirmation("");
-              }}
+              loading={deleting}
+              onClick={() => void confirmDelete()}
             >
               Delete account
             </Button>
@@ -184,7 +356,7 @@ export function Settings() {
           autoComplete="off"
         />
         <p className={styles.panelHelp}>
-          Deletion runs on the server, so this button is inert until the backend is connected.
+          Deletion runs immediately on the server. There is no undo and no grace period.
         </p>
       </Dialog>
     </AppShell>

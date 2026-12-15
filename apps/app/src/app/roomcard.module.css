@@ -1,0 +1,154 @@
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border-radius: var(--r-3);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+  transition:
+    box-shadow var(--t-panel) var(--ease-out),
+    transform var(--t-panel) var(--ease-out);
+}
+
+.card:hover {
+  box-shadow: var(--shadow-lift);
+  transform: translateY(calc(var(--sp-1) * -0.5));
+}
+
+.visual {
+  position: relative;
+  min-height: var(--sp-24);
+  display: grid;
+  place-items: center;
+  background-color: var(--fill-2);
+  background-image: var(--canvas-dot);
+  background-size: var(--canvas-dot-size);
+  color: var(--ink-2);
+  padding: var(--sp-4);
+}
+
+.diagram {
+  width: calc(var(--sp-24) + var(--sp-8));
+  height: auto;
+}
+
+.role {
+  position: absolute;
+  top: var(--sp-3);
+  inset-inline-end: var(--sp-3);
+  pointer-events: none;
+}
+
+.stretch {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.body {
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: var(--sp-4);
+}
+
+.name {
+  font-size: var(--fs-body);
+  font-weight: var(--fw-ui);
+  letter-spacing: var(--track-h);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: var(--sp-8);
+}
+
+.count {
+  font-size: var(--fs-sm);
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.edited {
+  margin-inline-start: auto;
+  font-family: var(--font-mono);
+  font-size: var(--fs-tag);
+  letter-spacing: var(--track-eyebrow);
+  text-transform: uppercase;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.actionButton {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--sp-8);
+  height: var(--sp-8);
+  flex: none;
+  border-radius: var(--r-pill);
+  background: var(--tile);
+  color: var(--ink-2);
+  transition:
+    background-color var(--t-fast) var(--ease-out),
+    color var(--t-fast) var(--ease-out);
+}
+
+.actionButton:hover {
+  background: var(--ink);
+  color: var(--on-ink);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  width: 100%;
+  min-height: var(--target);
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--tile);
+  border-radius: var(--r-2);
+  color: var(--ink);
+  text-align: start;
+  transition: background-color var(--t-fast) var(--ease-out);
+}
+
+.row:hover {
+  background: var(--fill-3);
+}
+
+.rowName {
+  flex: 1;
+  min-width: 0;
+  font-weight: var(--fw-ui);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rowMeta {
+  font-size: var(--fs-sm);
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.rowChevron {
+  color: var(--ink-3);
+  flex: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card:hover {
+    transform: none;
+  }
+}

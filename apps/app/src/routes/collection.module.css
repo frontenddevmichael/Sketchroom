@@ -1,6 +1,20 @@
+.page {
+  padding: var(--sp-8) var(--page-pad) var(--sp-16);
+}
+
+.inner {
+  max-width: var(--col);
+  margin-inline: auto;
+  display: grid;
+  gap: var(--sp-8);
+}
+
 .header {
-  padding: var(--sp-8) var(--sp-8) var(--sp-4);
-  border-bottom: var(--stroke-ghost) solid var(--hair);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  flex-wrap: wrap;
 }
 
 .eyebrow {
@@ -13,17 +27,26 @@
 
 .title {
   font-size: var(--fs-h2);
-  letter-spacing: var(--track-h);
-  margin-block-start: var(--sp-2);
+  font-weight: var(--fw-display);
+  letter-spacing: var(--track-hero);
+  margin-block-start: var(--sp-1);
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-size: var(--fs-tag);
+  letter-spacing: var(--track-eyebrow);
+  text-transform: uppercase;
+  color: var(--ink-2);
+  white-space: nowrap;
 }
 
 .body {
-  padding: var(--sp-8) var(--sp-8) var(--sp-16);
+  display: grid;
 }
 
-@media (max-width: 64rem) {
-  .header,
-  .body {
-    padding-inline: var(--sp-4);
-  }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: var(--sp-4);
 }
