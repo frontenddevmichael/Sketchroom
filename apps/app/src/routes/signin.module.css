@@ -28,6 +28,8 @@
   flex-direction: column;
   gap: calc(var(--sp-6) * 1.08);
   min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
   padding: clamp(var(--sp-4), 3vw, var(--sp-12));
 }
 
@@ -59,13 +61,12 @@
 }
 
 .body {
-  flex: 1;
   display: flex;
   flex-direction: column;
-  justify-content: center;
   gap: calc(var(--sp-6) * 1.08);
   width: 100%;
   max-width: calc(20rem * 1.08);
+  margin-block: auto;
   margin-inline: auto;
 }
 
@@ -160,13 +161,15 @@
   }
 
   .shell {
-    min-height: min(38rem, calc(100dvh - var(--sp-12)));
+    height: min(38rem, calc(100dvh - var(--sp-12)));
   }
 }
 
 @media (max-width: 60rem) {
   .shell {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, auto) minmax(var(--sp-32), 1fr);
+    height: calc(100dvh - var(--sp-8));
     border-radius: var(--r-bento);
   }
 }

@@ -80,7 +80,7 @@
   flex-direction: column;
   gap: calc(var(--sp-2) * 1.08);
   opacity: 0;
-  filter: blur(var(--blur-in-soft));
+  filter: blur(var(--blur-in));
   transform: translateY(var(--sp-2));
   transition:
     opacity var(--t-reveal) var(--ease-out),
@@ -175,7 +175,7 @@
 
 @media (max-width: 60rem) {
   .pane {
-    min-height: 23rem;
+    min-height: 0;
     border-radius: 0 0 var(--r-bento) var(--r-bento);
   }
 
