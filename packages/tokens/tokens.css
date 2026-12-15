@@ -112,4 +112,6 @@
   --plate-lift: drop-shadow(0 2px 5px rgb(0 0 0 / .35));
 }
 @media (prefers-reduced-motion: reduce) { :root { --t-fast: 0ms; --t-panel: 0ms; --t-reveal: 0ms; } }
+/* In-app Motion preference (Settings → Appearance): same zeroing on demand. */
+:root[data-motion="reduced"] { --t-fast: 0ms; --t-panel: 0ms; --t-reveal: 0ms; --t-commit: 0ms; }
 @media (prefers-reduced-transparency: reduce) { :root { --glass-fill: var(--surface); --glass-blur: 0px; } }
