@@ -183,41 +183,6 @@ function EditRow({ room, index }: { room: RoomSummary; index: number }) {
   );
 }
 
-function RingCard({ owned, shared }: { owned: number; shared: number }) {
-  const total = owned + shared;
-  const pct = total === 0 ? 0 : Math.round((owned / total) * 100);
-  const circumference = 2 * Math.PI * 34;
-  return (
-    <Card padding="lg" className={styles.ringCard}>
-      <h3 className={styles.cardTitle}>Rooms by access</h3>
-      <div className={styles.ringWrap}>
-        <svg viewBox="0 0 96 96" className={styles.ringSvg} aria-hidden="true">
-          <circle cx="48" cy="48" r="34" className={styles.ringTrack} />
-          <circle
-            cx="48"
-            cy="48"
-            r="34"
-            className={styles.ringValue}
-            strokeDasharray={`${(pct / 100) * circumference} ${circumference}`}
-            transform="rotate(-90 48 48)"
-          />
-        </svg>
-        <span className={styles.ringPct}>{total === 0 ? "—" : `${pct}%`}</span>
-      </div>
-      <div className={styles.legend}>
-        <span className={styles.legendRow}>
-          <span className={`${styles.swatch} ${styles.swatchInk}`} aria-hidden="true" />
-          Yours · {owned}
-        </span>
-        <span className={styles.legendRow}>
-          <span className={`${styles.swatch} ${styles.swatchShared}`} aria-hidden="true" />
-          Shared · {shared}
-        </span>
-      </div>
-    </Card>
-  );
-}
-
 function ContinueCard({
   room,
   onCreate,
@@ -485,9 +450,6 @@ export function Dashboard() {
               openLabel="Go to shared rooms"
             />
 
-            <div className={styles.slotRing}>
-              <RingCard owned={owned.length} shared={shared.length} />
-            </div>
             <section className={styles.slotEdits} aria-labelledby="edits-title">
               <Card padding="lg" className={styles.bentoCard}>
                 <div className={styles.cardHead}>

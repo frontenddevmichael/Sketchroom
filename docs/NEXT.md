@@ -2,6 +2,15 @@
 
 State of the build after the first session. Nothing here is a claim of completeness.
 
+## Shell v3: bento sidebar + nav cards, no sheet (2026-12)
+
+- Owner-directed: the Rooms-by-access ring card is removed; the floating
+  sheet is gone — the **sidebar** (segmented Workspace/Account groups with
+  chevron-collapsed bodies, count badges, whole-sidebar collapse to an
+  icon rail, persisted in `sr-sidebar`) and the **top nav bar** are now
+  the two bento cards on the grey ground. Verified live in Chrome
+  (collapse toggle + segment chevron exercised); evidence re-captured.
+
 ## Dashboard complete rebuild: sheet shell + bento (2026-12)
 
 - Owner-directed full redesign from the Skead ref, translated to
