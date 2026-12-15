@@ -2,6 +2,17 @@
 
 State of the build after the first session. Nothing here is a claim of completeness.
 
+## Workspace + settings refinements (2026-12)
+
+- Owner-directed: the dashboard's "Credits spent" chart section is removed
+  (balance stat stays); Settings is now a segmented rail + one vertical
+  scroll (sticky rail, scrollspy, smooth-scroll jumps, horizontal pill rail
+  on mobile) instead of tabs; the sidebar profile card moved under the
+  credits-balance card. Evidence re-captured in
+  `docs/evidence/dashboard-rebuild/`; axe clean. Note: the evidence
+  script's axe phase now runs in a fresh context — a long capture session
+  exhausts the first browser context (`ERR_INSUFFICIENT_RESOURCES`).
+
 ## Share dialog + invite accept (2026-12)
 
 - Owner room cards/rows now carry a Share action (`app/ShareDialog.tsx`):
@@ -75,9 +86,10 @@ State of the build after the first session. Nothing here is a claim of completen
   placeholders, trailing password reveal, ink submit, borderless theme disc.
   Right pane: three owner-supplied abstract photographs
   (`public/auth/proposed.webp`, `committed.webp`, `presence.webp`) cycling every
-  6s with blur-faded captions in a glass card, segment meter and circular
-  controls; pauses on hover, tab hide and the pause control; reduced motion
-  starts paused. The photo pane is flush to the sheet's top/right/bottom edges;
+  6s with blur-faded captions directly on the photograph over a subtle foot
+  shade, segment meter and previous/next controls (no pause button, no glass
+  card); pauses on hover and tab hide; reduced motion does not auto-play. The
+  photo pane is flush to the sheet's top/right/bottom edges;
   the old eyebrow/counter row is gone. Evidence:
   `docs/evidence/auth-rebuild/` (375/768/1280/1920, light + dark, create, error,
   slides, focus, reduced motion checked); axe clean in both themes.

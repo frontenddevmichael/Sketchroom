@@ -28,6 +28,62 @@
   letter-spacing: var(--track-hero);
 }
 
+/* Segmented rail + one vertical scroll (Apple Settings pattern). */
+.layout {
+  display: grid;
+  grid-template-columns: 13rem minmax(0, 1fr);
+  gap: var(--sp-6);
+  align-items: start;
+}
+
+.segmentNav {
+  position: sticky;
+  top: var(--sp-6);
+  display: grid;
+  gap: var(--sp-1);
+  padding: var(--sp-2);
+  background: var(--surface);
+  border-radius: var(--r-3);
+  box-shadow: var(--shadow-card);
+}
+
+.segItem {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: var(--control-h);
+  padding-inline: var(--sp-3);
+  border-radius: var(--r-2);
+  background: transparent;
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-ui);
+  text-align: start;
+  transition:
+    background-color var(--t-fast) var(--ease-out),
+    color var(--t-fast) var(--ease-out);
+}
+
+.segItem:hover {
+  background: var(--tint);
+  color: var(--ink);
+}
+
+.segItem[aria-current="true"] {
+  background: var(--ink);
+  color: var(--on-ink);
+}
+
+.sections {
+  display: grid;
+  gap: var(--sp-6);
+  min-width: 0;
+}
+
+.section {
+  scroll-margin-top: var(--sp-6);
+}
+
 .panel {
   display: grid;
   gap: var(--sp-4);
@@ -158,6 +214,26 @@
 }
 
 @media (max-width: 48rem) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+
+  .segmentNav {
+    top: 0;
+    z-index: var(--z-panel);
+    display: flex;
+    overflow-x: auto;
+    padding: var(--sp-1);
+    border-radius: var(--r-pill);
+  }
+
+  .segItem {
+    flex: none;
+    white-space: nowrap;
+    border-radius: var(--r-pill);
+    min-height: var(--target);
+  }
+
   .themeGrid {
     grid-template-columns: 1fr;
   }

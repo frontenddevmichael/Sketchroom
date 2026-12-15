@@ -24,8 +24,6 @@ import {
   Input,
   SkeletonCard,
   Switch,
-  TabPanel,
-  Tabs,
   Tag,
 } from "@sketchroom/ui";
 import { api } from "../../../../convex/_generated/api";
@@ -34,6 +32,24 @@ import { setTheme } from "../app/theme";
 import styles from "./settings.module.css";
 
 type ThemeChoice = "system" | "light" | "dark";
+
+const SECTIONS = [
+  { id: "profile", label: "Profile" },
+  { id: "security", label: "Security" },
+  { id: "appearance", label: "Appearance" },
+  { id: "ai", label: "AI" },
+  { id: "data", label: "Data" },
+] as const;
+
+type SectionId = (typeof SECTIONS)[number]["id"];
+
+const SECTION_ICONS: Record<SectionId, ReactNode> = {
+  profile: <User size={16} strokeWidth={1.5} aria-hidden="true" />,
+  security: <KeyRound size={16} strokeWidth={1.5} aria-hidden="true" />,
+  appearance: <Sun size={16} strokeWidth={1.5} aria-hidden="true" />,
+  ai: <Cpu size={16} strokeWidth={1.5} aria-hidden="true" />,
+  data: <Download size={16} strokeWidth={1.5} aria-hidden="true" />,
+};
 
 function storedTheme(): ThemeChoice {
   // URL wins (evidence captures), then storage, then system — mirrors theme.ts.
@@ -64,7 +80,7 @@ export function Settings() {
   const saveHideAi = useMutation(api.settings.setHideAi);
   const deleteAccount = useMutation(api.settings.deleteAccount);
 
-  const [tab, setTab] = useState("profile");
+  const [active, setActive] = useState<SectionId>("profile");
   const [theme, setThemeChoice] = useState<ThemeChoice>(storedTheme);
 
   const [name, setName] = useState("");
@@ -75,6 +91,23 @@ export function Settings() {
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [confirmation, setConfirmation] = useState("");
   const [deleting, setDeleting] = useState(false);
+
+  // Scrollspy: highlight the segment whose section crosses the upper third.
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) setActive(entry.target.id.replace("settings-", "") as SectionId);
+        }
+      },
+      { rootMargin: "-25% 0% -65% 0%", threshold: 0 },
+    );
+    for (const section of SECTIONS) {
+      const el = document.getElementById(`settings-${section.id}`);
+      if (el) observer.observe(el);
+    }
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     if (profile && syncedName !== profile.name) {
@@ -93,6 +126,14 @@ export function Settings() {
       setTheme(theme);
     }
   }, [theme]);
+
+  const jumpTo = (id: SectionId) => {
+    const el = document.getElementById(`settings-${id}`);
+    if (!el) return;
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+    setActive(id);
+  };
 
   const hideAi = hideAiDraft ?? profile?.hideAi ?? false;
   const nameDirty = name.trim().length > 0 && name.trim() !== syncedName;
@@ -159,21 +200,25 @@ export function Settings() {
             <h1 className={styles.title}>Settings</h1>
           </header>
 
-          <div className="sr-rise" style={{ "--rise-delay": "70ms" } as CSSProperties}>
-            <Tabs
-              variant="pill"
-              tabs={[
-                { value: "profile", label: "Profile" },
-                { value: "security", label: "Security" },
-                { value: "appearance", label: "Appearance" },
-                { value: "ai", label: "AI" },
-                { value: "data", label: "Data" },
-              ]}
-              value={tab}
-              onValueChange={setTab}
-              label="Settings sections"
-            >
-              <TabPanel value="profile">
+          <div className={`sr-rise ${styles.layout}`} style={{ "--rise-delay": "70ms" } as CSSProperties}>
+            <nav className={styles.segmentNav} aria-label="Settings sections">
+              {SECTIONS.map((section) => (
+                <button
+                  key={section.id}
+                  type="button"
+                  className={styles.segItem}
+                  aria-current={active === section.id ? "true" : undefined}
+                  aria-pressed={active === section.id}
+                  onClick={() => jumpTo(section.id)}
+                >
+                  {SECTION_ICONS[section.id]}
+                  <span>{section.label}</span>
+                </button>
+              ))}
+            </nav>
+
+            <div className={styles.sections}>
+              <section id="settings-profile" className={styles.section} aria-label="Profile">
                 {profile === undefined ? (
                   <SkeletonCard label="Loading profile" />
                 ) : (
@@ -219,9 +264,9 @@ export function Settings() {
                     </div>
                   </Card>
                 )}
-              </TabPanel>
+              </section>
 
-              <TabPanel value="security">
+              <section id="settings-security" className={styles.section} aria-label="Security">
                 <Card padding="lg" className={styles.panel}>
                   <PanelHead
                     icon={<KeyRound size={20} strokeWidth={1.5} aria-hidden="true" />}
@@ -254,9 +299,9 @@ export function Settings() {
                     </Button>
                   </div>
                 </Card>
-              </TabPanel>
+              </section>
 
-              <TabPanel value="appearance">
+              <section id="settings-appearance" className={styles.section} aria-label="Appearance">
                 <Card padding="lg" className={styles.panel}>
                   <PanelHead
                     icon={<Sun size={20} strokeWidth={1.5} aria-hidden="true" />}
@@ -282,9 +327,9 @@ export function Settings() {
                     ))}
                   </div>
                 </Card>
-              </TabPanel>
+              </section>
 
-              <TabPanel value="ai">
+              <section id="settings-ai" className={styles.section} aria-label="AI">
                 <Card padding="lg" className={styles.panel}>
                   <PanelHead
                     icon={<Cpu size={20} strokeWidth={1.5} aria-hidden="true" />}
@@ -299,9 +344,9 @@ export function Settings() {
                   />
                   <p className={styles.panelHelp}>Stored on your account and applied in every room.</p>
                 </Card>
-              </TabPanel>
+              </section>
 
-              <TabPanel value="data">
+              <section id="settings-data" className={styles.section} aria-label="Data">
                 <Card padding="lg" className={styles.panel}>
                   <PanelHead
                     icon={<Download size={20} strokeWidth={1.5} aria-hidden="true" />}
@@ -332,8 +377,8 @@ export function Settings() {
                     </Button>
                   </div>
                 </Card>
-              </TabPanel>
-            </Tabs>
+              </section>
+            </div>
           </div>
         </div>
       </div>

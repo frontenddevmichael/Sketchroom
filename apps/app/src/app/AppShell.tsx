@@ -91,23 +91,6 @@ export function AppShell({ children }: { children: ReactNode }) {
           <Logo variant="wordmark" size="sm" />
         </a>
 
-        <div className={styles.account}>
-          <Avatar name={accountName} size="sm" />
-          <span className={styles.accountText}>
-            <span className={styles.accountName}>{accountName}</span>
-            <span className={styles.accountSub}>Workspace</span>
-          </span>
-          <button
-            type="button"
-            className={styles.signOut}
-            onClick={() => void signOut()}
-            aria-label="Sign out"
-            title="Sign out"
-          >
-            <LogOut size={16} strokeWidth={1.5} aria-hidden="true" />
-          </button>
-        </div>
-
         <div className={styles.search}>
           <Search size={16} strokeWidth={1.5} aria-hidden="true" className={styles.searchIcon} />
           <label className="sr-only" htmlFor="shell-search">
@@ -163,6 +146,23 @@ export function AppShell({ children }: { children: ReactNode }) {
           >
             Buy credits
           </Button>
+        </div>
+
+        <div className={styles.account}>
+          <Avatar name={accountName} size="sm" />
+          <span className={styles.accountText}>
+            <span className={styles.accountName}>{accountName}</span>
+            <span className={styles.accountSub}>Workspace</span>
+          </span>
+          <button
+            type="button"
+            className={styles.signOut}
+            onClick={() => void signOut()}
+            aria-label="Sign out"
+            title="Sign out"
+          >
+            <LogOut size={16} strokeWidth={1.5} aria-hidden="true" />
+          </button>
         </div>
       </aside>
 

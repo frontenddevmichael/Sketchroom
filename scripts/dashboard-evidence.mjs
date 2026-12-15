@@ -112,16 +112,35 @@ for (const theme of THEMES) {
 }
 
 // Axe: serious/critical only, per route at 375 + 1280 in both themes.
+// Runs in a fresh context: 41 full-page captures exhaust the first one
+// (ERR_INSUFFICIENT_RESOURCES on later navigations).
 const axeSource = readFileSync(new URL("../node_modules/axe-core/axe.min.js", import.meta.url), "utf8");
 let axeFailures = 0;
+const axeCtx = await browser.newContext({
+  viewport: { width: 1280, height: 900 },
+  storageState: await context.storageState(),
+});
+let axePage = await axeCtx.newPage();
+async function axeGoto(url, width) {
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      await axePage.setViewportSize({ width, height: 900 });
+      await axePage.goto(url, { waitUntil: "networkidle", timeout: 30000 });
+      return;
+    } catch (error) {
+      console.log(`axe goto retry ${attempt} (${url}): ${String(error).split("\n")[0]}`);
+      await axePage.close().catch(() => {});
+      axePage = await axeCtx.newPage();
+    }
+  }
+  throw new Error(`axe goto failed: ${url}`);
+}
 for (const theme of THEMES) {
   for (const width of [375, 1280]) {
     for (const [name, path] of ROUTES) {
-      await page.setViewportSize({ width, height: 900 });
-      await page.goto(`${BASE}${path}${path.includes("?") ? "&" : "?"}theme=${theme}`, {
-        waitUntil: "networkidle",
-        timeout: 30000,
-      });
+      const target = `${BASE}${path}${path.includes("?") ? "&" : "?"}theme=${theme}`;
+      await axeGoto(target, width);
+      const page = axePage;
       await page.addScriptTag({ content: axeSource });
       const results = await page.evaluate(async () =>
         // eslint-disable-next-line no-undef
@@ -144,6 +163,7 @@ for (const theme of THEMES) {
   }
 }
 
+await axeCtx.close();
 await context.close();
 await browser.close();
 

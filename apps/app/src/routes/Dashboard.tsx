@@ -6,7 +6,6 @@ import { Archive, CreditCard, LayoutGrid, Plus, Rows3, Users } from "lucide-reac
 import {
   Button,
   Card,
-  Chart,
   Dialog,
   EmptyState,
   Input,
@@ -21,42 +20,6 @@ import { ShareDialog } from "../app/ShareDialog";
 import styles from "./dashboard.module.css";
 
 type View = "grid" | "table";
-
-type LedgerEntry = { delta: number; kind: string; createdAt: number };
-
-const DAY_MS = 86_400_000;
-
-/**
- * Net credit spend per day for the last 30 days, from the ledger:
- * reserves spend, refunds pay back. Projection is the trailing 7-day
- * daily average, drawn dashed (proposed) against the solid actual.
- */
-function spendSeries(entries: LedgerEntry[] | undefined, now = Date.now()) {
-  const days = 30;
-  const buckets = new Array<number>(days).fill(0);
-  const start = new Date(now);
-  start.setHours(0, 0, 0, 0);
-  const startMs = start.getTime() - (days - 1) * DAY_MS;
-  let hasSpend = false;
-  for (const entry of entries ?? []) {
-    if (entry.kind !== "reserve" && entry.kind !== "refund") continue;
-    const index = Math.floor((entry.createdAt - startMs) / DAY_MS);
-    if (index < 0 || index >= days) continue;
-    buckets[index] = (buckets[index] ?? 0) - entry.delta;
-    if (entry.kind === "reserve") hasSpend = true;
-  }
-  const clamped = buckets.map((value) => Math.max(0, Math.round(value)));
-  const fmt = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" });
-  const label = (offset: number) => fmt.format(new Date(startMs + offset * DAY_MS));
-  const actual = clamped.map((value, index) => ({ label: label(index), value }));
-  const recent = clamped.slice(-7);
-  const average = Math.round(recent.reduce((sum, value) => sum + value, 0) / Math.max(recent.length, 1));
-  const projected = Array.from({ length: 7 }, (_, index) => ({
-    label: label(days + index),
-    value: average,
-  }));
-  return { actual, projected, hasSpend };
-}
 
 function EmptyRoomsScene() {
   return (
@@ -88,7 +51,6 @@ export function Dashboard() {
   const rooms = useQuery(api.rooms.list, {});
   const stats = useQuery(api.rooms.stats, {});
   const balance = useQuery(api.credits.balance, {});
-  const ledger = useQuery(api.credits.ledger, { limit: 100 });
   const create = useMutation(api.rooms.create);
   const archiveRoom = useMutation(api.rooms.archive);
 
@@ -98,7 +60,6 @@ export function Dashboard() {
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
 
-  const series = useMemo(() => spendSeries(ledger), [ledger]);
   const visible = useMemo(
     () =>
       (rooms ?? []).filter((room) =>
@@ -185,37 +146,6 @@ export function Dashboard() {
           <section
             className={`sr-rise ${styles.section}`}
             style={{ "--rise-delay": "140ms" } as CSSProperties}
-            aria-labelledby="usage-title"
-          >
-            <div className={styles.sectionHead}>
-              <h2 id="usage-title" className={styles.sectionTitle}>
-                Credits spent
-              </h2>
-              <span className={styles.mono}>Last 30 days</span>
-            </div>
-            <Card padding="lg">
-              {series.hasSpend ? (
-                <Chart
-                  label="Credits spent over the last 30 days, with a dashed projection at the current rate"
-                  actual={series.actual}
-                  projected={series.projected}
-                  height={180}
-                />
-              ) : (
-                <div className={styles.usageEmpty} role="status">
-                  <ProposedIcon size={40} aria-hidden="true" />
-                  <p className={styles.usageEmptyText}>
-                    Nothing spent yet. Build from prompt, prompt the collaborator or review the
-                    plan, and the cost appears here before each run.
-                  </p>
-                </div>
-              )}
-            </Card>
-          </section>
-
-          <section
-            className={`sr-rise ${styles.section}`}
-            style={{ "--rise-delay": "210ms" } as CSSProperties}
             aria-labelledby="rooms-title"
           >
             <div className={styles.sectionHead}>
