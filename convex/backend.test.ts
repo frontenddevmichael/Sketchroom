@@ -810,3 +810,44 @@ describe("presence", () => {
     expect(await t.run(async (ctx) => (await ctx.db.query("roomPresence").collect()).length)).toBe(0);
   });
 });
+
+describe("rooms.stats", () => {
+  it("counts live rooms, distinct collaborators and this month's proposals", async () => {
+    const t = setup();
+    const roomId = await seedRoom(t);
+    await t.run(async (ctx) => {
+      await ctx.db.insert("proposals", {
+        roomId,
+        createdBy: owner.subject,
+        action: "build",
+        status: "ready",
+        creditsReserved: 0,
+        creditsCharged: 60,
+        model: "test-model",
+        createdAt: Date.now(),
+        elementIds: [],
+      });
+    });
+    expect(await t.withIdentity(owner).query(api.rooms.stats, {})).toEqual({
+      rooms: 1,
+      collaborators: 2,
+      proposalsThisMonth: 1,
+    });
+    expect(await t.withIdentity(stranger).query(api.rooms.stats, {})).toEqual({
+      rooms: 0,
+      collaborators: 0,
+      proposalsThisMonth: 0,
+    });
+  });
+
+  it("excludes archived rooms from the counts", async () => {
+    const t = setup();
+    const roomId = await seedRoom(t);
+    await t.withIdentity(owner).mutation(api.rooms.archive, { roomId, archived: true });
+    expect(await t.withIdentity(owner).query(api.rooms.stats, {})).toEqual({
+      rooms: 0,
+      collaborators: 0,
+      proposalsThisMonth: 0,
+    });
+  });
+});

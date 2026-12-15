@@ -4,20 +4,24 @@
   gap: var(--sp-1);
   min-height: var(--sp-8);
   padding: 0 var(--sp-3);
-  border: var(--stroke-ghost) solid var(--hair-strong);
+  border: var(--stroke-ghost) solid transparent;
   border-radius: var(--r-pill);
   background: var(--surface);
+  box-shadow: var(--shadow-field);
   color: var(--ink);
   font-family: var(--font-mono);
   font-size: var(--fs-sm);
+  transition: box-shadow var(--t-fast) var(--ease-out);
 }
 
 .meter:hover {
-  border-color: var(--ink-3);
+  box-shadow: var(--shadow-raise);
 }
 
 .low {
+  /* Low balance is a state, so the dashed outline returns (dashed = proposed/at-risk). */
   border-style: dashed;
+  border-color: var(--hair-strong);
 }
 
 .icon {

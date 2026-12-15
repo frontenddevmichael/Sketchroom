@@ -5,11 +5,13 @@ export type IconTileProps = {
   icon: ReactNode;
   label?: string;
   active?: boolean;
+  /** `ink` renders the solid black tile with a paper glyph (dash 2 feature tiles). */
+  tone?: "tile" | "ink";
   onClick?: () => void;
   title?: string;
 };
 
-export function IconTile({ icon, label, active = false, onClick, title }: IconTileProps) {
+export function IconTile({ icon, label, active = false, tone = "tile", onClick, title }: IconTileProps) {
   const content = (
     <>
       <span className={styles.icon}>{icon}</span>
@@ -24,7 +26,7 @@ export function IconTile({ icon, label, active = false, onClick, title }: IconTi
         title={title}
         aria-pressed={active}
         onClick={onClick}
-        className={[styles.tile, active ? styles.active : "", label ? styles.withLabel : ""]
+        className={[styles.tile, tone === "ink" || active ? styles.active : "", label ? styles.withLabel : ""]
           .filter(Boolean)
           .join(" ")}
       >
@@ -36,7 +38,7 @@ export function IconTile({ icon, label, active = false, onClick, title }: IconTi
   return (
     <span
       title={title}
-      className={[styles.tile, active ? styles.active : "", label ? styles.withLabel : ""]
+      className={[styles.tile, tone === "ink" || active ? styles.active : "", label ? styles.withLabel : ""]
         .filter(Boolean)
         .join(" ")}
     >

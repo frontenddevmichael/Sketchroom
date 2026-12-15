@@ -84,6 +84,27 @@ ol[role="list"] {
   color: var(--on-ink);
 }
 
+/* Staggered page entrance: blur-fade with a short settle. Delay per element
+   via --rise-delay (0ms default). Reduced motion collapses it via the
+   global rule below (duration forced to ~0, final state via fill-mode). */
+@keyframes sr-rise {
+  from {
+    opacity: 0;
+    filter: blur(var(--blur-in-soft));
+    translate: 0 var(--sp-3);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    translate: 0 0;
+  }
+}
+
+.sr-rise {
+  animation: sr-rise var(--t-reveal) var(--ease-out) both;
+  animation-delay: var(--rise-delay, 0ms);
+}
+
 .sr-only {
   position: absolute;
   width: var(--stroke-ghost);

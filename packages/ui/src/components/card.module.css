@@ -1,7 +1,9 @@
 .card {
   background: var(--surface);
-  border: var(--stroke-ghost) solid var(--hair);
+  /* Shadow carries the edge; no border (owner rule, dash refs). */
+  box-shadow: var(--shadow-card);
   border-radius: var(--r-3);
+  transition: box-shadow var(--t-panel) var(--ease-out);
 }
 
 .none { padding: 0; }

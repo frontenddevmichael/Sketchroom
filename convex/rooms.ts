@@ -71,6 +71,47 @@ export const list = query({
   },
 });
 
+/**
+ * Honest dashboard counters: live rooms you belong to, distinct collaborators
+ * across them (excluding you), and proposals you started this calendar month.
+ */
+export const stats = query({
+  args: {},
+  handler: async (ctx) => {
+    const user = await requireUser(ctx);
+    const memberships = await ctx.db
+      .query("roomMembers")
+      .withIndex("by_user", (q) => q.eq("userId", user.userId))
+      .collect();
+    const roomIds = new Set(memberships.map((membership) => membership.roomId));
+    let rooms = 0;
+    const collaborators = new Set<string>();
+    for (const roomId of roomIds) {
+      const room = await ctx.db.get(roomId);
+      if (!room || room.archivedAt !== undefined) continue;
+      rooms += 1;
+      const members = await ctx.db
+        .query("roomMembers")
+        .withIndex("by_room", (q) => q.eq("roomId", roomId))
+        .collect();
+      for (const member of members) {
+        if (member.userId !== user.userId) collaborators.add(member.userId);
+      }
+    }
+    const monthStart = new Date();
+    monthStart.setDate(1);
+    monthStart.setHours(0, 0, 0, 0);
+    const proposals = await ctx.db
+      .query("proposals")
+      .withIndex("by_creator", (q) => q.eq("createdBy", user.userId))
+      .collect();
+    const proposalsThisMonth = proposals.filter(
+      (proposal) => proposal.createdAt >= monthStart.getTime() && roomIds.has(proposal.roomId),
+    ).length;
+    return { rooms, collaborators: collaborators.size, proposalsThisMonth };
+  },
+});
+
 export const get = query({
   args: { roomId: v.id("rooms") },
   handler: async (ctx, { roomId }) => {

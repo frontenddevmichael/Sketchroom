@@ -5,7 +5,7 @@
   min-height: var(--sp-24);
   padding: var(--sp-4);
   background: var(--surface);
-  border: var(--stroke-ghost) solid var(--hair);
+  box-shadow: var(--shadow-card);
   border-radius: var(--r-3);
 }
 
@@ -27,7 +27,7 @@
 }
 
 .value {
-  font-size: var(--fs-h3);
+  font-size: var(--fs-h2);
   font-weight: var(--fw-ui);
   letter-spacing: var(--track-h);
   font-variant-numeric: tabular-nums;

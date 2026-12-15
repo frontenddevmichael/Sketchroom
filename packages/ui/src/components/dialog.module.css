@@ -20,9 +20,8 @@
   gap: var(--sp-4);
   padding: var(--sp-6);
   background: var(--surface);
-  border: var(--stroke-ghost) solid var(--hair);
   border-radius: var(--r-3);
-  box-shadow: var(--shadow-sheet);
+  box-shadow: var(--shadow-lift);
 }
 
 @media (max-width: 48rem) {
