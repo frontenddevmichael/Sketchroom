@@ -55,21 +55,7 @@
 }
 
 .slotRecent {
-  grid-column: span 8;
-  grid-row: span 2;
-  min-width: 0;
-  display: flex;
-}
-
-.slotEdits {
-  grid-column: span 8;
-  min-width: 0;
-  display: flex;
-}
-
-.slotContinue {
-  grid-column: span 4;
-  grid-row: span 2;
+  grid-column: span 12;
   min-width: 0;
   display: flex;
 }
@@ -130,13 +116,14 @@
   display: none;
 }
 
+/* Merged recent+edits list: two-up split on wide screens. */
 .recentRows {
   display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: var(--sp-2);
 }
 
-.recentRow,
-.editRow {
+.recentRow {
   display: flex;
   align-items: center;
   gap: var(--sp-3);
@@ -150,8 +137,7 @@
   transition: background-color var(--t-fast) var(--ease-out);
 }
 
-.recentRow:hover,
-.editRow:hover {
+.recentRow:hover {
   background: var(--fill-3);
 }
 
@@ -194,16 +180,6 @@
   max-width: 9rem;
 }
 
-.recentDate {
-  font-family: var(--font-mono);
-  font-size: var(--fs-tag);
-  letter-spacing: var(--track-eyebrow);
-  text-transform: uppercase;
-  color: var(--ink-2);
-  white-space: nowrap;
-  flex: none;
-}
-
 .editWhen {
   font-family: var(--font-mono);
   font-size: var(--fs-tag);
@@ -238,92 +214,6 @@
   text-align: center;
 }
 
-/* Continue (dark feature) card */
-.continueCard {
-  flex: 1;
-  display: grid;
-  gap: var(--sp-3);
-  align-content: start;
-  padding: var(--sp-6);
-  background: var(--ink);
-  color: var(--on-ink);
-  border-radius: var(--r-card);
-  box-shadow: var(--shadow-lift);
-  overflow: hidden;
-}
-
-.continueEyebrow {
-  font-family: var(--font-mono);
-  font-size: var(--fs-tag);
-  letter-spacing: var(--track-eyebrow);
-  text-transform: uppercase;
-  opacity: .65;
-}
-
-.continueName {
-  font-size: var(--fs-h3);
-  font-weight: var(--fw-display);
-  letter-spacing: var(--track-h);
-  line-height: 1.15;
-  text-wrap: balance;
-}
-
-.continueDiagram {
-  width: 100%;
-  max-width: 13rem;
-  height: auto;
-  justify-self: center;
-  margin-block: var(--sp-2);
-}
-
-.continueHelp {
-  opacity: .75;
-  max-width: 34ch;
-  font-size: var(--fs-sm);
-  line-height: 1.55;
-}
-
-.continueMeta {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-3);
-  min-height: var(--sp-8);
-}
-
-.continueWhen {
-  font-family: var(--font-mono);
-  font-size: var(--fs-tag);
-  letter-spacing: var(--track-eyebrow);
-  text-transform: uppercase;
-  opacity: .65;
-}
-
-.continueActions {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-2);
-  flex-wrap: wrap;
-  margin-block-start: auto;
-  padding-block-start: var(--sp-3);
-}
-
-.continueShare {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sp-1);
-  min-height: var(--control-h);
-  padding: 0 var(--sp-4);
-  border-radius: var(--r-pill);
-  color: var(--on-ink);
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-ui);
-  box-shadow: inset 0 0 0 var(--stroke-ghost) var(--hair-strong);
-  transition: opacity var(--t-fast) var(--ease-out);
-}
-
-.continueShare:hover {
-  opacity: .8;
-}
 
 /* --- Sections below the bento ------------------------------------------- */
 .section {
@@ -405,18 +295,18 @@
 }
 
 @media (max-width: 64rem) {
-  .slotRecent,
-  .slotEdits,
-  .slotContinue {
+  .slotRecent {
     grid-column: span 12;
     grid-row: auto;
+  }
+
+  .recentRows {
+    grid-template-columns: 1fr;
   }
 }
 
 @media (max-width: 30rem) {
-  .slotEdits,
-  .slotRecent,
-  .slotContinue {
+  .slotRecent {
     grid-column: span 12;
   }
 

@@ -33,8 +33,9 @@
   position: sticky;
   top: var(--sp-4);
   width: 16.5rem;
-  /* Fixed height in both modes: only the width animates on collapse. */
-  height: calc(100dvh - var(--sp-8));
+  /* Same height in both modes (width-only animation), sized to content
+     rather than the full viewport. */
+  height: min(calc(var(--sp-32) * 4 + var(--sp-24)), calc(100dvh - var(--sp-8)));
   overflow-y: auto;
   scrollbar-width: none;
   display: flex;

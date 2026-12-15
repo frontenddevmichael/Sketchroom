@@ -12,15 +12,12 @@ import {
   RotateCcw,
   Rows3,
   Search,
-  Share2,
 } from "lucide-react";
 import {
   Avatar,
-  AvatarStack,
   Button,
   Card,
   EmptyState,
-  Pill,
   SkeletonCard,
 } from "@sketchroom/ui";
 import { api } from "../../../../convex/_generated/api";
@@ -32,10 +29,6 @@ import { TemplatesModal } from "../app/TemplatesModal";
 import styles from "./dashboard.module.css";
 
 type View = "grid" | "table";
-
-const updatedFmt = new Intl.DateTimeFormat("en-NG", { month: "short", day: "numeric", year: "numeric" });
-
-const ROLE_LABEL = { owner: "Owner", editor: "Editor", viewer: "Viewer" } as const;
 
 function EmptyRoomsScene() {
   return (
@@ -104,29 +97,6 @@ function ArchiveScene() {
   );
 }
 
-/** The dashed-to-solid mark, inverted for the ink feature card. */
-function ContinueDiagram() {
-  return (
-    <svg
-      viewBox="0 0 128 64"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.25"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      className={styles.continueDiagram}
-    >
-      <rect x="10" y="20" width="36" height="24" rx="4" strokeDasharray="3 4" opacity=".55" />
-      <path d="M46 32 H66" strokeDasharray="3 4" opacity=".55" />
-      <path d="M66 32 H82" />
-      <circle cx="82" cy="32" r="2.5" fill="currentColor" stroke="none" />
-      <rect x="86" y="20" width="36" height="24" rx="4" />
-      <path d="M94 32 h20" opacity=".5" />
-    </svg>
-  );
-}
-
 function RecentRow({ room, index }: { room: RoomSummary; index: number }) {
   const navigate = useNavigate();
   const members = useQuery(api.members.list, { roomId: room.id });
@@ -153,7 +123,7 @@ function RecentRow({ room, index }: { room: RoomSummary; index: number }) {
           <span className={styles.recentOwnerName}>…</span>
         )}
       </span>
-      <span className={styles.recentDate}>{updatedFmt.format(room.updatedAt)}</span>
+      <span className={styles.editWhen}>{editedLabel(room.updatedAt)}</span>
       <span className={styles.rowArrow} aria-hidden="true">
         <ArrowUpRight size={14} strokeWidth={1.5} />
       </span>
@@ -161,83 +131,7 @@ function RecentRow({ room, index }: { room: RoomSummary; index: number }) {
   );
 }
 
-function EditRow({ room, index }: { room: RoomSummary; index: number }) {
-  const navigate = useNavigate();
-  return (
-    <button
-      type="button"
-      className={`sr-rise ${styles.editRow}`}
-      style={{ "--rise-delay": `${index * 50}ms` } as CSSProperties}
-      onClick={() => navigate(`/room/${room.id}`)}
-    >
-      <span className={styles.recentIcon} aria-hidden="true">
-        <Frame size={16} strokeWidth={1.5} />
-      </span>
-      <span className={styles.recentName}>{room.name}</span>
-      <span className={styles.editWhen}>{editedLabel(room.updatedAt)}</span>
-      <Pill>{ROLE_LABEL[room.role]}</Pill>
-    </button>
-  );
-}
 
-function ContinueCard({
-  room,
-  onCreate,
-  onShare,
-}: {
-  room: RoomSummary | null;
-  onCreate: () => void;
-  onShare: (room: RoomSummary) => void;
-}) {
-  const navigate = useNavigate();
-  const members = useQuery(api.members.list, room ? { roomId: room.id } : "skip");
-
-  return (
-    <div className={styles.continueCard}>
-      <p className={styles.continueEyebrow}>{room ? "Continue" : "Start here"}</p>
-      {room ? (
-        <>
-          <h3 className={styles.continueName}>{room.name}</h3>
-          <ContinueDiagram />
-          <div className={styles.continueMeta}>
-            {members !== undefined ? (
-              <AvatarStack people={members.map((member) => ({ name: member.name }))} max={3} />
-            ) : null}
-            <span className={styles.continueWhen}>{editedLabel(room.updatedAt)}</span>
-          </div>
-          <div className={styles.continueActions}>
-            <Button onClick={() => navigate(`/room/${room.id}`)} arrow>
-              Open room
-            </Button>
-            {room.role === "owner" ? (
-              <button
-                type="button"
-                className={styles.continueShare}
-                onClick={() => onShare(room)}
-                aria-label={`Share ${room.name}`}
-              >
-                <Share2 size={14} strokeWidth={1.5} aria-hidden="true" />
-                Share
-              </button>
-            ) : null}
-          </div>
-        </>
-      ) : (
-        <>
-          <h3 className={styles.continueName}>Your first plan</h3>
-          <p className={styles.continueHelp}>
-            Sketch typed blocks, commit what matters, and compile it into a spec an agent can build.
-          </p>
-          <div className={styles.continueActions}>
-            <Button onClick={onCreate} arrow>
-              Create a room
-            </Button>
-          </div>
-        </>
-      )}
-    </div>
-  );
-}
 
 export function Dashboard() {
   const navigate = useNavigate();
@@ -278,10 +172,8 @@ export function Dashboard() {
   );
   const recent = useMemo(() => {
     const q = recentQuery.trim().toLowerCase();
-    return (q ? sorted.filter((room) => room.name.toLowerCase().includes(q)) : sorted).slice(0, 5);
+    return (q ? sorted.filter((room) => room.name.toLowerCase().includes(q)) : sorted).slice(0, 6);
   }, [sorted, recentQuery]);
-  const recentEdits = sorted.slice(0, 4);
-  const continueRoom = sorted[0] ?? null;
 
   const onArchive = async (roomId: Id<"rooms">, roomName: string, archived: boolean) => {
     try {
@@ -400,38 +292,6 @@ export function Dashboard() {
               </Card>
             </section>
 
-            <section className={styles.slotEdits} aria-labelledby="edits-title">
-              <Card padding="lg" className={styles.bentoCard}>
-                <div className={styles.cardHead}>
-                  <h2 id="edits-title" className={styles.cardTitle}>
-                    Recent edits
-                  </h2>
-                  <span className={styles.mono}>Latest first</span>
-                </div>
-                {rooms === undefined ? (
-                  <p className={styles.recentEmpty} role="status">
-                    Loading rooms…
-                  </p>
-                ) : recentEdits.length === 0 ? (
-                  <p className={styles.recentEmpty} role="status">
-                    Nothing edited yet.
-                  </p>
-                ) : (
-                  <div className={styles.recentRows}>
-                    {recentEdits.map((room, index) => (
-                      <EditRow key={room.id} room={room} index={index} />
-                    ))}
-                  </div>
-                )}
-              </Card>
-            </section>
-            <div className={styles.slotContinue}>
-              <ContinueCard
-                room={continueRoom}
-                onCreate={() => setPickerOpen(true)}
-                onShare={setShareRoom}
-              />
-            </div>
           </div>
 
           <section

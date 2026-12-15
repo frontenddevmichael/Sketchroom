@@ -2,6 +2,16 @@
 
 State of the build after the first session. Nothing here is a claim of completeness.
 
+## Merged recent card; shorter equal sidebar (2026-12)
+
+- Owner-directed: Recent rooms + Recent edits merged into one full-width
+  card (each row carries the room and its last-edit time; two-per-row
+  split on wide screens, one column narrow); the dark Continue card is
+  removed. The sidebar height is now content-sized (capped by viewport)
+  and identical in expanded/collapsed modes — only width animates.
+  Verified live in Chrome (both sidebar states + mobile); evidence
+  re-captured, axe clean.
+
 ## Shell v4: backgroundless nav, fixed-height sidebar, stats only in nav (2026-12)
 
 - Owner-directed: no visible scrollbars anywhere; the sidebar has a fixed
