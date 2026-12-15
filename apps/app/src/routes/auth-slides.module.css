@@ -224,9 +224,9 @@
     background:
       linear-gradient(
         to bottom,
-        color-mix(in srgb, var(--surface) 88%, transparent) 0%,
-        color-mix(in srgb, var(--surface) 78%, transparent) 45%,
-        color-mix(in srgb, var(--surface) 62%, transparent) 68%,
+        color-mix(in srgb, var(--surface) 70%, transparent) 0%,
+        color-mix(in srgb, var(--surface) 60%, transparent) 45%,
+        color-mix(in srgb, var(--surface) 46%, transparent) 68%,
         transparent 85%
       ),
       linear-gradient(
