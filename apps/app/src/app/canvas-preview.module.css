@@ -1,0 +1,65 @@
+/* Canvas thumbnails: shared by room cards and template previews, so a starter
+   layout and a real room read in the same grammar. */
+.scene {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.block {
+  fill: var(--surface);
+  stroke: var(--ink);
+  stroke-width: var(--stroke);
+  filter: var(--plate-lift);
+}
+
+.ghostBlock {
+  fill: none;
+  stroke: var(--ink-3);
+  stroke-width: var(--stroke-ghost);
+}
+
+.ghostMark {
+  fill: none;
+  stroke: var(--ink-3);
+  stroke-width: var(--stroke-ghost);
+  stroke-linecap: round;
+}
+
+.link {
+  fill: none;
+  stroke: var(--ink-2);
+  stroke-width: var(--stroke-ghost);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.terminal {
+  fill: var(--well);
+  stroke: var(--ink-2);
+  stroke-width: var(--stroke-ghost);
+  vector-effect: non-scaling-stroke;
+}
+
+.typeLabel {
+  fill: var(--ink-3);
+  font-family: var(--font-mono);
+  letter-spacing: var(--track-eyebrow);
+  text-transform: uppercase;
+}
+
+/* Below card scale the type word is unreadable noise; the glyph carries type. */
+@container (max-width: 20rem) {
+  .typeLabel {
+    display: none;
+  }
+}
+
+.blockName {
+  fill: var(--ink);
+  font-family: var(--font-sans);
+  font-weight: var(--fw-ui);
+  letter-spacing: var(--track-h);
+}

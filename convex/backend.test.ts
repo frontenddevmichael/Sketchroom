@@ -675,6 +675,145 @@ describe("elements sync", () => {
   });
 });
 
+describe("room previews", () => {
+  function block(id: string, x: number, y: number, status = "committed", type = "service") {
+    return {
+      id,
+      type: "rectangle",
+      version: 1,
+      versionNonce: 1,
+      isDeleted: false,
+      data: {
+        id,
+        type: "rectangle",
+        x,
+        y,
+        width: 200,
+        height: 96,
+        customData: { sr: { v: 1, kind: "block", type, name: id, status } },
+      },
+    };
+  }
+
+  function connector(id: string, x: number, y: number, status = "committed") {
+    return {
+      id,
+      type: "arrow",
+      version: 1,
+      versionNonce: 1,
+      isDeleted: false,
+      data: {
+        id,
+        type: "arrow",
+        x,
+        y,
+        points: [
+          [0, 0],
+          [120, 0],
+        ],
+        customData: { sr: { v: 1, kind: "connector", rel: "calls", status } },
+      },
+    };
+  }
+
+  it("returns block and connector geometry to a member", async () => {
+    const t = setup();
+    const roomId = await seedRoom(t);
+    await t.withIdentity(editor).mutation(api.elements.push, {
+      roomId,
+      elements: [block("Web", 100, 80), connector("Web-API", 300, 128)],
+    });
+
+    const [scene] = await t.withIdentity(viewer).query(api.elements.previews, {
+      roomIds: [roomId],
+    });
+    expect(scene?.roomId).toBe(roomId);
+    expect(scene?.blocks).toEqual([
+      { x: 100, y: 80, w: 200, h: 96, type: "service", name: "Web", status: "committed" },
+    ]);
+    expect(scene?.links).toEqual([
+      {
+        points: [
+          [300, 128],
+          [420, 128],
+        ],
+        status: "committed",
+      },
+    ]);
+  });
+
+  it("keeps the line-weight state and drops tombstones", async () => {
+    const t = setup();
+    const roomId = await seedRoom(t);
+    const ghost = block("Ghost", 0, 0, "proposed");
+    const removed = { ...block("Gone", 400, 0), isDeleted: true };
+    await t.withIdentity(editor).mutation(api.elements.push, {
+      roomId,
+      elements: [ghost, removed, connector("Ghost-link", 200, 48, "proposed")],
+    });
+
+    const [scene] = await t.withIdentity(editor).query(api.elements.previews, {
+      roomIds: [roomId],
+    });
+    expect(scene?.blocks.map((item) => [item.name, item.status])).toEqual([["Ghost", "proposed"]]);
+    expect(scene?.links.map((item) => item.status)).toEqual(["proposed"]);
+  });
+
+  it("returns nothing for rooms the caller cannot see, and never throws on hostile data", async () => {
+    const t = setup();
+    const roomId = await seedRoom(t);
+    await t.withIdentity(editor).mutation(api.elements.push, {
+      roomId,
+      elements: [
+        {
+          id: "el-bad",
+          type: "rectangle",
+          version: 1,
+          versionNonce: 1,
+          isDeleted: false,
+          data: {
+            id: "el-bad",
+            type: "rectangle",
+            x: "nope",
+            y: 0,
+            width: 200,
+            height: 96,
+            customData: { sr: { v: 1, kind: "block", type: "not-a-type", status: "committed" } },
+          },
+        },
+        {
+          id: "el-null",
+          type: "rectangle",
+          version: 1,
+          versionNonce: 1,
+          isDeleted: false,
+          data: null,
+        },
+      ],
+    });
+
+    const [scene] = await t.withIdentity(editor).query(api.elements.previews, {
+      roomIds: [roomId],
+    });
+    expect(scene?.blocks).toEqual([]);
+    expect(scene?.links).toEqual([]);
+
+    const outsider = t.withIdentity(stranger);
+    expect(await outsider.query(api.elements.previews, { roomIds: [roomId] })).toEqual([]);
+    await expectReject(t.query(api.elements.previews, { roomIds: [roomId] }), "UNAUTHENTICATED");
+  });
+
+  it("caps how many rooms one call may preview", async () => {
+    const t = setup();
+    const roomId = await seedRoom(t);
+    const tooMany = Array.from({ length: 33 }, () => roomId);
+    await expectReject(
+      t.withIdentity(owner).query(api.elements.previews, { roomIds: tooMany }),
+      "INVALID",
+    );
+  });
+});
+
 describe("presence", () => {
   it("shows other members and other tabs of the same member, never the caller's tab", async () => {
     const t = setup();

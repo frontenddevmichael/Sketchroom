@@ -33,8 +33,8 @@ export function AvatarStack({ people, max = 3 }: AvatarStackProps) {
   const rest = people.length - shown.length;
   return (
     <span className={styles.stack}>
-      {shown.map((person) => (
-        <Avatar key={person.name} name={person.name} src={person.src} />
+      {shown.map((person, index) => (
+        <Avatar key={`${person.name}-${index}`} name={person.name} src={person.src} />
       ))}
       {rest > 0 ? <span className={[styles.avatar, styles.md, styles.more].join(" ")}>+{rest}</span> : null}
     </span>

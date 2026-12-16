@@ -1,75 +1,69 @@
-/**
- * Miniature labeled diagrams for template tiles/cards: tiny typed blocks
- * joined by connectors, drawn in the canvas grammar (solid = committed,
- * dashed = proposed). Monochrome by system; text uses the UI sans.
- */
-export function TemplateThumb({ id }: { id: string }) {
-  const common = {
-    fill: "none",
-    stroke: "currentColor",
-    strokeWidth: 1.5,
-    strokeLinecap: "round" as const,
-    strokeLinejoin: "round" as const,
-    "aria-hidden": true,
-  };
-  const label = {
-    fill: "currentColor",
-    stroke: "none",
-    textAnchor: "middle" as const,
-    style: { fontFamily: "var(--font-sans)", fontSize: 7, fontWeight: 500 },
-  };
+import { CanvasPreview, type PreviewBlock, type PreviewScene } from "./CanvasPreview";
+import { TEMPLATES, type RoomTemplate } from "./templates";
 
-  if (id === "blank") {
-    return (
-      <svg viewBox="0 0 160 96" {...common}>
-        <rect x="55" y="28" width="50" height="40" rx="6" strokeDasharray="3 4" opacity=".7" />
-        <circle cx="80" cy="48" r="3" fill="currentColor" stroke="none" />
-      </svg>
-    );
+const BLOCK_W = 200;
+const BLOCK_H = 96;
+const COL_GAP = 296;
+const ROW_GAP = 160;
+const GAP = 16;
+
+/** Orthogonal route matching the canvas connector grammar. */
+function route(from: PreviewBlock, to: PreviewBlock): [number, number][] {
+  const fromMidX = from.x + from.w / 2;
+  const fromMidY = from.y + from.h / 2;
+  const toMidX = to.x + to.w / 2;
+  const toMidY = to.y + to.h / 2;
+
+  if (to.x >= from.x + from.w || from.x >= to.x + to.w) {
+    const rightward = to.x >= from.x + from.w;
+    const startX = rightward ? from.x + from.w + GAP : from.x - GAP;
+    const endX = rightward ? to.x - GAP : to.x + to.w + GAP;
+    const midX = (startX + endX) / 2;
+    return [
+      [startX, fromMidY],
+      [midX, fromMidY],
+      [midX, toMidY],
+      [endX, toMidY],
+    ];
   }
-  if (id === "saas") {
-    return (
-      <svg viewBox="0 0 160 96" {...common}>
-        <rect x="8" y="14" width="34" height="20" rx="4" />
-        <rect x="63" y="14" width="34" height="20" rx="4" />
-        <rect x="108" y="14" width="34" height="20" rx="4" strokeDasharray="3 3" opacity=".75" />
-        <rect x="63" y="58" width="34" height="20" rx="4" />
-        <rect x="108" y="58" width="34" height="20" rx="4" />
-        <path d="M42 24h21M97 24h11M80 34v24M97 68h11" opacity=".8" />
-        <text x="25" y="27" {...label}>Web</text>
-        <text x="80" y="27" {...label}>API</text>
-        <text x="125" y="27" {...label}>Core</text>
-        <text x="80" y="71" {...label}>Jobs</text>
-        <text x="125" y="71" {...label}>Pay</text>
-      </svg>
-    );
-  }
-  if (id === "mobile") {
-    return (
-      <svg viewBox="0 0 160 96" {...common}>
-        <rect x="16" y="14" width="28" height="68" rx="5" />
-        <path d="M25 74h10" opacity=".7" />
-        <rect x="64" y="16" width="38" height="16" rx="3" />
-        <rect x="64" y="40" width="38" height="16" rx="3" />
-        <rect x="64" y="64" width="38" height="16" rx="3" strokeDasharray="3 3" opacity=".75" />
-        <path d="M44 24h20M44 48h20M44 72h20" opacity=".8" />
-        <text x="83" y="27" {...label}>API</text>
-        <text x="83" y="51" {...label}>Core</text>
-        <text x="83" y="75" {...label}>DB</text>
-      </svg>
-    );
-  }
-  return (
-    <svg viewBox="0 0 160 96" {...common}>
-      <rect x="6" y="38" width="30" height="20" rx="4" />
-      <rect x="50" y="38" width="30" height="20" rx="4" />
-      <rect x="94" y="38" width="30" height="20" rx="4" />
-      <rect x="50" y="12" width="30" height="14" rx="3" strokeDasharray="3 3" opacity=".6" />
-      <path d="M36 48h14M80 48h14M65 38V26" opacity=".8" />
-      <text x="21" y="51" {...label}>Web</text>
-      <text x="65" y="51" {...label}>API</text>
-      <text x="109" y="51" {...label}>Core</text>
-      <text x="65" y="22" {...label} opacity=".65">Auth</text>
-    </svg>
-  );
+
+  const downward = to.y >= from.y + from.h;
+  const startY = downward ? from.y + from.h + GAP : from.y - GAP;
+  const endY = downward ? to.y - GAP : to.y + to.h + GAP;
+  const midY = (startY + endY) / 2;
+  return [
+    [fromMidX, startY],
+    [fromMidX, midY],
+    [toMidX, midY],
+    [toMidX, endY],
+  ];
+}
+
+/**
+ * The same blocks, the same connectors, the same grammar as the seeded room —
+ * a template preview is the layout, not an illustration of it.
+ */
+export function templateScene(template: RoomTemplate): PreviewScene {
+  const blocks: PreviewBlock[] = template.blocks.map((block) => ({
+    x: block.col * COL_GAP,
+    y: block.row * ROW_GAP,
+    w: BLOCK_W,
+    h: BLOCK_H,
+    type: block.type,
+    name: block.name,
+    status: "committed",
+  }));
+  const byKey = new Map(template.blocks.map((block, index) => [block.key, blocks[index]]));
+  const links = template.links.flatMap((link) => {
+    const from = byKey.get(link.from);
+    const to = byKey.get(link.to);
+    if (!from || !to) return [];
+    return [{ points: route(from, to), status: "committed" as const }];
+  });
+  return { blocks, links };
+}
+
+export function TemplateThumb({ id }: { id: string }) {
+  const template = TEMPLATES.find((entry) => entry.id === id) ?? TEMPLATES[0]!;
+  return <CanvasPreview scene={templateScene(template)} blank={template.blocks.length === 0} />;
 }

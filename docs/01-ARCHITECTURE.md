@@ -40,6 +40,7 @@ Principle: per-element rows, last-writer-wins by Excalidraw's own rule (higher `
 - Client keeps a map elementId to version. On Excalidraw `onChange` (V), debounce 150 ms, collect elements whose version changed, call `elements.push({roomId, elements})`. Max 200 elements per call.
 - `elements.push` mutation: authz editor+, rate limit (token bucket per user), validate shape (type allowlist, size caps, customData size cap), upsert with LWW, set `updatedAt = Date.now()`.
 - Load: paginated `elements.load` (by_room_updated) for initial scene. Live: `elements.since({roomId, since})` subscribed with `since = lastSeenUpdatedAt - 2000` (overlap window); client dedupes by version. Skip own echoes via version map.
+- Dashboard thumbnails: `elements.previews({roomIds})` returns bounded block/connector geometry only (32 rooms × 160 elements per call, member-only, `data` validated defensively because it is `v.any()`). It never returns full element payloads; it is a reactive query, so a card's preview updates when that room's geometry changes, without joining the canvas sync stream.
 - Apply remote: `excalidrawAPI.updateScene({ elements, captureUpdate: NEVER })` so remote changes do not enter local undo (the 0.18 API uses `captureUpdate`; V that `commitToHistory` was replaced). Confirm the exported enum name and whether `reconcileElements` is exported; if not, implement LWW yourself.
 - Deletions are tombstones (`isDeleted: true`), purged by a cron after 30 days.
 - Undo/redo is per-user local (Excalidraw history). Document this limitation in the UI help.

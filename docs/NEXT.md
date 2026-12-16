@@ -2,6 +2,32 @@
 
 State of the build after the first session. Nothing here is a claim of completeness.
 
+## Canvas previews: real room thumbnails, templates rebuilt, near-black dark (2026-12)
+
+- Owner-directed. Room cards no longer draw a generic dashed-to-solid mark:
+  they render the room's own geometry (typed blocks, orthogonal connectors,
+  ring terminals; dashed = proposed, solid = committed) fitted to the card
+  as live vector. Source is a new bounded query, `elements.previews`
+  (members only, 32 rooms / 160 elements per call, `data` validated
+  defensively), so no screenshot storage and no Excalidraw in the
+  dashboard bundle. 4 backend tests cover geometry, line-weight state,
+  tombstones, hostile data, access and the room cap.
+- Templates use the same `CanvasPreview` renderer through
+  `templateScene()`, so a starter preview is the layout it seeds, not an
+  illustration. Tiles are an auto-fit 4-up grid (no horizontal scroll),
+  the modal widens to 52rem, name field first, 2×2 cards with block /
+  connector counts, pinned footer, contained 2:1 wells. Type words hide
+  below a 20rem container; glyph + name carry the read at card scale.
+- Dark tokens reworked on owner feedback: ground `#050506`, paper
+  `#0A0A0C`, surface `#17171A`, tile `#222226`, new `--well` `#121216` for
+  preview grounds. Elevation is read from fill, never a border.
+- Fixed en route: `Dialog` body scrolls while header/footer stay pinned;
+  `AvatarStack` no longer keys by name alone (duplicate member names threw
+  a React key warning); modal meta line moved to `--ink-2` (axe contrast).
+- Evidence: `docs/evidence/canvas-previews/` at 1280 and 375, light and
+  dark; `scripts/preview-evidence.mjs` re-captures and re-runs axe on the
+  authenticated screens.
+
 ## Miro-style home: greeting, start tiles, recents (2026-12)
 
 - Owner-directed: the workspace now renders together like the Miro home —

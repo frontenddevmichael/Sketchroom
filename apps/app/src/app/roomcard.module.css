@@ -17,25 +17,27 @@
 }
 
 .visual {
+  container-type: inline-size;
   position: relative;
-  min-height: var(--sp-24);
-  display: grid;
-  place-items: center;
-  background-color: var(--fill-2);
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background-color: var(--well);
   background-image: var(--canvas-dot);
   background-size: var(--canvas-dot-size);
   color: var(--ink-2);
-  padding: var(--sp-4);
+  padding: var(--sp-3);
 }
 
-.diagram {
-  width: calc(var(--sp-24) + var(--sp-8));
-  height: auto;
+/* The room's own geometry, drawn to fit. */
+.scene {
+  display: block;
+  width: 100%;
+  height: 100%;
   transition: transform var(--t-panel) var(--ease-out);
 }
 
-.card:hover .diagram {
-  transform: scale(1.05);
+.card:hover .scene {
+  transform: scale(1.03);
 }
 
 .role {
@@ -178,7 +180,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .card:hover,
-  .card:hover .diagram {
+  .card:hover .scene {
     transform: none;
   }
 }

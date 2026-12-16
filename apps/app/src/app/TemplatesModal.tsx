@@ -2,7 +2,7 @@ import { useMutation } from "convex/react";
 import { useEffect, useState, type CSSProperties } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
-import { Check, Plus } from "lucide-react";
+import { Check } from "lucide-react";
 import { Button, Dialog, Input } from "@sketchroom/ui";
 import { api } from "../../../../convex/_generated/api";
 import { TEMPLATES, seedTemplate, type PushRecord } from "./templates";
@@ -69,6 +69,7 @@ export function TemplatesModal({
       onOpenChange={close}
       title="New room"
       description="Start blank, or from a starter layout. Everything stays editable."
+      size="lg"
       footer={
         <>
           <Button variant="ghost" onClick={() => close(false)} disabled={busy}>
@@ -81,6 +82,15 @@ export function TemplatesModal({
       }
     >
       <div className={styles.body}>
+        <Input
+          label="Room name"
+          placeholder={template.defaultName}
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") void create();
+          }}
+        />
         <div className={styles.grid} role="radiogroup" aria-label="Room template">
           {TEMPLATES.map((entry, index) => (
             <button
@@ -93,15 +103,16 @@ export function TemplatesModal({
               onClick={() => setTemplateId(entry.id)}
             >
               <span className={styles.preview} aria-hidden="true">
-                {entry.id === "blank" ? (
-                  <Plus size={26} strokeWidth={1.5} />
-                ) : (
-                  <TemplateThumb id={entry.id} />
-                )}
+                <TemplateThumb id={entry.id} />
               </span>
               <span className={styles.cardText}>
                 <span className={styles.cardName}>{entry.name}</span>
                 <span className={styles.cardBlurb}>{entry.blurb}</span>
+                <span className={styles.cardMeta}>
+                  {entry.blocks.length === 0
+                    ? "Empty canvas"
+                    : `${entry.blocks.length} blocks · ${entry.links.length} connectors`}
+                </span>
               </span>
               <span className={styles.check} aria-hidden="true">
                 <Check size={12} strokeWidth={2.5} />
@@ -109,15 +120,6 @@ export function TemplatesModal({
             </button>
           ))}
         </div>
-        <Input
-          label="Room name"
-          placeholder={template.defaultName}
-          value={name}
-          onChange={(event) => setName(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key === "Enter") void create();
-          }}
-        />
       </div>
     </Dialog>
   );

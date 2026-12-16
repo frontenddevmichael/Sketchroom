@@ -5,6 +5,7 @@ import { AvatarStack, Pill } from "@sketchroom/ui";
 import { ArrowUpRight, Share2 } from "lucide-react";
 import { api } from "../../../../convex/_generated/api";
 import type { Id } from "../../../../convex/_generated/dataModel";
+import { CanvasPreview, type PreviewBlock, type PreviewLink } from "./CanvasPreview";
 import styles from "./roomcard.module.css";
 
 export type RoomSummary = {
@@ -28,29 +29,6 @@ export function editedLabel(updatedAt: number): string {
   return `Edited ${Math.floor(days / 30)}mo ago`;
 }
 
-/** Dashed proposal settling into a solid block: the mark, kept abstract. */
-function Diagram() {
-  return (
-    <svg
-      viewBox="0 0 128 64"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.25"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      className={styles.diagram}
-    >
-      <rect x="10" y="20" width="36" height="24" rx="4" strokeDasharray="3 4" opacity=".65" />
-      <path d="M46 32 H66" strokeDasharray="3 4" opacity=".65" />
-      <path d="M66 32 H82" />
-      <circle cx="82" cy="32" r="2.5" fill="currentColor" stroke="none" />
-      <rect x="86" y="20" width="36" height="24" rx="4" />
-      <path d="M94 32 h20" opacity=".5" />
-    </svg>
-  );
-}
-
 export type RoomCardProps = {
   room: RoomSummary;
   /** Stagger position for the entrance (sr-rise delay). */
@@ -64,6 +42,13 @@ export type RoomCardProps = {
 export function RoomCard({ room, index = 0, action, onShare }: RoomCardProps) {
   const navigate = useNavigate();
   const members = useQuery(api.members.list, { roomId: room.id });
+  const preview = useQuery(api.elements.previews, { roomIds: [room.id] });
+  const scene = preview?.[0];
+  const blocks = (scene?.blocks ?? []) as PreviewBlock[];
+  const links = (scene?.links ?? []).map((link) => ({
+    points: link.points as [number, number][],
+    status: link.status,
+  })) as PreviewLink[];
 
   return (
     <article
@@ -71,7 +56,9 @@ export function RoomCard({ room, index = 0, action, onShare }: RoomCardProps) {
       style={{ "--rise-delay": `${index * 70}ms` } as CSSProperties}
     >
       <div className={styles.visual} aria-hidden="true">
-        <Diagram />
+        <span className={styles.scene}>
+          <CanvasPreview scene={{ blocks, links }} />
+        </span>
         <span className={styles.role}>
           <Pill>{ROLE_LABEL[room.role]}</Pill>
         </span>
@@ -134,4 +121,3 @@ export function RoomCard({ room, index = 0, action, onShare }: RoomCardProps) {
     </article>
   );
 }
-
