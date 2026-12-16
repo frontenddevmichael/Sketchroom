@@ -1,31 +1,24 @@
-/* Floating masthead: one solid pill on the ground, like a sheet clip. */
+/* Masthead: one flat sticky bar over the sheet, hairline underneath.
+   near.com's page opens with nothing but a wordmark, a few links and a pill. */
 
 .site-nav {
-  position: fixed;
-  inset-block-start: var(--sp-4);
-  inset-inline: 0;
+  position: sticky;
+  inset-block-start: 0;
   z-index: var(--z-panel);
+  background: var(--paper);
+  border-block-end: var(--stroke-ghost) solid var(--hair);
   transition: transform var(--t-panel) var(--ease-out);
 }
 
 .site-nav.is-hidden {
-  transform: translateY(calc((var(--masthead-h) + var(--sp-8)) * -1));
+  transform: translateY(-100%);
 }
 
 .site-nav__bar {
   display: flex;
   align-items: center;
-  gap: var(--sp-4);
+  gap: var(--sp-6);
   min-height: var(--masthead-h);
-  padding: var(--sp-1) var(--sp-2) var(--sp-1) var(--sp-4);
-  border: var(--stroke-ghost) solid var(--hair);
-  border-radius: var(--r-pill);
-  background: var(--sheet);
-  transition: box-shadow var(--t-panel) var(--ease-out);
-}
-
-.site-nav.is-stuck .site-nav__bar {
-  box-shadow: var(--shadow-sheet);
 }
 
 .logo {
@@ -70,7 +63,7 @@
 .site-nav__actions {
   display: flex;
   align-items: center;
-  gap: var(--sp-1);
+  gap: var(--sp-2);
   margin-inline-start: auto;
 }
 
@@ -84,6 +77,10 @@
 
 .site-nav__login:hover {
   color: var(--ink);
+}
+
+.site-nav__cta {
+  margin-inline-start: var(--sp-1);
 }
 
 .theme-toggle {
@@ -132,7 +129,6 @@ html[data-theme="dark"] .theme-toggle__sun {
 @media (max-width: 26rem) {
   .site-nav__bar {
     gap: var(--sp-2);
-    padding-inline-start: var(--sp-3);
   }
 
   .site-nav__cta {

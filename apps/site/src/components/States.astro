@@ -1,0 +1,37 @@
+---
+import "../styles/states.css";
+
+const states = [
+  {
+    key: "dashed",
+    title: "Dashed is proposed",
+    copy: "An AI suggestion, or your own draft. It is visible, selectable, and never enters the spec until a person accepts it.",
+  },
+  {
+    key: "solid",
+    title: "Solid is committed",
+    copy: "A human accepted it. Only solid structure compiles into the Markdown spec; proposed items are listed as do-not-build.",
+  },
+  {
+    key: "filled",
+    title: "Filled is decided",
+    copy: "The item you chose, drawn in solid ink. The selection itself is the decision — no extra state to learn.",
+  },
+];
+---
+
+<section class="states section" id="how" aria-labelledby="states-title">
+  <div class="wrap">
+    <h2 class="states__title" id="states-title" data-reveal>Keep the line honest.</h2>
+
+    <div class="states__grid" data-reveal style="--i: 1">
+      {states.map((state) => (
+        <article class="state">
+          <span class={`state__glyph state__glyph--${state.key}`} aria-hidden="true"></span>
+          <h3 class="state__name">{state.title}</h3>
+          <p class="state__copy">{state.copy}</p>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>

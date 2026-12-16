@@ -1,0 +1,202 @@
+/* Feature accordion: oversized statement, then rows that open one at a time.
+   The row list is the page's main body, so type is large and rules are hairlines. */
+
+.features {
+  border-block-end: var(--stroke-ghost) solid var(--hair);
+}
+
+.features__title {
+  max-width: 24ch;
+  margin-block-end: clamp(var(--sp-12), 7vw, var(--sp-24));
+  font-size: var(--fs-h2);
+  font-weight: var(--fw-display);
+  letter-spacing: var(--track-h);
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+.features__list {
+  display: grid;
+  border-block-start: var(--stroke-ghost) solid var(--hair);
+}
+
+.feature {
+  border-block-end: var(--stroke-ghost) solid var(--hair);
+}
+
+.feature__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-6);
+  padding-block: var(--sp-6);
+  cursor: pointer;
+  list-style: none;
+  color: var(--ink-2);
+  transition: color var(--t-fast) var(--ease-out);
+}
+
+.feature__row::-webkit-details-marker {
+  display: none;
+}
+
+.feature__row:hover,
+.feature[open] .feature__row {
+  color: var(--ink);
+}
+
+.feature__name {
+  font-size: clamp(var(--fs-h3), 2.6vw, var(--fs-h2));
+  font-weight: var(--fw-display);
+  letter-spacing: var(--track-h);
+  line-height: 1.1;
+}
+
+/* Plus that becomes a minus: one horizontal bar always, one vertical bar that
+   collapses when the row is open. */
+.feature__toggle {
+  position: relative;
+  flex: none;
+  inline-size: var(--sp-6);
+  block-size: var(--sp-6);
+}
+
+.feature__toggle::before,
+.feature__toggle::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 0;
+  inline-size: 100%;
+  block-size: var(--stroke);
+  background: currentColor;
+  translate: 0 -50%;
+}
+
+.feature__toggle::after {
+  rotate: 90deg;
+  transition: rotate var(--t-fast) var(--ease-out);
+}
+
+.feature[open] .feature__toggle::after {
+  rotate: 0deg;
+}
+
+.feature__panel {
+  overflow: hidden;
+}
+
+.feature__panel-inner {
+  display: grid;
+  gap: var(--sp-6);
+  padding-block-end: var(--sp-8);
+}
+
+.feature[open] .feature__panel-inner {
+  animation: feature-in var(--t-panel) var(--ease-out);
+}
+
+@keyframes feature-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--sp-2) * -1));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .feature[open] .feature__panel-inner {
+    animation: none;
+  }
+}
+
+.feature__copy {
+  max-width: 58ch;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+
+.feature__types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.feature__type {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: var(--sp-8);
+  padding-inline: var(--sp-3);
+  border: var(--stroke-ghost) solid var(--hair);
+  border-radius: var(--r-pill);
+  font-family: var(--font-mono);
+  font-size: var(--fs-tag);
+  letter-spacing: var(--track-eyebrow);
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.feature__glyph {
+  display: inline-grid;
+  place-items: center;
+  color: var(--ink);
+}
+
+.feature__lines {
+  display: grid;
+  gap: var(--sp-3);
+  max-width: 22rem;
+}
+
+.feature__line {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  font-family: var(--font-mono);
+  font-size: var(--fs-tag);
+  letter-spacing: var(--track-eyebrow);
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.feature__line::before {
+  content: "";
+  flex: 1;
+  block-size: 0;
+  border-block-start: var(--stroke-ghost) dashed var(--ink);
+}
+
+.feature__line--solid::before {
+  border-block-start: var(--stroke) solid var(--ink);
+}
+
+.feature__line--filled::before {
+  flex: none;
+  inline-size: var(--sp-4);
+  block-size: var(--sp-4);
+  border: 0;
+  border-radius: var(--r-1);
+  background: var(--ink);
+}
+
+.feature__outputs {
+  display: grid;
+  gap: var(--sp-1);
+  max-width: 34rem;
+  padding: var(--sp-4) var(--sp-6);
+  border: var(--stroke-ghost) solid var(--hair);
+  border-radius: var(--r-2);
+  background: var(--surface);
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  color: var(--ink-2);
+}
+
+.feature__output::before {
+  content: "· ";
+  color: var(--ink-2);
+}

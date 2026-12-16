@@ -2,11 +2,9 @@
 @import "./nav.css";
 @import "./hero.css";
 @import "./demo.css";
-@import "./state.css";
-@import "./steps.css";
-@import "./bento.css";
-@import "./spec.css";
-@import "./pricing.css";
+@import "./features.css";
+@import "./states.css";
+@import "./stack.css";
 @import "./faq.css";
 @import "./closing.css";
 @import "./footer.css";

@@ -1,33 +1,13 @@
 ---
 import { APP } from "../config";
-import Demo from "./Demo.astro";
 import Icon from "./Icon.astro";
-import TypeGlyph from "./TypeGlyph.astro";
 import "../styles/hero.css";
 ---
 
-<section class="hero" aria-labelledby="hero-title" data-parallax-scene>
-  <div class="hero__field" aria-hidden="true">
-    <div class="hero__grid"></div>
-    <canvas class="hero__pixels" data-pixel-field></canvas>
-  </div>
-
+<section class="hero" aria-labelledby="hero-title">
   <div class="hero__inner wrap">
-    <p class="hero__eyebrow">
-      <span class="hero__live" aria-hidden="true"></span>
-      A live planning canvas
-    </p>
-
     <h1 class="hero__title" id="hero-title">
-      <span class="hero__line">
-        Plan the
-        <span class="hero__framed">
-          system
-          <span class="hero__frame hero__frame--dashed" aria-hidden="true"></span>
-          <span class="hero__frame hero__frame--solid" aria-hidden="true"></span>
-        </span>
-      </span>
-      <span class="hero__line">before you build it.</span>
+      Plan the system<br />before you build it.
     </h1>
 
     <p class="hero__lede">
@@ -40,49 +20,15 @@ import "../styles/hero.css";
         Start free
         <Icon name="arrowRight" size={17} />
       </a>
-      <a class="btn btn--ghost btn--large" href="#how">
+      <a class="hero__quiet link-underline" href="#how">
         See how it works
         <Icon name="arrowDown" size={16} />
       </a>
     </div>
 
-    <p class="hero__note">No card. The canvas and compiler are free; AI runs use credits.</p>
-  </div>
-
-  <div class="hero__stage">
-    <div class="hero__stage-inner wrap--wide" id="product">
-      <Demo />
-
-      <div class="stage-frag stage-frag--block" aria-hidden="true" style="--d: 1.4">
-        <div class="stage-frag__float">
-          <div class="float-block">
-            <span class="float-block__type">
-              <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor">
-                <TypeGlyph type="queue" size={16} />
-              </svg>
-              QUEUE
-            </span>
-            <span class="float-block__name">Billing jobs</span>
-            <span class="float-block__state">
-              <span class="float-block__dot"></span>
-              committed
-            </span>
-          </div>
-        </div>
-      </div>
-
-      <div class="stage-frag stage-frag--live" aria-hidden="true" style="--d: 0.8">
-        <div class="stage-frag__float">
-          <span class="float-live">
-            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-              <path d="M9.5 12A2.5 2.5 0 0 1 12 9.5" />
-              <path d="M6 12a6 6 0 0 1 6-6" />
-              <circle cx="14.5" cy="12" r="1" fill="currentColor" stroke="none" />
-            </svg>
-            Live
-          </span>
-        </div>
-      </div>
-    </div>
+    <p class="hero__note">
+      <span class="hero__live" aria-hidden="true"></span>
+      Live planning canvas · free to sketch · AI runs use credits
+    </p>
   </div>
 </section>

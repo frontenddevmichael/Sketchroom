@@ -1,0 +1,142 @@
+---
+import Demo from "./Demo.astro";
+import TypeGlyph from "./TypeGlyph.astro";
+import "../styles/features.css";
+
+const blockTypes = [
+  { type: "service", label: "Service" },
+  { type: "database", label: "Database" },
+  { type: "screen", label: "Screen" },
+  { type: "api", label: "API" },
+  { type: "queue", label: "Queue" },
+  { type: "external", label: "External" },
+] as const;
+
+const templateNames = ["Blank canvas", "Web app architecture", "SaaS with billing", "Mobile app + API"];
+
+const outputs = ["SPEC.md", "TASKS.md", "AGENTS.md", "components/web-app.md", "components/api.md"];
+---
+
+<section class="features section" id="product" aria-labelledby="features-title">
+  <div class="wrap">
+    <h2 class="features__title" id="features-title" data-reveal>
+      Your diagram always wanted to do more.<br />Now it can.
+    </h2>
+
+    <div class="features__list" data-reveal style="--i: 1">
+      <details class="feature" name="features" open>
+        <summary class="feature__row">
+          <span class="feature__name">Sketch the architecture</span>
+          <span class="feature__toggle" aria-hidden="true"></span>
+        </summary>
+        <div class="feature__panel">
+          <div class="feature__panel-inner">
+            <p class="feature__copy">
+              Typed blocks and typed connectors, drawn by hand. Every element is real data,
+              never a screenshot.
+            </p>
+            <Demo />
+          </div>
+        </div>
+      </details>
+
+      <details class="feature" name="features">
+        <summary class="feature__row">
+          <span class="feature__name">Type every block</span>
+          <span class="feature__toggle" aria-hidden="true"></span>
+        </summary>
+        <div class="feature__panel">
+          <div class="feature__panel-inner">
+            <p class="feature__copy">
+              Six block types carry the meaning: what talks to a database, what waits on a
+              queue, what leaves your system. Connectors are typed too.
+            </p>
+            <ul class="feature__types">
+              {blockTypes.map((block) => (
+                <li class="feature__type">
+                  <span class="feature__glyph" aria-hidden="true"><TypeGlyph type={block.type} size={16} /></span>
+                  {block.label}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </details>
+
+      <details class="feature" name="features">
+        <summary class="feature__row">
+          <span class="feature__name">Let AI propose, keep the commit</span>
+          <span class="feature__toggle" aria-hidden="true"></span>
+        </summary>
+        <div class="feature__panel">
+          <div class="feature__panel-inner">
+            <p class="feature__copy">
+              AI suggestions arrive dashed and stay that way until a person accepts them.
+              Nothing is committed for you, and the compiler ignores what you rejected.
+            </p>
+            <div class="feature__lines" aria-hidden="true">
+              <span class="feature__line feature__line--dashed">proposed</span>
+              <span class="feature__line feature__line--solid">committed</span>
+              <span class="feature__line feature__line--filled">decided</span>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <details class="feature" name="features" id="compiler">
+        <summary class="feature__row">
+          <span class="feature__name">Compile the committed canvas</span>
+          <span class="feature__toggle" aria-hidden="true"></span>
+        </summary>
+        <div class="feature__panel">
+          <div class="feature__panel-inner">
+            <p class="feature__copy">
+              Deterministic Markdown, generated without AI from what you committed. Same
+              canvas, same bytes — a coding agent can build from it directly.
+            </p>
+            <ul class="feature__outputs">
+              {outputs.map((file) => (
+                <li class="feature__output">{file}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </details>
+
+      <details class="feature" name="features">
+        <summary class="feature__row">
+          <span class="feature__name">Plan together, live</span>
+          <span class="feature__toggle" aria-hidden="true"></span>
+        </summary>
+        <div class="feature__panel">
+          <div class="feature__panel-inner">
+            <p class="feature__copy">
+              Cursors, selections and presence update in real time. Remote edits never enter
+              your undo stack, and every change is saved as you make it.
+            </p>
+          </div>
+        </div>
+      </details>
+
+      <details class="feature" name="features">
+        <summary class="feature__row">
+          <span class="feature__name">Start from a template</span>
+          <span class="feature__toggle" aria-hidden="true"></span>
+        </summary>
+        <div class="feature__panel">
+          <div class="feature__panel-inner">
+            <p class="feature__copy">
+              Four starter rooms, or a blank sheet. Everything in a template is ordinary
+              canvas you can redraw.
+            </p>
+            <ul class="feature__outputs">
+              {templateNames.map((name) => (
+                <li class="feature__output">{name}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </details>
+    </div>
+  </div>
+</section>

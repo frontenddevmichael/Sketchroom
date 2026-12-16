@@ -5,33 +5,20 @@ import "../styles/closing.css";
 ---
 
 <section class="closing section" aria-labelledby="closing-title">
-  <div class="wrap">
-    <div class="closing__frame" data-reveal>
-      <span class="closing__border closing__border--dashed" aria-hidden="true"></span>
-      <span class="closing__border closing__border--solid" aria-hidden="true"></span>
-      <span class="closing__corner closing__corner--tl" aria-hidden="true"></span>
-      <span class="closing__corner closing__corner--tr" aria-hidden="true"></span>
-      <span class="closing__corner closing__corner--bl" aria-hidden="true"></span>
-      <span class="closing__corner closing__corner--br" aria-hidden="true"></span>
-
-      <div class="closing__inner">
-        <p class="eyebrow eyebrow--center">007 / Start here</p>
-        <h2 id="closing-title">Draw it. Commit it. Build it.</h2>
-        <p class="closing__lede">
-          Start with a template or a blank sheet. The compiler is waiting at the end.
-        </p>
-        <div class="closing__actions">
-          <a class="btn btn--ink btn--large" href={APP.signUp}>
-            Start free
-            <Icon name="arrowRight" size={17} />
-          </a>
-          <a class="btn btn--ghost btn--large" href="#how">
-            See how it works
-            <Icon name="arrowDown" size={16} />
-          </a>
-        </div>
-        <p class="closing__note">No card · Free credits on sign-up</p>
-      </div>
+  <div class="wrap closing__inner">
+    <h2 class="closing__title" id="closing-title" data-reveal>Your next system<br />is one canvas away.</h2>
+    <p class="closing__lede" data-reveal style="--i: 1">
+      Start with a template or a blank sheet. The compiler is waiting at the end.
+    </p>
+    <div class="closing__actions" data-reveal style="--i: 2">
+      <a class="btn btn--ink btn--large" href={APP.signUp}>
+        Start free
+        <Icon name="arrowRight" size={17} />
+      </a>
+      <a class="btn btn--ghost btn--large" href={APP.signIn}>
+        Log in
+      </a>
     </div>
+    <p class="closing__note" data-reveal style="--i: 3">No card · Free credits on sign-up</p>
   </div>
 </section>

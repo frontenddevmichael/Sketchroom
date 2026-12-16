@@ -1,35 +1,42 @@
-/* Questions as a numbered ledger, not an accordion widget. */
+/* FAQ: one heading, a support link, plain rows. Same accordion mechanics as
+   the feature list, at reading size. */
 
 .faq {
-  background: var(--fill-2);
-}
-
-.faq__layout {
-  display: grid;
-  grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
-  gap: clamp(var(--sp-8), 6vw, var(--sp-16));
-  align-items: start;
+  border-block-end: var(--stroke-ghost) solid var(--hair);
 }
 
 .faq__head {
-  display: grid;
-  gap: var(--sp-4);
-  justify-items: start;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-3) var(--sp-8);
+  margin-block-end: clamp(var(--sp-8), 4vw, var(--sp-12));
 }
 
-.faq__head h2 {
-  max-inline-size: 12ch;
+.faq__title {
   font-size: var(--fs-h2);
   font-weight: var(--fw-display);
   letter-spacing: var(--track-h);
+  line-height: 1.08;
 }
 
-.faq__intro {
-  max-inline-size: 28rem;
+.faq__contact {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-ui);
   color: var(--ink-2);
+  text-decoration: none;
+}
+
+.faq__contact:hover {
+  color: var(--ink);
 }
 
 .faq__list {
+  display: grid;
   border-block-start: var(--stroke-ghost) solid var(--hair);
 }
 
@@ -37,44 +44,32 @@
   border-block-end: var(--stroke-ghost) solid var(--hair);
 }
 
-.faq__item summary {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: baseline;
-  gap: var(--sp-4);
-  min-block-size: var(--target);
-  padding-block: var(--sp-4);
+.faq__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-6);
+  padding-block: var(--sp-6);
   cursor: pointer;
   list-style: none;
-  transition: color var(--t-fast) var(--ease-out);
 }
 
-.faq__item summary::-webkit-details-marker {
+.faq__row::-webkit-details-marker {
   display: none;
 }
 
-.faq__item summary:hover {
-  color: var(--ink);
-}
-
-.faq__num {
-  font-family: var(--font-mono);
-  font-size: var(--fs-tag);
-  letter-spacing: var(--track-eyebrow);
-  color: var(--ink-2);
-}
-
 .faq__q {
-  font-size: var(--fs-h3);
+  font-size: var(--fs-lead);
   font-weight: var(--fw-ui);
   letter-spacing: var(--track-h);
 }
 
 .faq__sign {
   position: relative;
-  align-self: center;
+  flex: none;
   inline-size: var(--sp-4);
   block-size: var(--sp-4);
+  color: var(--ink-2);
 }
 
 .faq__sign::before,
@@ -86,11 +81,12 @@
   inline-size: 100%;
   block-size: var(--stroke-ghost);
   background: currentColor;
+  translate: 0 -50%;
 }
 
 .faq__sign::after {
   rotate: 90deg;
-  transition: rotate var(--t-panel) var(--ease-out);
+  transition: rotate var(--t-fast) var(--ease-out);
 }
 
 .faq__item[open] .faq__sign::after {
@@ -98,13 +94,13 @@
 }
 
 .faq__body {
-  padding-block-end: var(--sp-5);
-  padding-inline-start: calc(var(--fs-tag) * 5);
+  padding-block-end: var(--sp-6);
 }
 
 .faq__body p {
-  max-inline-size: 58ch;
+  max-width: 62ch;
   color: var(--ink-2);
+  text-wrap: pretty;
 }
 
 .faq__item[open] .faq__body {
@@ -114,7 +110,7 @@
 @keyframes faq-in {
   from {
     opacity: 0;
-    transform: translateY(calc(var(--sp-1) * -1));
+    transform: translateY(calc(var(--sp-2) * -1));
   }
   to {
     opacity: 1;
@@ -122,37 +118,8 @@
   }
 }
 
-@media (max-width: 64rem) {
-  .faq__layout {
-    grid-template-columns: 1fr;
-  }
-
-  .faq__head h2 {
-    max-inline-size: 18ch;
-  }
-}
-
-@media (max-width: 48rem) {
-  .faq__item summary {
-    gap: var(--sp-3);
-    padding-block: var(--sp-3);
-  }
-
-  .faq__q {
-    font-size: var(--fs-body);
-  }
-
-  .faq__body {
-    padding-inline-start: 0;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .faq__item[open] .faq__body {
     animation: none;
-  }
-
-  .faq__sign::after {
-    transition: none;
   }
 }

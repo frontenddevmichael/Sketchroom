@@ -7,7 +7,6 @@ const links = [
   { href: "#product", label: "Product" },
   { href: "#how", label: "How it works" },
   { href: "#compiler", label: "Compiler" },
-  { href: "#pricing", label: "Pricing" },
   { href: "#questions", label: "FAQ" },
 ];
 
@@ -30,10 +29,7 @@ const number = (index: number) => String(index + 1).padStart(3, "0");
         <Icon name="sun" size={18} class="theme-toggle__sun" />
       </button>
       <a class="site-nav__login link-underline" href={APP.signIn}>Log in</a>
-      <a class="btn btn--ink site-nav__cta" href={APP.signUp}>
-        Start free
-        <Icon name="arrowRight" size={16} />
-      </a>
+      <a class="btn btn--ink site-nav__cta" href={APP.signUp}>Start free</a>
       <button
         class="icon-btn site-nav__menu"
         type="button"
@@ -75,10 +71,7 @@ const number = (index: number) => String(index + 1).padStart(3, "0");
         </button>
       </div>
       <a class="btn btn--ghost btn--large btn--block" href={APP.signIn}>Log in</a>
-      <a class="btn btn--ink btn--large btn--block" href={APP.signUp}>
-        Start free
-        <Icon name="arrowRight" size={16} />
-      </a>
+      <a class="btn btn--ink btn--large btn--block" href={APP.signUp}>Start free</a>
     </div>
   </div>
 </dialog>

@@ -1,0 +1,39 @@
+---
+import "../styles/stack.css";
+
+const parts = [
+  {
+    name: "Canvas engine",
+    detail: "Excalidraw (MIT). Hand-drawn geometry, bindings and the whiteboard feel.",
+  },
+  {
+    name: "Realtime sync",
+    detail: "Convex. Every edit is saved as you make it, and versioned so two people never clobber each other.",
+  },
+  {
+    name: "Spec compiler",
+    detail: "Plain TypeScript, shared by client and server. Deterministic Markdown, zero AI calls.",
+  },
+  {
+    name: "AI collaborator",
+    detail: "Proposals only. It draws dashed items; a person accepts or rejects each one.",
+  },
+];
+---
+
+<section class="stack section" aria-labelledby="stack-title">
+  <div class="wrap">
+    <h2 class="stack__title" id="stack-title" data-reveal>
+      Built on open infrastructure<br />for a new planning world.
+    </h2>
+
+    <div class="stack__grid" data-reveal style="--i: 1">
+      {parts.map((part) => (
+        <article class="stack__card">
+          <h3 class="stack__name">{part.name}</h3>
+          <p class="stack__detail">{part.detail}</p>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>

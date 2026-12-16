@@ -1,4 +1,6 @@
 ---
+import { APP } from "../config";
+import Icon from "./Icon.astro";
 import "../styles/faq.css";
 
 const questions = [
@@ -26,24 +28,19 @@ const questions = [
 ---
 
 <section class="faq section" id="questions" aria-labelledby="faq-title">
-  <div class="wrap faq__layout">
+  <div class="wrap">
     <div class="faq__head" data-reveal>
-      <p class="eyebrow">006 / Questions</p>
-      <h2 id="faq-title">Answers, before you ask.</h2>
-      <p class="faq__intro">
-        The short version. The product is the long version.
-      </p>
-      <span class="chip">
-        <span class="chip__dot" aria-hidden="true"></span>
-        AI is optional
-      </span>
+      <h2 class="faq__title" id="faq-title">Frequently asked questions</h2>
+      <a class="faq__contact link-underline" href={APP.signIn}>
+        Contact support
+        <Icon name="arrowUpRight" size={14} />
+      </a>
     </div>
 
     <div class="faq__list" data-reveal style="--i: 1">
-      {questions.map((item, index) => (
+      {questions.map((item) => (
         <details class="faq__item" name="faq">
-          <summary>
-            <span class="faq__num">{String(index + 1).padStart(3, "0")}</span>
+          <summary class="faq__row">
             <span class="faq__q">{item.q}</span>
             <span class="faq__sign" aria-hidden="true"></span>
           </summary>
