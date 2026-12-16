@@ -1,0 +1,57 @@
+---
+import "../styles/faq.css";
+
+const questions = [
+  {
+    q: "Does the canvas need AI?",
+    a: "No. Blocks, connectors, presence and the compiler all work without it. AI is a collaborator you can hide.",
+  },
+  {
+    q: "What does “committed” mean?",
+    a: "Committed is the solid state: a human accepted it. Only committed structure enters the spec. Proposals stay dashed and are listed as do-not-build.",
+  },
+  {
+    q: "What comes out of the compiler?",
+    a: "Markdown: SPEC.md, TASKS.md, agent instructions and one file per committed component. Same canvas, same bytes.",
+  },
+  {
+    q: "Can the AI change my canvas on its own?",
+    a: "No. It proposes dashed items. You accept or reject each one; nothing is committed for you.",
+  },
+  {
+    q: "How do credits work?",
+    a: "Only AI runs spend credits, and the cost is shown first. The canvas, templates and compiler never cost credits.",
+  },
+];
+---
+
+<section class="faq section" id="questions" aria-labelledby="faq-title">
+  <div class="wrap faq__layout">
+    <div class="faq__head" data-reveal>
+      <p class="eyebrow">006 / Questions</p>
+      <h2 id="faq-title">Answers, before you ask.</h2>
+      <p class="faq__intro">
+        The short version. The product is the long version.
+      </p>
+      <span class="chip">
+        <span class="chip__dot" aria-hidden="true"></span>
+        AI is optional
+      </span>
+    </div>
+
+    <div class="faq__list" data-reveal style="--i: 1">
+      {questions.map((item, index) => (
+        <details class="faq__item" name="faq">
+          <summary>
+            <span class="faq__num">{String(index + 1).padStart(3, "0")}</span>
+            <span class="faq__q">{item.q}</span>
+            <span class="faq__sign" aria-hidden="true"></span>
+          </summary>
+          <div class="faq__body">
+            <p>{item.a}</p>
+          </div>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>

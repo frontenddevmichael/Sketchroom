@@ -32,6 +32,7 @@
   --font-auth: "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif; /* account sheet, per owner ref */
   --fw-display: 400;  --fw-ui: 500;  --fw-bold: 600;
   --fs-hero: clamp(3rem, 7.5vw, 6rem);      /* marketing, weight 400, tracking -0.04em */
+  --fs-mega: clamp(4rem, 13vw, 11rem);      /* landing state words: PROPOSE / COMMIT */
   --fs-h2: clamp(2rem, 4.2vw, 3.5rem);
   --fs-auth: clamp(1.25rem, 1.8vw, 1.55rem); /* account sheet heading */
   --fs-h3: 1.5rem; --fs-lead: 1.125rem; --fs-body: .9375rem; --fs-sm: .8125rem; --fs-tag: .6875rem;

@@ -1,0 +1,100 @@
+[
+  {
+    "label": "full 375 light",
+    "violations": [],
+    "overflow": {
+      "scrollWidth": 375,
+      "innerWidth": 375
+    },
+    "horizontalOverflow": false,
+    "consoleErrors": []
+  },
+  {
+    "label": "full 375 dark",
+    "violations": [],
+    "overflow": {
+      "scrollWidth": 375,
+      "innerWidth": 375
+    },
+    "horizontalOverflow": false,
+    "consoleErrors": []
+  },
+  {
+    "label": "full 768 light",
+    "violations": [],
+    "overflow": {
+      "scrollWidth": 768,
+      "innerWidth": 768
+    },
+    "horizontalOverflow": false,
+    "consoleErrors": []
+  },
+  {
+    "label": "full 768 dark",
+    "violations": [],
+    "overflow": {
+      "scrollWidth": 768,
+      "innerWidth": 768
+    },
+    "horizontalOverflow": false,
+    "consoleErrors": []
+  },
+  {
+    "label": "full 1280 light",
+    "violations": [],
+    "overflow": {
+      "scrollWidth": 1280,
+      "innerWidth": 1280
+    },
+    "horizontalOverflow": false,
+    "consoleErrors": []
+  },
+  {
+    "label": "full 1280 dark",
+    "violations": [],
+    "overflow": {
+      "scrollWidth": 1280,
+      "innerWidth": 1280
+    },
+    "horizontalOverflow": false,
+    "consoleErrors": []
+  },
+  {
+    "label": "full 1920 light",
+    "violations": [],
+    "overflow": {
+      "scrollWidth": 1920,
+      "innerWidth": 1920
+    },
+    "horizontalOverflow": false,
+    "consoleErrors": []
+  },
+  {
+    "label": "full 1920 dark",
+    "violations": [],
+    "overflow": {
+      "scrollWidth": 1920,
+      "innerWidth": 1920
+    },
+    "horizontalOverflow": false,
+    "consoleErrors": []
+  },
+  {
+    "label": "menu open 375 light",
+    "violations": [],
+    "overflow": {
+      "scrollWidth": 375,
+      "innerWidth": 375
+    },
+    "horizontalOverflow": false
+  },
+  {
+    "label": "reduced motion 1280 light",
+    "violations": [],
+    "overflow": {
+      "scrollWidth": 1280,
+      "innerWidth": 1280
+    },
+    "horizontalOverflow": false
+  }
+]

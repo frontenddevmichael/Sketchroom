@@ -1,0 +1,359 @@
+/* The compiler: a real document plate, not a code screenshot. */
+
+.spec {
+  background: var(--fill-2);
+}
+
+.spec__intro {
+  display: grid;
+  gap: var(--sp-3);
+  justify-items: start;
+}
+
+.spec__body {
+  display: grid;
+  grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
+  gap: clamp(var(--sp-8), 5vw, var(--sp-16));
+  align-items: start;
+}
+
+.spec__copy {
+  display: grid;
+  gap: var(--sp-6);
+}
+
+.spec__rules {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  border-block-start: var(--stroke-ghost) solid var(--hair);
+  list-style: none;
+}
+
+.spec__rules li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--sp-4);
+  padding-block: var(--sp-4);
+  border-block-end: var(--stroke-ghost) solid var(--hair);
+}
+
+.spec__rule-num {
+  font-family: var(--font-mono);
+  font-size: var(--fs-tag);
+  letter-spacing: var(--track-eyebrow);
+  color: var(--ink-2);
+}
+
+.spec__rules h3 {
+  font-size: var(--fs-body);
+  font-weight: var(--fw-ui);
+  letter-spacing: var(--track-h);
+}
+
+.spec__rules p {
+  margin-block-start: var(--sp-1);
+  font-size: var(--fs-sm);
+  color: var(--ink-2);
+}
+
+.spec__source {
+  font-family: var(--font-mono);
+  font-size: var(--fs-tag);
+  line-height: 1.7;
+  letter-spacing: 0.03em;
+  color: var(--ink-2);
+}
+
+.spec__source code {
+  font-family: inherit;
+  color: var(--ink);
+}
+
+/* Plate ------------------------------------------------------------------- */
+
+.spec__output {
+  display: grid;
+  gap: var(--sp-3);
+  min-inline-size: 0;
+}
+
+.spec__plate {
+  position: relative;
+  margin: 0;
+  border: var(--stroke-ghost) solid var(--hair);
+  border-radius: var(--r-panel);
+  background: var(--sheet);
+  box-shadow: var(--shadow-lift);
+  overflow: hidden;
+}
+
+.spec__plate-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  border-block-end: var(--stroke-ghost) solid var(--hair);
+  background: var(--surface);
+}
+
+.spec__file {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-tag);
+  letter-spacing: var(--track-eyebrow);
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.spec__stamp {
+  padding: var(--sp-1) var(--sp-2);
+  border: var(--stroke-ghost) dashed var(--hair-strong);
+  border-radius: var(--r-pill);
+  font-family: var(--font-mono);
+  font-size: var(--fs-tag);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.spec__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  margin-inline-start: auto;
+}
+
+.spec__action {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-block-size: var(--sp-8);
+  padding-inline: var(--sp-3);
+  border: var(--stroke-ghost) solid transparent;
+  border-radius: var(--r-pill);
+  font-size: var(--fs-sm);
+  color: var(--ink-2);
+  transition:
+    background-color var(--t-fast) var(--ease-out),
+    color var(--t-fast) var(--ease-out),
+    border-color var(--t-fast) var(--ease-out);
+}
+
+.spec__action:hover {
+  border-color: var(--hair);
+  background: var(--tint);
+  color: var(--ink);
+}
+
+.spec__plate-body {
+  display: block;
+  padding: var(--sp-4) var(--sp-5) var(--sp-5);
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  line-height: 1.75;
+  letter-spacing: 0.01em;
+  color: var(--ink-2);
+  overflow: hidden;
+}
+
+.spec-line {
+  display: block;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.spec-line--h1 {
+  font-family: var(--font-sans);
+  font-size: var(--fs-body);
+  font-weight: var(--fw-ui);
+  letter-spacing: var(--track-h);
+  color: var(--ink);
+}
+
+.spec-line--h2 {
+  margin-block-start: var(--sp-2);
+  font-weight: var(--fw-ui);
+  color: var(--ink);
+}
+
+.spec-line--h3 {
+  color: var(--ink);
+}
+
+.spec-line--table {
+  color: var(--ink-2);
+}
+
+.spec-line--task {
+  color: var(--ink);
+}
+
+.spec-line--gap {
+  padding-block: var(--sp-1);
+  letter-spacing: 0.4em;
+  color: var(--ink-2);
+}
+
+.spec-line--proposed {
+  color: var(--ink);
+}
+
+.spec-line--proposed.spec-line--note {
+  color: var(--ink-2);
+}
+
+html.has-motion .spec__plate:not(.is-typed) .spec-line {
+  opacity: 0;
+  transform: translateY(0.25em);
+}
+
+html.has-motion .spec__plate .spec-line {
+  transition:
+    opacity var(--t-panel) var(--ease-out),
+    transform var(--t-panel) var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 26ms);
+}
+
+html.has-motion .spec__plate.is-typed .spec-line {
+  opacity: 1;
+  transform: none;
+}
+
+.spec__plate-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2) var(--sp-4);
+  padding: var(--sp-3) var(--sp-4);
+  border-block-start: var(--stroke-ghost) solid var(--hair);
+  font-family: var(--font-mono);
+  font-size: var(--fs-tag);
+  letter-spacing: 0.04em;
+  color: var(--ink-2);
+}
+
+.spec__status {
+  color: var(--ink-2);
+}
+
+/* The uncommitted card ---------------------------------------------------- */
+
+.spec__proposal {
+  display: grid;
+  gap: var(--sp-3);
+  padding: var(--sp-4);
+  border: var(--stroke-ghost) dashed var(--hair-strong);
+  border-radius: var(--r-3);
+  background: var(--paper);
+}
+
+.spec__proposal-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.spec__proposal-icon {
+  display: grid;
+  place-items: center;
+  inline-size: var(--sp-8);
+  block-size: var(--sp-8);
+  border-radius: var(--r-pill);
+  background: var(--tile);
+  color: var(--ink);
+}
+
+.spec__proposal-label {
+  font-family: var(--font-mono);
+  font-size: var(--fs-tag);
+  letter-spacing: var(--track-eyebrow);
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.spec__proposal-chip {
+  margin-inline-start: auto;
+  padding: var(--sp-1) var(--sp-2);
+  border: var(--stroke-ghost) dashed var(--hair-strong);
+  border-radius: var(--r-pill);
+  font-family: var(--font-mono);
+  font-size: var(--fs-tag);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.spec__proposal-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-4);
+}
+
+.spec__proposal-body p {
+  flex: 1 1 16rem;
+  font-size: var(--fs-sm);
+  color: var(--ink-2);
+}
+
+.spec__proposal-block {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-3);
+  border: var(--stroke-ghost) dashed var(--ink-2);
+  border-radius: var(--r-2);
+  background: var(--sheet);
+}
+
+.spec__proposal-name {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-ui);
+  color: var(--ink);
+}
+
+.spec__proposal-type {
+  font-family: var(--font-mono);
+  font-size: var(--fs-tag);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.spec__proposal-foot {
+  padding-block-start: var(--sp-2);
+  border-block-start: var(--stroke-ghost) dashed var(--hair);
+  font-family: var(--font-mono);
+  font-size: var(--fs-tag);
+  letter-spacing: 0.04em;
+  color: var(--ink-2);
+}
+
+@media (max-width: 64rem) {
+  .spec__body {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 48rem) {
+  .spec__plate-body {
+    padding: var(--sp-4);
+    font-size: var(--fs-tag);
+  }
+
+  .spec__action {
+    padding-inline: var(--sp-2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.has-motion .spec__plate .spec-line {
+    transition: none;
+  }
+}

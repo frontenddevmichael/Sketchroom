@@ -1,0 +1,478 @@
+/* The ink band: scroll turns a dashed proposal into a committed line. */
+
+.state {
+  --p: 0;
+  position: relative;
+  block-size: 240vh;
+  background: var(--band);
+  color: var(--band-ink);
+}
+
+.state__stage {
+  position: sticky;
+  inset-block-start: 0;
+  display: flex;
+  min-block-size: 100dvh;
+  background: var(--band);
+  overflow: hidden;
+}
+
+.state__stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(var(--band-line) var(--stroke-ghost), transparent var(--stroke-ghost));
+  background-size: 2.5rem 2.5rem;
+  opacity: 0.6;
+  -webkit-mask-image: radial-gradient(ellipse 80% 75% at 50% 45%, var(--ink) 0 30%, transparent 82%);
+  mask-image: radial-gradient(ellipse 80% 75% at 50% 45%, var(--ink) 0 30%, transparent 82%);
+}
+
+.state__inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  inline-size: 100%;
+  padding-block: calc(var(--masthead-h) + var(--sp-6)) var(--sp-6);
+}
+
+.state .eyebrow {
+  color: var(--band-ink-2);
+}
+
+.state .eyebrow::before {
+  background: var(--band-line);
+}
+
+.state__head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--sp-6) var(--sp-16);
+  align-items: end;
+  padding-block-end: var(--sp-5);
+  border-block-end: var(--stroke-ghost) solid var(--band-line);
+}
+
+.state__head h2 {
+  margin-block-start: var(--sp-3);
+  font-size: var(--fs-h2);
+  font-weight: var(--fw-display);
+  letter-spacing: var(--track-h);
+}
+
+.state__caption {
+  max-inline-size: 30rem;
+  color: var(--band-ink-2);
+  text-wrap: pretty;
+}
+
+.state__body {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: clamp(var(--sp-6), 4vw, var(--sp-16));
+  align-items: center;
+  padding-block: var(--sp-6);
+}
+
+.state__words {
+  display: flex;
+  flex-direction: column;
+  gap: 0.04em;
+}
+
+.state__word {
+  display: block;
+  font-size: calc(var(--fs-mega) * 0.66);
+  font-weight: var(--fw-display);
+  line-height: 0.78;
+  letter-spacing: -0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.state__word--propose {
+  background-image: radial-gradient(var(--band-ink-2) 0.05em, transparent 0.058em);
+  background-size: 0.16em 0.16em;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  opacity: calc(1 - var(--p) * 1.35);
+  translate: 0 calc(var(--p) * -0.05em);
+}
+
+.state__word--commit {
+  color: var(--band-ink);
+  opacity: calc(0.06 + var(--p) * 1.1);
+  translate: 0 calc((1 - var(--p)) * 0.05em);
+}
+
+.state__figure {
+  display: grid;
+  gap: var(--sp-3);
+  justify-self: end;
+  inline-size: 100%;
+  max-inline-size: 35rem;
+}
+
+.state__svg {
+  inline-size: 100%;
+  block-size: auto;
+}
+
+/* Figure ------------------------------------------------------------------ */
+
+.state-pill rect {
+  fill: none;
+  stroke: var(--band-ink-2);
+  stroke-width: var(--stroke-ghost);
+  stroke-dasharray: var(--dash);
+  vector-effect: non-scaling-stroke;
+}
+
+.state-pill text {
+  fill: var(--band-ink-2);
+  font-family: var(--font-mono);
+  letter-spacing: 0.1em;
+}
+
+.state-pill__proposed {
+  opacity: calc(1 - var(--p) * 2.2);
+}
+
+.state-pill__committed {
+  opacity: calc(var(--p) * 2.4 - 0.45);
+}
+
+.state-pill__committed rect {
+  fill: var(--band-ink);
+  stroke: none;
+  stroke-dasharray: none;
+}
+
+.state-pill__committed text {
+  fill: var(--band);
+}
+
+.state-block__ghost {
+  fill: none;
+  stroke: var(--band-ink-2);
+  stroke-width: var(--stroke-ghost);
+  stroke-dasharray: var(--dash);
+  vector-effect: non-scaling-stroke;
+  opacity: calc(1 - var(--p) * 1.8);
+}
+
+.state-block__solid {
+  fill: none;
+  stroke: var(--band-ink);
+  stroke-width: var(--stroke);
+  vector-effect: non-scaling-stroke;
+  opacity: calc(var(--p) * 1.8);
+}
+
+.state-block__fill {
+  fill: var(--band-ink);
+  stroke: none;
+  opacity: calc((var(--p) - 0.55) * 3);
+}
+
+.state-block__glyph {
+  color: var(--band-ink-2);
+}
+
+.state-block__text text {
+  font-family: var(--font-sans);
+}
+
+.state-block__text--light text:first-of-type,
+.state-block__text--light text:nth-of-type(2) {
+  fill: var(--band-ink);
+}
+
+.state-block__text--light text:first-of-type {
+  font-family: var(--font-mono);
+  letter-spacing: 0.1em;
+  fill: var(--band-ink-2);
+}
+
+.state-block__text--light text:last-of-type {
+  fill: var(--band-ink-2);
+}
+
+.state-block__text--light {
+  opacity: calc(1 - (var(--p) - 0.58) * 4);
+}
+
+.state-block__text--dark {
+  opacity: calc((var(--p) - 0.6) * 4);
+}
+
+.state-block__text--dark text {
+  fill: var(--band);
+}
+
+.state-block__text--dark text:first-of-type {
+  font-family: var(--font-mono);
+  letter-spacing: 0.1em;
+  fill: var(--ink-2);
+}
+
+.state-block__text--dark text:last-of-type {
+  fill: var(--ink-2);
+}
+
+.state-block__text--dark .state-block__glyph {
+  color: var(--ink-2);
+}
+
+.state-block__badge {
+  opacity: calc((var(--p) - 0.72) * 4);
+}
+
+.state-block__badge circle {
+  fill: var(--band-ink);
+}
+
+.state-block__badge path {
+  fill: none;
+  stroke: var(--band);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.state-wire__ghost {
+  fill: none;
+  stroke: var(--band-ink-2);
+  stroke-width: var(--stroke-ghost);
+  stroke-dasharray: var(--dash);
+  vector-effect: non-scaling-stroke;
+  opacity: calc(1 - var(--p) * 1.5);
+}
+
+.state-wire__solid {
+  fill: none;
+  stroke: var(--band-ink);
+  stroke-width: var(--stroke);
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--p));
+  vector-effect: non-scaling-stroke;
+}
+
+.state-wire__dot {
+  fill: var(--band);
+  stroke: var(--band-ink);
+  stroke-width: var(--stroke);
+  vector-effect: non-scaling-stroke;
+}
+
+.state-wire__pill rect {
+  fill: var(--band);
+  stroke: var(--band-line);
+  stroke-width: var(--stroke-ghost);
+  vector-effect: non-scaling-stroke;
+}
+
+.state-wire__pill text {
+  fill: var(--band-ink-2);
+  font-family: var(--font-mono);
+  letter-spacing: 0.06em;
+}
+
+.state-spec {
+  opacity: calc((var(--p) - 0.6) * 2.8);
+}
+
+.state-spec rect:first-child {
+  fill: var(--band-ink);
+  stroke: none;
+}
+
+.state-spec text {
+  fill: var(--band);
+  font-family: var(--font-mono);
+  letter-spacing: 0.1em;
+}
+
+.state-spec rect:not(:first-child) {
+  fill: var(--band);
+  opacity: 0.22;
+}
+
+.state-spec circle {
+  fill: var(--band);
+}
+
+.state__readout {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  padding-block-start: var(--sp-3);
+  border-block-start: var(--stroke-ghost) solid var(--band-line);
+  font-family: var(--font-mono);
+  font-size: var(--fs-tag);
+  letter-spacing: var(--track-eyebrow);
+  text-transform: uppercase;
+  color: var(--band-ink-2);
+}
+
+.state__readout-value {
+  display: grid;
+  text-align: end;
+}
+
+.state__readout-value > span {
+  grid-area: 1 / 1;
+  transition: opacity var(--t-fast) linear;
+}
+
+.state__readout-proposed {
+  opacity: calc(1 - var(--p) * 2.4);
+  color: var(--band-ink);
+}
+
+.state__readout-committed {
+  opacity: calc(var(--p) * 2.4 - 0.5);
+  color: var(--band-ink);
+}
+
+/* Rail -------------------------------------------------------------------- */
+
+.state__rail {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding-block-start: var(--sp-4);
+  border-block-start: var(--stroke-ghost) solid var(--band-line);
+  font-family: var(--font-mono);
+  font-size: var(--fs-tag);
+  letter-spacing: var(--track-eyebrow);
+  text-transform: uppercase;
+  color: var(--band-ink-2);
+}
+
+.state__rail-line {
+  position: relative;
+  flex: 1;
+  block-size: var(--stroke-ghost);
+  background: var(--band-line);
+}
+
+.state__rail-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--band-ink);
+  transform: scaleX(var(--p));
+  transform-origin: left center;
+}
+
+.state__rail-dot {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: calc(var(--p) * 100%);
+  inline-size: var(--sp-2);
+  block-size: var(--sp-2);
+  border-radius: var(--r-pill);
+  background: var(--band-ink);
+  translate: -50% -50%;
+}
+
+/* Static fallbacks -------------------------------------------------------- */
+
+html:not(.has-motion) .state {
+  --p: 1;
+  block-size: auto;
+}
+
+html:not(.has-motion) .state__stage {
+  position: static;
+  min-block-size: 0;
+}
+
+html:not(.has-motion) .state__inner {
+  padding-block: clamp(var(--sp-12), 8vw, var(--sp-24));
+}
+
+html:not(.has-motion) .state__word--propose {
+  opacity: 0.45;
+  translate: none;
+}
+
+html:not(.has-motion) .state__word--commit {
+  opacity: 1;
+  translate: none;
+}
+
+.state-block__text--dark {
+  color: var(--ink-2);
+}
+
+@media (max-width: 60rem) {
+  .state__head {
+    grid-template-columns: 1fr;
+    gap: var(--sp-3);
+  }
+
+  .state__body {
+    grid-template-columns: 1fr;
+    gap: var(--sp-6);
+    padding-block: var(--sp-5);
+  }
+
+  .state__figure {
+    justify-self: start;
+    max-inline-size: 30rem;
+  }
+
+  .state__words {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 0.3em;
+    flex-wrap: wrap;
+  }
+
+  .state__word {
+    font-size: calc(var(--fs-mega) * 0.56);
+  }
+}
+
+@media (max-width: 44rem) {
+  .state {
+    --p: 1;
+    block-size: auto;
+  }
+
+  .state__stage {
+    position: static;
+    min-block-size: 0;
+  }
+
+  .state__inner {
+    padding-block: clamp(var(--sp-12), 8vw, var(--sp-16));
+  }
+
+  .state__word--propose {
+    opacity: 0.45;
+    translate: none;
+  }
+
+  .state__word--commit {
+    opacity: 1;
+    translate: none;
+  }
+
+  .state__words {
+    flex-direction: column;
+    gap: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .state__readout-value > span {
+    transition: none;
+  }
+}

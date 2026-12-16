@@ -1,0 +1,164 @@
+---
+import { compile, toMarkdown } from "@sketchroom/spec";
+import { sampleScene } from "../data/sample-scene";
+import Icon from "./Icon.astro";
+import "../styles/spec.css";
+
+const spec = compile(sampleScene);
+const markdown = toMarkdown(spec, { roomName: "Payments redesign" });
+const lines = markdown.split("\n");
+
+function section(heading: string): string[] {
+  const start = lines.indexOf(heading);
+  if (start < 0) return [];
+  const end = lines.findIndex((line, index) => index > start && line.startsWith("## "));
+  return lines.slice(start, end < 0 ? lines.length : end);
+}
+
+type SpecLine = { text: string; kind: string };
+
+function kindOf(text: string, proposed: boolean): string {
+  if (text === "…") return "gap";
+  if (text.startsWith("### ")) return "h3";
+  if (text.startsWith("## ")) return proposed ? "h2 proposed" : "h2";
+  if (text.startsWith("# ")) return "h1";
+  if (text.startsWith("|")) return "table";
+  if (text.startsWith("- [")) return "task";
+  if (text.startsWith("- ")) return "item";
+  if (!text.trim()) return "blank";
+  return proposed ? "note proposed" : "note";
+}
+
+const excerpt: SpecLine[] = [];
+const push = (input: string[], proposed = false) => {
+  for (const text of input) excerpt.push({ text, kind: kindOf(text, proposed) });
+};
+
+push(lines.slice(0, lines.findIndex((line) => line.startsWith("## "))));
+push(section("## Components").slice(0, 6));
+excerpt.push({ text: "…", kind: "gap" });
+push(section("## Connections").slice(0, 6));
+excerpt.push({ text: "…", kind: "gap" });
+push(section("## Proposed, not committed"), true);
+
+const proposedBlocks = spec.proposed.filter((item) => item.kind === "block");
+---
+
+<section class="spec section" id="compiler" aria-labelledby="spec-title">
+  <div class="wrap">
+    <div class="section-head" data-reveal>
+      <div>
+        <p class="eyebrow">004 / The compiler</p>
+        <h2 id="spec-title">The committed canvas compiles. Nothing else does.</h2>
+      </div>
+      <div class="spec__intro">
+        <p>
+          No model writes the spec. The compiler is deterministic: same canvas,
+          same bytes, every time.
+        </p>
+        <span class="chip">
+          <span class="chip__dot" aria-hidden="true"></span>
+          Same input, same output
+        </span>
+      </div>
+    </div>
+
+    <div class="spec__body">
+      <div class="spec__copy" data-reveal>
+        <p class="lede">
+          One pass reads the committed structure and writes the plan an agent
+          can follow: what to build, in what order, and where the plan is still
+          silent.
+        </p>
+
+        <ol class="spec__rules">
+          <li>
+            <span class="spec__rule-num">001</span>
+            <div>
+              <h3>Deterministic</h3>
+              <p>No AI, no clock, no network. Sorted by name and id.</p>
+            </div>
+          </li>
+          <li>
+            <span class="spec__rule-num">002</span>
+            <div>
+              <h3>Committed only</h3>
+              <p>Dashed proposals are listed, marked, and never buildable.</p>
+            </div>
+          </li>
+          <li>
+            <span class="spec__rule-num">003</span>
+            <div>
+              <h3>Agent-ready</h3>
+              <p>Build order, constraints and every open question in one file.</p>
+            </div>
+          </li>
+        </ol>
+
+        <p class="spec__source">
+          Compiled at build time from the sample scene above with
+          <code>@sketchroom/spec</code>.
+        </p>
+      </div>
+
+      <div class="spec__output" data-reveal style="--i: 1">
+        <figure class="spec__plate" data-type-lines>
+          <div class="spec__plate-top">
+            <span class="spec__file">
+              <Icon name="spec" size={15} />
+              SPEC.md
+            </span>
+            <span class="spec__stamp">no model</span>
+            <div class="spec__actions">
+              <button class="spec__action" type="button" data-spec-copy>
+                <Icon name="copy" size={14} />
+                Copy
+              </button>
+              <button class="spec__action" type="button" data-spec-download>
+                <Icon name="download" size={14} />
+                Download
+              </button>
+            </div>
+          </div>
+
+          <div class="spec__plate-body">
+            {excerpt.map((line, index) => (
+              <span
+                class:list={["spec-line", `spec-line--${line.kind.split(" ").join(" spec-line--")}`]}
+                style={`--i: ${index}`}
+              >
+                {line.text || " "}
+              </span>
+            ))}
+          </div>
+
+          <figcaption class="spec__plate-foot">
+            <span>Excerpt · full file included</span>
+            <span class="spec__status" data-spec-status aria-live="polite">
+              Generated at build time, no network.
+            </span>
+          </figcaption>
+          <template data-spec-source>{markdown}</template>
+        </figure>
+
+        <div class="spec__proposal">
+          <div class="spec__proposal-head">
+            <span class="spec__proposal-icon"><Icon name="ai" size={16} /></span>
+            <span class="spec__proposal-label">Proposed, not committed</span>
+            <span class="spec__proposal-chip">do not build</span>
+          </div>
+          <div class="spec__proposal-body">
+            {proposedBlocks.map((item) => (
+              <span class="spec__proposal-block">
+                <span class="spec__proposal-name">{item.name}</span>
+                <span class="spec__proposal-type">{item.type ?? "block"}</span>
+              </span>
+            ))}
+            <p>The AI suggested it. Nobody accepted it, so it stays out of the plan.</p>
+          </div>
+          <p class="spec__proposal-foot">Not in TASKS.md · no task, no component, no file.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,86 @@
+---
+import { APP } from "../config";
+import Icon from "./Icon.astro";
+import Logo from "./Logo.astro";
+import "../styles/footer.css";
+
+const year = 2026;
+const facts = [
+  { value: "6", label: "block types" },
+  { value: "4", label: "starter rooms" },
+  { value: "0", label: "AI in the compiler" },
+  { value: "1", label: "Markdown spec" },
+];
+---
+
+<footer class="site-footer" id="footer">
+  <div class="site-footer__sheet">
+    <div class="footer__top">
+      <Logo />
+      <nav class="footer__nav" aria-label="Footer">
+        <a href="#product">Product</a>
+        <a href="#how">How it works</a>
+        <a href="#compiler">Compiler</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#questions">FAQ</a>
+      </nav>
+      <div class="footer__actions">
+        <button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-pressed="false" aria-label="Switch theme">
+          <Icon name="moon" size={18} class="theme-toggle__moon" />
+          <Icon name="sun" size={18} class="theme-toggle__sun" />
+        </button>
+        <a class="footer__login link-underline" href={APP.signIn}>Log in</a>
+        <a class="btn btn--ink" href={APP.signUp}>
+          Start free
+          <Icon name="arrowRight" size={15} />
+        </a>
+      </div>
+    </div>
+
+    <div class="footer__statement">
+      <h2>Sketch the system.<br />Commit the plan.<br />Ship the spec.</h2>
+      <div class="footer__statement-side">
+        <p>
+          A real-time planning canvas for people who build software. Drawn by hand,
+          proposed by AI, committed by you.
+        </p>
+        <a class="link link-underline" href={APP.signUp}>
+          Start with a blank canvas
+          <Icon name="arrowUpRight" size={15} />
+        </a>
+      </div>
+    </div>
+
+    <div class="footer__band">
+      <svg class="footer__art" viewBox="0 0 1200 360" preserveAspectRatio="none" aria-hidden="true" data-draw>
+        <g fill="none" stroke-linecap="round">
+          <path class="footer__stroke" pathLength="1" d="M-40 296C150 280 236 128 392 150s250 156 420 96 226-176 428-122" style="--d: 0" />
+          <path class="footer__stroke" pathLength="1" d="M-40 328C170 316 250 196 408 210s262 116 430 70 236-150 434-104" style="--d: 1" />
+          <path class="footer__stroke" pathLength="1" d="M-40 262C160 236 214 88 380 106s282 182 452 122 202-140 428-96" style="--d: 2" />
+          <path class="footer__stroke" pathLength="1" d="M-40 224C176 200 260 48 420 70s242 176 414 142 244-110 430-70" style="--d: 3" />
+          <path class="footer__stroke footer__stroke--strong" pathLength="1" d="M-40 190C180 178 250 18 420 44s246 164 420 156 250-82 420-58" style="--d: 4" />
+        </g>
+        <g class="footer__nodes" aria-hidden="true">
+          <circle cx="405" cy="198" r="4" />
+          <circle cx="845" cy="240" r="4" />
+          <circle cx="421" cy="52" r="4" />
+        </g>
+      </svg>
+
+      <dl class="footer__facts">
+        {facts.map((fact) => (
+          <div class="footer__fact">
+            <dt>{fact.label}</dt>
+            <dd>{fact.value}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+
+    <div class="footer__bottom">
+      <p>© {year} Sketchroom · Built in Lagos</p>
+      <p>Canvas engine: Excalidraw (MIT)</p>
+      <a class="link-underline" href="#main">Back to top</a>
+    </div>
+  </div>
+</footer>

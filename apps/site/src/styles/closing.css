@@ -1,0 +1,137 @@
+/* Last call: a dashed frame that commits when it comes into view. */
+
+.closing {
+  background: var(--fill-2);
+}
+
+.closing__frame {
+  position: relative;
+  isolation: isolate;
+  padding: clamp(var(--sp-12), 9vw, var(--sp-24)) var(--sp-8);
+  border-radius: var(--r-sheet);
+  text-align: center;
+}
+
+.closing__border {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.closing__border--dashed {
+  border: var(--stroke) dashed var(--ink-3);
+  transition: opacity var(--t-panel) var(--ease-out) 180ms;
+}
+
+.closing__border--solid {
+  border: var(--stroke) solid var(--ink);
+  opacity: 0;
+  transition: opacity var(--t-panel) var(--ease-out) 240ms;
+}
+
+.closing__frame.is-in .closing__border--dashed {
+  opacity: 0;
+}
+
+.closing__frame.is-in .closing__border--solid {
+  opacity: 1;
+}
+
+.closing__corner {
+  position: absolute;
+  inline-size: var(--sp-2);
+  block-size: var(--sp-2);
+  border-radius: var(--r-pill);
+  background: var(--ink);
+  opacity: 0;
+  transform: scale(0.4);
+  transition:
+    opacity var(--t-panel) var(--ease-out),
+    transform var(--t-panel) var(--ease-out);
+}
+
+.closing__frame.is-in .closing__corner {
+  opacity: 1;
+  transform: none;
+  transition-delay: 520ms;
+}
+
+.closing__corner--tl {
+  inset-block-start: calc(var(--sp-1) * -1);
+  inset-inline-start: calc(var(--sp-1) * -1);
+}
+
+.closing__corner--tr {
+  inset-block-start: calc(var(--sp-1) * -1);
+  inset-inline-end: calc(var(--sp-1) * -1);
+}
+
+.closing__corner--bl {
+  inset-block-end: calc(var(--sp-1) * -1);
+  inset-inline-start: calc(var(--sp-1) * -1);
+}
+
+.closing__corner--br {
+  inset-block-end: calc(var(--sp-1) * -1);
+  inset-inline-end: calc(var(--sp-1) * -1);
+}
+
+.closing__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-inline-size: 48rem;
+  margin-inline: auto;
+}
+
+.closing__inner h2 {
+  margin-block-start: var(--sp-4);
+  font-size: var(--fs-h2);
+  font-weight: var(--fw-display);
+  letter-spacing: var(--track-h);
+}
+
+.closing__lede {
+  max-inline-size: 34rem;
+  margin-block-start: var(--sp-3);
+  color: var(--ink-2);
+}
+
+.closing__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--sp-3);
+  margin-block-start: var(--sp-6);
+}
+
+.closing__note {
+  margin-block-start: var(--sp-4);
+  font-family: var(--font-mono);
+  font-size: var(--fs-tag);
+  letter-spacing: var(--track-eyebrow);
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+@media (max-width: 48rem) {
+  .closing__frame {
+    padding: var(--sp-10) var(--sp-4);
+  }
+
+  .closing__actions {
+    inline-size: 100%;
+  }
+
+  .closing__actions .btn {
+    flex: 1 1 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .closing__border,
+  .closing__corner {
+    transition: none;
+  }
+}

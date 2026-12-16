@@ -40,7 +40,13 @@ Every addition needs one line here: name, pinned version (the lockfile is the pi
 
 | Package | Version | Why | Size (gzip, approx.) |
 | --- | --- | --- | --- |
-| lenis | 1.3.11 | Smooth scrolling, disabled under reduced motion | ~4 kB |
+| astro | 7.5.2 | Static marketing site (`apps/site`): file-based pages, zero client framework, no Excalidraw in this bundle | build tool; no client runtime beyond small typed modules |
+| @astrojs/check | 0.9.12 | `astro check` for the site typecheck gate (dev only) | n/a |
+| typescript | 5.9.3 | Strict types, one version across the workspace (dev) | n/a |
+
+Lenis is not used: the landing relies on native scrolling, and motion is
+IntersectionObserver + CSS transforms, disabled under reduced motion. No
+motion library was added.
 
 ## Build and quality
 

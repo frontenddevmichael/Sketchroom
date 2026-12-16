@@ -2,6 +2,33 @@
 
 State of the build after the first session. Nothing here is a claim of completeness.
 
+## Landing site: `apps/site` rebuilt from the refs (2026-12)
+
+- Owner-directed, from six refs (hero/nav, overall feel, how it works,
+  features, SaaS showcase, footer). Static Astro 7, no hydration, no
+  Excalidraw, no motion library: one page with a floating pill masthead,
+  centred hero + masked pixel ink field, a real specimen window with an
+  Accept/Reject proposal (pure state machine, 4 tests), the scroll-scrubbed
+  dashed→solid band, how-it-works cards, a 3×3 bento, the compiler plate,
+  credits, FAQ, a committing closing frame and the footer sheet.
+- The compiler plate is not a mock: `@sketchroom/spec` compiles a sample
+  scene at build time; excerpt, Copy and Download use that output, and the
+  proposed block is shown as do-not-build. Credits come from
+  `config/pricing.ts` with the provisional chip while the flag is on.
+- Motion: IntersectionObserver reveals, hero parallax (fine pointers),
+  View Transition theme swap, the scroll-driven band, staggered spec lines.
+  Reduced motion gets static final states; the band becomes non-sticky.
+- Evidence: `docs/evidence/landing-2026-12/` at 375/768/1280/1920 light + dark plus
+  demo proposed/committed, state committed, closing committed, open menu and
+  reduced motion. 10 axe runs: 0 violations, 0 horizontal overflow, 0 console
+  errors. `node scripts/landing-evidence.mjs` re-captures it.
+- Open: `PUBLIC_APP_ORIGIN` defaults to `http://localhost:5173` and
+  `vercel.json` still builds only `apps/app`, so the site's deployment origin
+  and whether it shares a domain with the app are undecided. Pricing remains
+  owner-set/provisional. Privacy and Terms pages are not built, so the footer
+  does not link to them yet. Lenis was left out; smooth scrolling can be added
+  later if the owner wants it (~4 kB, reduced-motion aware).
+
 ## Canvas previews: real room thumbnails, templates rebuilt, near-black dark (2026-12)
 
 - Owner-directed. Room cards no longer draw a generic dashed-to-solid mark:
