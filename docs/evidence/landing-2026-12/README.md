@@ -9,6 +9,8 @@ Captured from `apps/site` (Astro dev server, `http://127.0.0.1:4321`) with
 - axe-core 4.11.0: **0 violations**.
 - Horizontal overflow: **0** (document width equals viewport at every size).
 - Console errors: **0**.
+- Lenis: active in every run except reduced motion (never initialised there);
+  stopped while the mobile menu dialog is open.
 
 `report.json` has the per-run detail. Re-running overwrites these files.
 

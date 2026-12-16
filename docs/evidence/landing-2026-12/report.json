@@ -7,6 +7,10 @@
       "innerWidth": 375
     },
     "horizontalOverflow": false,
+    "lenis": {
+      "active": true,
+      "stopped": false
+    },
     "consoleErrors": []
   },
   {
@@ -17,6 +21,10 @@
       "innerWidth": 375
     },
     "horizontalOverflow": false,
+    "lenis": {
+      "active": true,
+      "stopped": false
+    },
     "consoleErrors": []
   },
   {
@@ -27,6 +35,10 @@
       "innerWidth": 768
     },
     "horizontalOverflow": false,
+    "lenis": {
+      "active": true,
+      "stopped": false
+    },
     "consoleErrors": []
   },
   {
@@ -37,6 +49,10 @@
       "innerWidth": 768
     },
     "horizontalOverflow": false,
+    "lenis": {
+      "active": true,
+      "stopped": false
+    },
     "consoleErrors": []
   },
   {
@@ -47,6 +63,10 @@
       "innerWidth": 1280
     },
     "horizontalOverflow": false,
+    "lenis": {
+      "active": true,
+      "stopped": false
+    },
     "consoleErrors": []
   },
   {
@@ -57,6 +77,10 @@
       "innerWidth": 1280
     },
     "horizontalOverflow": false,
+    "lenis": {
+      "active": true,
+      "stopped": false
+    },
     "consoleErrors": []
   },
   {
@@ -67,6 +91,10 @@
       "innerWidth": 1920
     },
     "horizontalOverflow": false,
+    "lenis": {
+      "active": true,
+      "stopped": false
+    },
     "consoleErrors": []
   },
   {
@@ -77,6 +105,10 @@
       "innerWidth": 1920
     },
     "horizontalOverflow": false,
+    "lenis": {
+      "active": true,
+      "stopped": false
+    },
     "consoleErrors": []
   },
   {
@@ -86,7 +118,11 @@
       "scrollWidth": 375,
       "innerWidth": 375
     },
-    "horizontalOverflow": false
+    "horizontalOverflow": false,
+    "lenis": {
+      "active": true,
+      "stopped": true
+    }
   },
   {
     "label": "reduced motion 1280 light",
@@ -95,6 +131,10 @@
       "scrollWidth": 1280,
       "innerWidth": 1280
     },
-    "horizontalOverflow": false
+    "horizontalOverflow": false,
+    "lenis": {
+      "active": false,
+      "stopped": false
+    }
   }
 ]

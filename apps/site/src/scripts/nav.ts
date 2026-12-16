@@ -1,4 +1,6 @@
 /** The mobile menu is a native dialog: focus trap, Escape and backdrop for free. */
+import { startScroll, stopScroll } from "./smooth-scroll";
+
 export function initMenu() {
   const dialog = document.querySelector<HTMLDialogElement>("[data-site-menu]");
   if (!dialog) return;
@@ -10,6 +12,7 @@ export function initMenu() {
     returnTo = opener;
     opener.setAttribute("aria-expanded", "true");
     document.documentElement.classList.add("menu-open");
+    stopScroll();
     dialog.showModal();
   };
 
@@ -36,6 +39,7 @@ export function initMenu() {
 
   dialog.addEventListener("close", () => {
     document.documentElement.classList.remove("menu-open");
+    startScroll();
     for (const opener of openers) opener.setAttribute("aria-expanded", "false");
     returnTo?.focus();
   });

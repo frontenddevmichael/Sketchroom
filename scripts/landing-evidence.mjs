@@ -58,7 +58,17 @@ async function audit(page, label) {
     scrollWidth: document.documentElement.scrollWidth,
     innerWidth: window.innerWidth,
   }));
-  report.push({ label, violations, overflow, horizontalOverflow: overflow.scrollWidth > overflow.innerWidth });
+  const lenis = await page.evaluate(() => ({
+    active: document.documentElement.classList.contains("lenis"),
+    stopped: document.documentElement.classList.contains("lenis-stopped"),
+  }));
+  report.push({
+    label,
+    violations,
+    overflow,
+    horizontalOverflow: overflow.scrollWidth > overflow.innerWidth,
+    lenis,
+  });
 }
 
 for (const width of WIDTHS) {

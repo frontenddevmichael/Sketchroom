@@ -75,8 +75,8 @@ Rebuilt from the owner's 2026-12 refs as a static Astro 7 bundle: no hydration, 
 
 - The compiler plate is real output: `@sketchroom/spec` compiles a sample scene at build time; the excerpt, Copy and Download all come from that file. Proposed items are listed in a dashed card marked do-not-build.
 - Credits read `config/pricing.ts` (Starter/Studio/Scale + free grant); a provisional chip shows while `PRICING_IS_PROVISIONAL`.
-- Motion is reveal, not spectacle: IntersectionObserver reveals, pointer parallax on the hero fragments (fine pointers only), View Transition theme swap, the scroll-driven band, a staggered spec. Every path has a static final state under `prefers-reduced-motion`: the band is non-sticky and fully committed, the pixel field paints one static pattern, and no loop runs.
-- 375/768/1280/1920 in light and dark. The demo swaps to a compact SVG under 44rem; the band is static under 44rem; there is no horizontal overflow. App links use `PUBLIC_APP_ORIGIN` (default `http://localhost:5173`), with `?mode=create&next=/` for sign-up.
+- Motion is reveal, not spectacle: IntersectionObserver reveals, pointer parallax on the hero fragments (fine pointers only), View Transition theme swap, Lenis smooth scrolling (paused behind the mobile menu dialog), the scroll-driven band, a staggered spec. Every path has a static final state under `prefers-reduced-motion`: Lenis is never initialised, the band is non-sticky and fully committed, the pixel field paints one static pattern, and no loop runs.
+- 375/768/1280/1920 in light and dark. The demo swaps to a compact SVG under 44rem; the band is static under 44rem; there is no horizontal overflow. App links use `PUBLIC_APP_ORIGIN` (default `http://localhost:5173`), with `?mode=create&next=/` for sign-up. The app's signed-out `/` forwards back to the site when `VITE_SITE_URL` is set (dev default `http://localhost:4321`), otherwise to `/signin`.
 - Evidence: `docs/evidence/landing-2026-12/` (10 runs, including the open menu and reduced motion): 0 axe violations, 0 horizontal overflow, 0 console errors. Rerun with `node scripts/landing-evidence.mjs` while the site dev server is running.
 
 ### 4.2 Auth
