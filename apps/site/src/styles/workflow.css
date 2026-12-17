@@ -5,11 +5,42 @@
    proposed queue becomes solid when accepted). White ground. */
 
 .workflow {
+  position: relative;
   background: var(--site-paper);
   padding-block: var(--sp-28) var(--sp-30);
+  overflow: hidden;
+}
+
+.workflow::before,
+.workflow::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.workflow::before {
+  width: var(--sp-72);
+  height: var(--sp-72);
+  top: calc(var(--sp-28) * -0.5);
+  right: calc(var(--site-gutter) * -1);
+  background: radial-gradient(circle, var(--site-dot) 0%, transparent 70%);
+  opacity: 0.6;
+}
+
+.workflow::after {
+  width: var(--sp-56);
+  height: var(--sp-56);
+  bottom: calc(var(--sp-30) * -0.4);
+  left: calc(var(--site-gutter) * -1);
+  background: radial-gradient(circle, var(--site-dot) 0%, transparent 70%);
+  opacity: 0.5;
 }
 
 .workflow__inner {
+  position: relative;
+  z-index: 1;
   width: min(100% - 2 * var(--site-gutter), var(--site-tl2-col-w));
   margin-inline: auto;
 }
@@ -63,6 +94,20 @@
   color: var(--site-ink-dim);
 }
 
+/* Per-letter blur reveal for the workflow title. */
+.lr-char {
+  display: inline-block;
+}
+
+.has-motion .workflow__title .lr-char {
+  --char-start: calc(var(--i, 0) / var(--n, 1) * 0.7);
+  --char-p: clamp(0, calc((var(--sp, 0) - var(--char-start)) / 0.18), 1);
+  opacity: var(--char-p);
+  filter: blur(calc((1 - var(--char-p)) * var(--site-reveal-blur)));
+  transform: translateY(calc((1 - var(--char-p)) * var(--sp-3)));
+  will-change: opacity, filter, transform;
+}
+
 .workflow__intro {
   flex: none;
   width: var(--site-tl2-copy-w);
@@ -105,7 +150,8 @@
 
 .workflow__fill,
 .workflow__pulse,
-.workflow__train {
+.workflow__train,
+.workflow__train-trail {
   display: none;
 }
 
@@ -121,6 +167,10 @@
   color: var(--site-ink);
 }
 
+.workflow__train-trail {
+  color: var(--site-ink-dim);
+}
+
 .has-motion .workflow__train {
   display: block;
   position: absolute;
@@ -131,6 +181,22 @@
   translate: -50% -50%;
   transform: translateX(calc(sin(var(--tl-progress, 0) * 6.283185307) * var(--site-tl2-wave-amp, 64px)));
   z-index: 3;
+}
+
+.has-motion .workflow__train-trail {
+  display: block;
+  position: absolute;
+  top: calc(var(--tl-progress, 0) * 100%);
+  left: 50%;
+  width: var(--site-tl2-train-w);
+  height: var(--site-tl2-train-h);
+  translate: -50% -50%;
+  transform: translateX(calc(sin(var(--tl-progress, 0) * 6.283185307) * var(--site-tl2-wave-amp, 64px)));
+  opacity: 0.2;
+  filter: blur(1.5px);
+  z-index: 2;
+  transition: top 0.3s ease-out, transform 0.3s ease-out;
+  pointer-events: none;
 }
 
 .workflow__train-icon {

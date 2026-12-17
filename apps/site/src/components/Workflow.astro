@@ -49,10 +49,8 @@ const steps: Step[] = [
       </p>
       <div class="workflow__head-row">
         <h2 class="workflow__title" id="workflow-title">
-          <span class="workflow__title-strong workflow__scrub" style="--a:.04;--b:.36"
-            >From a rough idea</span
-          >{" "}<span class="workflow__title-dim workflow__scrub" style="--a:.14;--b:.48"
-            >to a decision.</span
+          <span class="workflow__title-strong" data-letter-reveal>From a rough idea</span
+          >{" "}<span class="workflow__title-dim" data-letter-reveal>to a decision.</span
           >
         </h2>
         <p class="workflow__intro workflow__scrub" style="--a:.28;--b:.68">
@@ -67,6 +65,18 @@ const steps: Step[] = [
         <span class="workflow__rail-base"></span>
         <span class="workflow__fill"></span>
         <span class="workflow__pulse"></span>
+        <span class="workflow__train-trail" aria-hidden="true">
+          <svg class="workflow__train-icon" viewBox="0 0 64 64" fill="none" focusable="false">
+            <g class="workflow__cube-edges" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M32 6 L49.32 16 L49.32 36 L32 46 L14.68 36" />
+              <path d="M32 6 L14.68 16" />
+              <path d="M14.68 16 L32 26 L49.32 16" />
+              <path d="M32 26 L32 46" />
+              <path d="M14.68 16 L14.68 36" stroke-dasharray="1 5.2" />
+            </g>
+            <circle class="workflow__cube-dot" cx="14.68" cy="36" r="3.1" fill="currentColor" />
+          </svg>
+        </span>
         <span class="workflow__train" aria-hidden="true">
           <svg class="workflow__train-icon" viewBox="0 0 64 64" fill="none" focusable="false">
             <g class="workflow__cube-edges" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
