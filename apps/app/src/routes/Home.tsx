@@ -11,7 +11,7 @@ import styles from "./home.module.css";
  */
 const SITE_URL =
   (import.meta.env.VITE_SITE_URL as string | undefined) ??
-  (import.meta.env.DEV ? "http://localhost:4321" : undefined);
+  (import.meta.env.DEV ? "http://localhost:4321" : "https://sketchroom-site-bdnan2.freebuff.site");
 
 function VisitSite({ to }: { to: string }) {
   useEffect(() => {
