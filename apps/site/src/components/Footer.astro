@@ -1,7 +1,10 @@
 ---
 import { APP } from "../config";
 
-const columns = [
+const EMAIL = "hello@sketchroom.app";
+const year = new Date().getFullYear();
+
+const groups = [
   {
     title: "Product",
     links: [
@@ -9,130 +12,159 @@ const columns = [
       { label: "Copilot", href: "/#copilot" },
       { label: "Version history", href: "/#version-history" },
     ],
-    second: {
-      title: "Account",
-      links: [
-        { label: "Log in", href: APP.signIn },
-        { label: "Create account", href: APP.signUp },
-      ],
-    },
   },
   {
     title: "Company",
     links: [
       { label: "About", href: "/about" },
       { label: "Changelog", href: "/changelog" },
-      { label: "Contact", href: "mailto:hello@sketchroom.app" },
+      { label: "Contact", href: `mailto:${EMAIL}` },
+    ],
+  },
+  {
+    title: "Account",
+    links: [
+      { label: "Log in", href: APP.signIn },
+      { label: "Create account", href: APP.signUp },
     ],
   },
 ];
-
-const inquiries = [
-  { label: "General inquiries", href: "mailto:hello@sketchroom.app", text: "hello@sketchroom.app" },
-  { label: "Media inquiries", href: "mailto:hello@sketchroom.app", text: "hello@sketchroom.app" },
-];
-
-const legal = [
-  { label: "Privacy Policy", href: "/privacy" },
-  { label: "Terms of Service", href: "/terms" },
-  { label: "Contact", href: "mailto:hello@sketchroom.app" },
-  { label: "Log in", href: APP.signIn },
-];
 ---
 
-<footer class="site-footer">
-  <div class="footer__top wrap-wide">
-    <div class="footer__cols">
-      {
-        columns.map((column) => (
-          <div class="footer__col">
-            <h2 class="footer__col-title">{column.title}</h2>
-            <ul class="footer__links">
-              {column.links.map((link) => (
-                <li>
-                  <a href={link.href}>{link.label}</a>
-                </li>
-              ))}
-            </ul>
-            {column.second ? (
-              <>
-                <h2 class="footer__col-title footer__col-title--second">{column.second.title}</h2>
-                <ul class="footer__links">
-                  {column.second.links.map((link) => (
-                    <li>
-                      <a href={link.href}>{link.label}</a>
-                    </li>
-                  ))}
-                </ul>
-              </>
-            ) : null}
-          </div>
-        ))
-      }
-    </div>
-
-    <div class="footer__inquiries">
-      {
-        inquiries.map((item) => (
-          <p class="footer__inquiry">
-            <span class="footer__inquiry-icon" aria-hidden="true">
-              <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <rect x="2" y="3.5" width="12" height="9" stroke="currentColor"></rect>
-                <path d="M2.5 4L8 8.5L13.5 4" stroke="currentColor"></path>
-              </svg>
-            </span>
-            <span class="footer__inquiry-label">{item.label}</span>
-            <a class="footer__inquiry-link" href={item.href}>{item.text}</a>
-          </p>
-        ))
-      }
-    </div>
-
-    <form class="footer__form" data-footer-form novalidate>
-      <div class="footer__field">
-        <label class="footer__label" for="footer-email">Email<span aria-hidden="true">*</span></label>
-        <input
-          class="footer__input"
-          id="footer-email"
-          name="email"
-          type="email"
-          autocomplete="email"
-          inputmode="email"
-          placeholder="you@studio.com"
-          required
+<footer class="site-footer" data-footer>
+  <div class="footer__scene footer__fx" style="--fa:.02;--fb:.46" aria-hidden="true">
+    <svg class="footer__plan-art" viewBox="0 0 800 224" preserveAspectRatio="xMidYMax meet">
+      <g class="footer__draft">
+        <path pathLength="1" style="--i:0" d="M180 220H620" />
+        <path pathLength="1" style="--i:1" d="M270 232V88" />
+        <path pathLength="1" style="--i:2" d="M530 232V88" />
+        <path pathLength="1" style="--i:3" d="M254 100H546" />
+        <path pathLength="1" style="--i:4" d="M310 220V140H352V220" />
+        <path pathLength="1" style="--i:5" d="M420 132H484V180H420Z" />
+        <path pathLength="1" style="--i:6" d="M452 132V180" />
+        <path pathLength="1" style="--i:7" d="M420 156H484" />
+        <path pathLength="1" style="--i:8" d="M150 220V168" />
+        <path
+          pathLength="1"
+          style="--i:9"
+          d="M150 168C112 170 112 112 148 114C154 86 202 100 188 128C212 148 184 174 150 168"
         />
-      </div>
-      <div class="footer__form-row">
-        <button class="footer__submit" type="submit">Submit</button>
-        <p class="footer__note" data-footer-note role="status" aria-live="polite"></p>
-      </div>
-    </form>
+      </g>
+      <g class="footer__guides">
+        <path d="M262 106L400 30L538 106" />
+        <path d="M270 62H530M270 56V68M530 56V68" />
+        <circle cx="400" cy="30" r="5" />
+      </g>
+    </svg>
   </div>
 
-  <div class="footer__row wrap-wide">
-    <p class="footer__copy">© 2026 Sketchroom</p>
-    <ul class="footer__legal">
-      {
-        legal.map((item) => (
-          <li>
-            <a href={item.href}>{item.label}</a>
-          </li>
-        ))
-      }
-    </ul>
-  </div>
+  <div class="footer__water">
+    <svg
+      class="footer__reflection footer__fx"
+      style="--fa:.10;--fb:.54"
+      viewBox="0 0 800 210"
+      preserveAspectRatio="xMidYMin meet"
+      aria-hidden="true"
+    >
+      <g transform="matrix(1 0 0 -1 0 220)">
+        <path class="footer__solid" d="M270 220V101H254L400 30L546 101H530V220Z" />
+        <path
+          class="footer__solid"
+          d="M146 220V168C112 170 112 112 148 114C154 86 202 100 188 128C212 148 184 174 154 168V220Z"
+        />
+        <rect class="footer__hole" x="310" y="140" width="42" height="80" />
+        <rect class="footer__window" x="404" y="120" width="96" height="66" />
+        <g class="footer__hole">
+          <circle cx="436" cy="145" r="12" />
+          <path
+            d="M412 186C412 152 460 152 460 186ZM476 186V183H482V156L468 148L472 141L490 151L486 156V183H492V186Z"
+          />
+        </g>
+      </g>
+      <g class="footer__ripples">
+        <rect x="0" y="14" width="800" height="1.0" />
+        <rect x="0" y="24" width="800" height="1.6" />
+        <rect x="0" y="34" width="800" height="2.1" />
+        <rect x="0" y="46" width="800" height="2.7" />
+        <rect x="0" y="60" width="800" height="3.2" />
+        <rect x="0" y="74" width="800" height="3.8" />
+        <rect x="0" y="90" width="800" height="4.3" />
+        <rect x="0" y="106" width="800" height="4.9" />
+        <rect x="0" y="124" width="800" height="5.4" />
+        <rect x="0" y="144" width="800" height="6.0" />
+        <rect x="0" y="164" width="800" height="6.5" />
+        <rect x="0" y="186" width="800" height="7.1" />
+        <rect x="0" y="208" width="800" height="7.6" />
+        <rect x="0" y="232" width="800" height="8.2" />
+      </g>
+    </svg>
 
-  <div class="footer__band">
-    <div class="footer__band-inner wrap-wide">
-      <p class="footer__tagline">Draw the plan<br />before you build it.</p>
-      <img
-        class="footer__wordmark"
-        src="/art/wordmark.svg"
-        width="1292"
-        height="251"
-        alt="Sketchroom"
-        loading="lazy"
-      />
+    <div class="footer__top wrap-wide">
+      <div class="footer__brand">
+        <img
+          class="footer__logo footer__fx"
+          style="--fa:.18;--fb:.58"
+          src="/art/wordmark.svg"
+          width="1292"
+          height="251"
+          alt="Sketchroom"
+        />
+        <p class="footer__tagline footer__fx" style="--fa:.26;--fb:.66">
+          Draw the <span class="footer__plan">plan</span><br />
+          before you <span class="footer__build">build</span> it.
+        </p>
+      </div>
+      <nav class="footer__cols" aria-label="Footer">
+        {
+          groups.map((group, idx) => (
+            <div class="footer__fx" style={`--fa:${(0.32 + idx * 0.08).toFixed(2)};--fb:${(0.68 + idx * 0.06).toFixed(2)}`}>
+              <h2 class="footer__col-title">{group.title}</h2>
+              <ul class="footer__links">
+                {group.links.map((link) => (
+                  <li>
+                    <a class="footer__select" href={link.href}>
+                      {link.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </nav>
+
+      <div class="footer__contact">
+        <form class="footer__form footer__fx" style="--fa:.52;--fb:.86" data-footer-form novalidate>
+          <div class="footer__field">
+            <label class="footer__label" for="footer-email">
+              Email<span aria-hidden="true">*</span>
+            </label>
+            <input
+              class="footer__input"
+              id="footer-email"
+              name="email"
+              type="email"
+              autocomplete="email"
+              inputmode="email"
+              placeholder="you@studio.com"
+              required
+            />
+            <button class="footer__submit" type="submit">Submit</button>
+          </div>
+          <p class="footer__note" data-footer-note role="status" aria-live="polite"></p>
+        </form>
+        <p class="footer__inquiry footer__fx" style="--fa:.60;--fb:.92">
+          General and media inquiries<br />
+          <a class="footer__select" href={`mailto:${EMAIL}`}>{EMAIL}</a>
+        </p>
+      </div>
+    </div>
+
+    <div class="footer__block wrap-wide">
+      <p class="footer__fx" style="--fa:.66;--fb:.94">© {year} Sketchroom</p>
+      <a class="footer__fx" style="--fa:.70;--fb:.96" href="/privacy">Privacy Policy</a>
+      <a class="footer__fx" style="--fa:.74;--fb:.98" href="/terms">Terms of Service</a>
+      <a class="footer__fx" style="--fa:.78;--fb:1.0" href="#top">Back to top ↑</a>
     </div>
   </div>
 </footer>

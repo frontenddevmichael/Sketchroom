@@ -43,74 +43,84 @@ const steps: Step[] = [
 <section class="workflow" id="how" data-scrub aria-labelledby="workflow-title">
   <div class="workflow__inner">
     <header class="workflow__head">
-      <p class="workflow__eyebrow workflow__scrub" style="--a:0;--b:.22">
-        <span class="workflow__dot" aria-hidden="true"></span>
-        How it works
-      </p>
       <div class="workflow__head-row">
-        <h2 class="workflow__title" id="workflow-title">
-          <span class="workflow__title-strong" data-letter-reveal>From a rough idea</span
-          >{" "}<span class="workflow__title-dim" data-letter-reveal>to a decision.</span
-          >
+        <h2 class="workflow__title" id="workflow-title" data-letter-group>
+          <span class="workflow__title-strong" data-letter-reveal>From a rough idea</span>{" "}
+          <span class="workflow__title-dim" data-letter-reveal>to a decision.</span>
         </h2>
-        <p class="workflow__intro workflow__scrub" style="--a:.28;--b:.68">
-          Three stations on one canvas. Every mark moves from a loose sketch to a decision your
-          team can build from.
-        </p>
       </div>
     </header>
 
-    <div class="workflow__track">
-      <div class="workflow__rail" aria-hidden="true">
-        <span class="workflow__rail-base"></span>
-        <span class="workflow__fill"></span>
-        <span class="workflow__pulse"></span>
-        <span class="workflow__train-trail" aria-hidden="true">
-          <svg class="workflow__train-icon" viewBox="0 0 64 64" fill="none" focusable="false">
-            <g class="workflow__cube-edges" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M32 6 L49.32 16 L49.32 36 L32 46 L14.68 36" />
-              <path d="M32 6 L14.68 16" />
-              <path d="M14.68 16 L32 26 L49.32 16" />
-              <path d="M32 26 L32 46" />
-              <path d="M14.68 16 L14.68 36" stroke-dasharray="1 5.2" />
-            </g>
-            <circle class="workflow__cube-dot" cx="14.68" cy="36" r="3.1" fill="currentColor" />
-          </svg>
-        </span>
-        <span class="workflow__train" aria-hidden="true">
-          <svg class="workflow__train-icon" viewBox="0 0 64 64" fill="none" focusable="false">
-            <g class="workflow__cube-edges" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M32 6 L49.32 16 L49.32 36 L32 46 L14.68 36" />
-              <path d="M32 6 L14.68 16" />
-              <path d="M14.68 16 L32 26 L49.32 16" />
-              <path d="M32 26 L32 46" />
-              <path d="M14.68 16 L14.68 36" stroke-dasharray="1 5.2" />
-            </g>
-            <circle class="workflow__cube-dot" cx="14.68" cy="36" r="3.1" fill="currentColor" />
-          </svg>
-        </span>
-      </div>
+    <div class="workflow__track" data-workflow-track>
+      <svg
+        class="workflow__road"
+        data-workflow-road
+        aria-hidden="true"
+        focusable="false"
+      >
+        <g data-road-layer></g>
+      </svg>
+
+      <span class="workflow__train-trail" data-road-trail aria-hidden="true">
+        <svg class="workflow__train-icon" viewBox="0 0 64 64" fill="none" focusable="false">
+          <g
+            class="workflow__cube-edges"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="3"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M32 6 L49.32 16 L49.32 36 L32 46 L14.68 36" />
+            <path d="M32 6 L14.68 16" />
+            <path d="M14.68 16 L32 26 L49.32 16" />
+            <path d="M32 26 L32 46" />
+            <path d="M14.68 16 L14.68 36" stroke-dasharray="1 5.2" />
+          </g>
+          <circle class="workflow__cube-dot" cx="14.68" cy="36" r="3.1" fill="currentColor" />
+        </svg>
+      </span>
+
+      <span class="workflow__train" data-road-cube aria-hidden="true">
+        <svg class="workflow__train-icon" viewBox="0 0 64 64" fill="none" focusable="false">
+          <g
+            class="workflow__cube-edges"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="3"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M32 6 L49.32 16 L49.32 36 L32 46 L14.68 36" />
+            <path d="M32 6 L14.68 16" />
+            <path d="M14.68 16 L32 26 L49.32 16" />
+            <path d="M32 26 L32 46" />
+            <path d="M14.68 16 L14.68 36" stroke-dasharray="1 5.2" />
+          </g>
+          <circle class="workflow__cube-dot" cx="14.68" cy="36" r="3.1" fill="currentColor" />
+        </svg>
+      </span>
 
       <ol class="workflow__steps">
         {
           steps.map((step, index) => (
             <li class:list={["workflow__step", `workflow__step--${index + 1}`]}>
-              <div class="workflow__station" data-tl-station aria-hidden="true">
-                <span class="workflow__station-ring"></span>
-                <span class="workflow__station-dot"></span>
+              <div class="workflow__road-col" aria-hidden="true">
+                <div class="workflow__station" data-tl-station data-step-num={step.num}>
+                  <span class="workflow__station-ring" />
+                  <span class="workflow__station-dot" />
+                </div>
               </div>
 
               <div class="workflow__copy">
-                <p class="workflow__meta workflow__fx" style="--a:.02;--b:.24">
-                  <span class="workflow__num" aria-hidden="true">
-                    {step.num}
-                  </span>
+                <p class="workflow__meta workflow__fx" style="--a:.04;--b:.26">
+                  <span class="workflow__num">{step.num}</span>
                   <span class="workflow__stage">{step.stage}</span>
                 </p>
                 <h3 class="workflow__name workflow__fx" style="--a:.10;--b:.32">
                   {step.name}
                 </h3>
-                <p class="workflow__headline workflow__fx" style="--a:.15;--b:.42">
+                <p class="workflow__headline workflow__fx" style="--a:.16;--b:.42">
                   {step.headline}
                 </p>
                 <p class="workflow__body workflow__fx" style="--a:.24;--b:.56">
@@ -121,232 +131,589 @@ const steps: Step[] = [
               </div>
 
               {index === 0 && (
-                <div class="workflow__visual workflow__visual--canvas workflow__fx" style="--a:.24;--b:.5">
-                  <div class="workflow__panel">
-                    <div class="workflow__panel-bar">
-                      <span class="workflow__panel-title">Canvas</span>
-                      <span class="workflow__panel-room">room / checkout-v2</span>
-                    </div>
-                    <div class="workflow__panel-body workflow__panel-body--sketch">
-                      <svg
-                        class="workflow__sketch"
-                        viewBox="0 0 470 190"
-                        fill="none"
-                        xmlns="http://www.w3.org/2000/svg"
-                        aria-hidden="true"
-                        focusable="false"
-                      >
-                        <path
-                          class="workflow__draw"
-                          style="--a:.26;--b:.54"
-                          pathLength="1"
-                          d="M18 36 C 54 31, 108 34, 148 36 C 152 64, 150 98, 146 126 C 104 131, 54 127, 20 129 C 15 100, 17 64, 18 36 Z"
-                        />
-                        <path
-                          class="workflow__fade workflow__sketch-dash"
-                          style="--a:.36;--b:.56"
-                          d="M34 62 C 64 57, 100 62, 132 58"
-                        />
-                        <path
-                          class="workflow__draw"
-                          style="--a:.38;--b:.58"
-                          pathLength="1"
-                          d="M34 88 C 60 86, 92 90, 118 87"
-                        />
-                        <path
-                          class="workflow__draw"
-                          style="--a:.42;--b:.6"
-                          pathLength="1"
-                          d="M160 86 C 188 77, 214 82, 240 86"
-                        />
-                        <path
-                          class="workflow__draw"
-                          style="--a:.54;--b:.64"
-                          pathLength="1"
-                          d="M230 74 L 242 86 L 228 96"
-                        />
-                        <path
-                          class="workflow__draw"
-                          style="--a:.46;--b:.72"
-                          pathLength="1"
-                          d="M258 86 C 258 58, 286 44, 314 50 C 344 56, 358 82, 344 108 C 330 132, 292 136, 268 118 C 254 108, 254 96, 258 86 Z"
-                        />
-                        <path
-                          class="workflow__fade workflow__sketch-dash"
-                          style="--a:.56;--b:.74"
-                          d="M26 158 C 70 151, 118 162, 166 155 C 200 150, 226 158, 252 153"
-                        />
-                        <path
-                          class="workflow__fade workflow__sketch-fill"
-                          style="--a:.6;--b:.76"
-                          d="M402 30 L 406 44 L 420 48 L 406 52 L 402 66 L 398 52 L 384 48 L 398 44 Z"
-                        />
-                      </svg>
-                      <span class="workflow__cursor workflow__fx" style="--a:.6;--b:.78">
-                        <svg viewBox="0 0 18 22" fill="none" aria-hidden="true" focusable="false">
-                          <path
-                            d="M2 2 L7 19 L10 12 L17 9 Z"
-                            fill="currentColor"
-                            stroke="currentColor"
-                            stroke-width="1.4"
-                            stroke-linejoin="round"
-                          />
-                        </svg>
-                        <span class="workflow__cursor-tag">You</span>
-                      </span>
-                    </div>
-                  </div>
+                <div
+                  class="workflow__visual workflow__visual--canvas workflow__fx"
+                  style="--a:.22;--b:.52"
+                >
+                  <svg
+                    class="workflow__sketch"
+                    viewBox="0 0 470 215"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                    aria-hidden="true"
+                    focusable="false"
+                  >
+                    <path
+                      class="workflow__draw"
+                      style="--a:.24;--b:.52"
+                      pathLength="1"
+                      d="M22 44 C 58 38, 114 42, 152 44 C 156 72, 154 108, 150 136 C 108 142, 56 138, 24 140 C 19 110, 21 72, 22 44 Z"
+                    />
+                    <path
+                      class="workflow__fade workflow__sketch-dash"
+                      style="--a:.34;--b:.56"
+                      d="M38 72 C 68 67, 104 72, 136 68"
+                    />
+                    <path
+                      class="workflow__draw"
+                      style="--a:.38;--b:.58"
+                      pathLength="1"
+                      d="M38 98 C 64 96, 96 100, 122 97"
+                    />
+                    <path
+                      class="workflow__draw"
+                      style="--a:.42;--b:.62"
+                      pathLength="1"
+                      d="M164 94 C 192 84, 220 90, 246 94"
+                    />
+                    <path
+                      class="workflow__draw"
+                      style="--a:.54;--b:.66"
+                      pathLength="1"
+                      d="M235 82 L 248 94 L 233 105"
+                    />
+                    <path
+                      class="workflow__draw"
+                      style="--a:.46;--b:.72"
+                      pathLength="1"
+                      d="M266 94 C 266 64, 296 50, 324 56 C 354 62, 368 90, 354 116 C 340 140, 300 144, 276 126 C 262 116, 262 104, 266 94 Z"
+                    />
+                    <path
+                      class="workflow__fade workflow__sketch-dash"
+                      style="--a:.56;--b:.76"
+                      d="M28 172 C 74 164, 124 176, 174 168 C 210 163, 242 172, 272 166"
+                    />
+                    <path
+                      class="workflow__fade workflow__sketch-fill"
+                      style="--a:.60;--b:.78"
+                      d="M412 36 L 416 50 L 430 54 L 416 58 L 412 72 L 408 58 L 394 54 L 408 50 Z"
+                    />
+                    <g class="workflow__fade" style="--a:.62;--b:.82">
+                      <path
+                        class="workflow__sketch-fill"
+                        d="M394 148 L 401 172 L 406 162 L 416 158 Z"
+                      />
+                      <path
+                        class="workflow__draw"
+                        style="--a:.62;--b:.80"
+                        pathLength="1"
+                        d="M416 162 C 428 161, 444 161, 456 162 C 457 170, 456 179, 455 184 C 441 185, 427 184, 415 184 C 414 177, 415 169, 416 162 Z"
+                      />
+                      <text class="workflow__svg-mono" x="435" y="176" text-anchor="middle">
+                        YOU
+                      </text>
+                    </g>
+                  </svg>
                 </div>
               )}
 
               {index === 1 && (
-                <div class="workflow__visual workflow__visual--graph workflow__fx" style="--a:.2;--b:.48">
-                  <div class="workflow__panel">
-                    <div class="workflow__panel-bar">
-                      <span class="workflow__panel-title">Blocks</span>
-                      <span class="workflow__panel-room">3 typed blocks · 2 typed connectors</span>
-                    </div>
-                    <div class="workflow__panel-body workflow__graph">
-                      <div class="workflow__block workflow__fx" style="--a:.26;--b:.46">
-                        <span class="workflow__block-kind">
-                          <i class="workflow__block-dot"></i>
-                          Screen
-                        </span>
-                        <span class="workflow__block-name">Checkout</span>
-                      </div>
-                      <span class="workflow__link workflow__fx" style="--a:.4;--b:.56">
-                        <span class="workflow__link-track">
-                          <span class="workflow__link-fill"></span>
-                        </span>
-                        <span class="workflow__link-dot workflow__link-dot--a"></span>
-                        <span class="workflow__link-dot workflow__link-dot--b"></span>
-                        <span class="workflow__link-label">submits</span>
-                      </span>
-                      <div class="workflow__block workflow__fx" style="--a:.44;--b:.64">
-                        <span class="workflow__block-kind">
-                          <i class="workflow__block-dot"></i>
-                          Service
-                        </span>
-                        <span class="workflow__block-name">API Gateway</span>
-                      </div>
-                      <span class="workflow__link workflow__fx" style="--a:.58;--b:.72">
-                        <span class="workflow__link-track">
-                          <span class="workflow__link-fill"></span>
-                        </span>
-                        <span class="workflow__link-dot workflow__link-dot--a"></span>
-                        <span class="workflow__link-dot workflow__link-dot--b"></span>
-                        <span class="workflow__link-label">writes</span>
-                      </span>
-                      <div class="workflow__block workflow__fx" style="--a:.6;--b:.8">
-                        <span class="workflow__block-kind">
-                          <i class="workflow__block-dot"></i>
-                          Database
-                        </span>
-                        <span class="workflow__block-name">Orders Ledger</span>
-                      </div>
-                    </div>
-                  </div>
+                <div
+                  class="workflow__visual workflow__visual--graph workflow__fx"
+                  style="--a:.20;--b:.50"
+                >
+                  <svg
+                    class="workflow__sketch"
+                    viewBox="0 0 470 215"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                    aria-hidden="true"
+                    focusable="false"
+                  >
+                    {/* Block 1: Screen / Checkout */}
+                    <path
+                      class="workflow__draw"
+                      style="--a:.22;--b:.46"
+                      pathLength="1"
+                      d="M8 54 C 42 50, 82 51, 114 53 C 117 80, 116 112, 113 138 C 80 141, 38 139, 9 138 C 6 110, 7 80, 8 54 Z"
+                    />
+                    <path
+                      class="workflow__draw"
+                      style="--a:.28;--b:.48"
+                      pathLength="1"
+                      d="M15 72 C 46 70, 78 72, 106 71"
+                    />
+                    <circle
+                      class="workflow__fade workflow__sketch-fill"
+                      style="--a:.28;--b:.48"
+                      cx="21"
+                      cy="62"
+                      r="2.4"
+                    />
+                    <text
+                      class="workflow__svg-mono workflow__fade"
+                      style="--a:.28;--b:.48"
+                      x="30"
+                      y="65"
+                    >
+                      SCREEN
+                    </text>
+                    <text
+                      class="workflow__svg-label workflow__fade"
+                      style="--a:.32;--b:.52"
+                      x="61"
+                      y="104"
+                      text-anchor="middle"
+                    >
+                      Checkout
+                    </text>
+                    <path
+                      class="workflow__draw workflow__sketch-thin"
+                      style="--a:.34;--b:.54"
+                      pathLength="1"
+                      d="M24 116 C 48 115, 72 117, 96 115"
+                    />
+
+                    {/* Connector 1: submits */}
+                    <path
+                      class="workflow__draw"
+                      style="--a:.42;--b:.58"
+                      pathLength="1"
+                      d="M118 95 C 134 93, 152 95, 168 93"
+                    />
+                    <path
+                      class="workflow__draw"
+                      style="--a:.48;--b:.60"
+                      pathLength="1"
+                      d="M161 88 L 169 93 L 161 99"
+                    />
+                    <circle
+                      class="workflow__fade workflow__sketch-ring"
+                      style="--a:.42;--b:.58"
+                      cx="118"
+                      cy="95"
+                      r="3.2"
+                    />
+                    <circle
+                      class="workflow__fade workflow__sketch-ring"
+                      style="--a:.48;--b:.60"
+                      cx="169"
+                      cy="93"
+                      r="3.2"
+                    />
+                    <text
+                      class="workflow__svg-mono workflow__svg-mono--xs workflow__fade"
+                      style="--a:.44;--b:.60"
+                      x="144"
+                      y="81"
+                      text-anchor="middle"
+                    >
+                      SUBMITS
+                    </text>
+
+                    {/* Block 2: Service / API Gateway */}
+                    <path
+                      class="workflow__draw"
+                      style="--a:.44;--b:.66"
+                      pathLength="1"
+                      d="M174 46 C 212 43, 258 44, 294 46 C 296 74, 296 106, 293 132 C 254 135, 210 133, 175 132 C 172 104, 173 74, 174 46 Z"
+                    />
+                    <path
+                      class="workflow__draw"
+                      style="--a:.48;--b:.68"
+                      pathLength="1"
+                      d="M182 64 C 218 63, 256 64, 286 63"
+                    />
+                    <circle
+                      class="workflow__fade workflow__sketch-fill"
+                      style="--a:.50;--b:.68"
+                      cx="188"
+                      cy="54"
+                      r="2.4"
+                    />
+                    <text
+                      class="workflow__svg-mono workflow__fade"
+                      style="--a:.50;--b:.68"
+                      x="197"
+                      y="57"
+                    >
+                      SERVICE
+                    </text>
+                    <text
+                      class="workflow__svg-label workflow__fade"
+                      style="--a:.52;--b:.70"
+                      x="234"
+                      y="96"
+                      text-anchor="middle"
+                    >
+                      API Gateway
+                    </text>
+                    <path
+                      class="workflow__draw workflow__sketch-thin"
+                      style="--a:.54;--b:.72"
+                      pathLength="1"
+                      d="M194 108 C 222 107, 250 109, 274 107"
+                    />
+
+                    {/* Connector 2: writes */}
+                    <path
+                      class="workflow__draw"
+                      style="--a:.60;--b:.74"
+                      pathLength="1"
+                      d="M298 92 C 314 91, 330 94, 346 93"
+                    />
+                    <path
+                      class="workflow__draw"
+                      style="--a:.64;--b:.76"
+                      pathLength="1"
+                      d="M339 88 L 347 93 L 339 99"
+                    />
+                    <circle
+                      class="workflow__fade workflow__sketch-ring"
+                      style="--a:.60;--b:.74"
+                      cx="298"
+                      cy="92"
+                      r="3.2"
+                    />
+                    <circle
+                      class="workflow__fade workflow__sketch-ring"
+                      style="--a:.64;--b:.76"
+                      cx="347"
+                      cy="93"
+                      r="3.2"
+                    />
+                    <text
+                      class="workflow__svg-mono workflow__svg-mono--xs workflow__fade"
+                      style="--a:.62;--b:.76"
+                      x="323"
+                      y="81"
+                      text-anchor="middle"
+                    >
+                      WRITES
+                    </text>
+
+                    {/* Block 3: Database / Orders Ledger */}
+                    <path
+                      class="workflow__draw"
+                      style="--a:.62;--b:.82"
+                      pathLength="1"
+                      d="M352 54 C 388 50, 428 51, 460 53 C 462 82, 461 112, 458 140 C 424 143, 386 141, 353 140 C 350 112, 351 82, 352 54 Z"
+                    />
+                    <path
+                      class="workflow__draw"
+                      style="--a:.66;--b:.84"
+                      pathLength="1"
+                      d="M360 72 C 394 71, 426 72, 452 71"
+                    />
+                    <circle
+                      class="workflow__fade workflow__sketch-fill"
+                      style="--a:.66;--b:.84"
+                      cx="366"
+                      cy="62"
+                      r="2.4"
+                    />
+                    <text
+                      class="workflow__svg-mono workflow__fade"
+                      style="--a:.66;--b:.84"
+                      x="375"
+                      y="65"
+                    >
+                      DATABASE
+                    </text>
+                    <text
+                      class="workflow__svg-label workflow__fade"
+                      style="--a:.68;--b:.86"
+                      x="406"
+                      y="104"
+                      text-anchor="middle"
+                    >
+                      Orders Ledger
+                    </text>
+                    <path
+                      class="workflow__draw workflow__sketch-thin"
+                      style="--a:.70;--b:.88"
+                      pathLength="1"
+                      d="M368 117 C 392 122, 420 122, 444 117"
+                    />
+
+                    {/* Hand-drawn structural bracket underneath */}
+                    <path
+                      class="workflow__draw workflow__sketch-thin"
+                      style="--a:.68;--b:.88"
+                      pathLength="1"
+                      d="M28 164 C 130 184, 340 184, 442 164"
+                    />
+                    <text
+                      class="workflow__svg-mono workflow__fade"
+                      style="--a:.72;--b:.90"
+                      x="235"
+                      y="196"
+                      text-anchor="middle"
+                    >
+                      TYPED BLOCKS · TYPED CONNECTORS
+                    </text>
+                  </svg>
                 </div>
               )}
 
               {index === 2 && (
-                <div class="workflow__visual workflow__visual--copilot workflow__fx" style="--a:.2;--b:.48">
-                  <div class="workflow__panel">
-                    <div class="workflow__panel-bar">
-                      <span class="workflow__panel-title">Copilot</span>
-                      <span class="workflow__panel-legend">
-                        <span>Dashed = proposed</span>
-                        <span>Solid = committed</span>
-                      </span>
-                    </div>
-                    <div class="workflow__panel-body workflow__panel-body--copilot">
-                      <div class="workflow__graph workflow__graph--copilot">
-                        <div class="workflow__block workflow__fx" style="--a:.24;--b:.44">
-                          <span class="workflow__block-kind">
-                            <i class="workflow__block-dot"></i>
-                            Service
-                          </span>
-                          <span class="workflow__block-name">API Gateway</span>
-                        </div>
-                        <span
-                          class="workflow__link workflow__link--pending workflow__fx"
-                          style="--a:.56;--b:.74"
-                        >
-                          <span class="workflow__link-track workflow__link-track--dash">
-                            <span class="workflow__link-fill"></span>
-                          </span>
-                          <span class="workflow__link-dot workflow__link-dot--a"></span>
-                          <span class="workflow__link-dot workflow__link-dot--b"></span>
-                          <span class="workflow__link-label">queues</span>
-                        </span>
-                        <div class="workflow__queue">
-                          <div
-                            class="workflow__block workflow__block--proposed workflow__fx"
-                            style="--a:.36;--b:.54"
-                          >
-                            <span class="workflow__block-kind">
-                              <i class="workflow__block-dot"></i>
-                              Queue
-                            </span>
-                            <span class="workflow__block-name">Idempotency Queue</span>
-                          </div>
-                          <div
-                            class="workflow__block workflow__block--committed workflow__fx"
-                            style="--a:.58;--b:.76"
-                          >
-                            <span class="workflow__block-kind">
-                              <i class="workflow__block-dot"></i>
-                              Queue
-                            </span>
-                            <span class="workflow__block-name">Idempotency Queue</span>
-                          </div>
-                        </div>
-                        <span
-                          class="workflow__link workflow__link--pending workflow__fx"
-                          style="--a:.56;--b:.74"
-                        >
-                          <span class="workflow__link-track workflow__link-track--dash">
-                            <span class="workflow__link-fill"></span>
-                          </span>
-                          <span class="workflow__link-dot workflow__link-dot--a"></span>
-                          <span class="workflow__link-dot workflow__link-dot--b"></span>
-                          <span class="workflow__link-label">records</span>
-                        </span>
-                        <div class="workflow__block workflow__fx" style="--a:.24;--b:.44">
-                          <span class="workflow__block-kind">
-                            <i class="workflow__block-dot"></i>
-                            Database
-                          </span>
-                          <span class="workflow__block-name">Orders Ledger</span>
-                        </div>
-                      </div>
+                <div
+                  class="workflow__visual workflow__visual--copilot workflow__fx"
+                  style="--a:.20;--b:.50"
+                >
+                  <svg
+                    class="workflow__sketch"
+                    viewBox="0 0 470 215"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                    aria-hidden="true"
+                    focusable="false"
+                  >
+                    {/* Left block: API Gateway */}
+                    <path
+                      class="workflow__draw"
+                      style="--a:.20;--b:.42"
+                      pathLength="1"
+                      d="M6 30 C 38 27, 76 28, 106 30 C 108 54, 108 78, 105 96 C 74 99, 38 97, 7 96 C 4 76, 5 52, 6 30 Z"
+                    />
+                    <circle
+                      class="workflow__fade workflow__sketch-fill"
+                      style="--a:.24;--b:.44"
+                      cx="18"
+                      cy="43"
+                      r="2.2"
+                    />
+                    <text
+                      class="workflow__svg-mono workflow__fade"
+                      style="--a:.24;--b:.44"
+                      x="26"
+                      y="46"
+                    >
+                      SERVICE
+                    </text>
+                    <text
+                      class="workflow__svg-label workflow__svg-label--sm workflow__fade"
+                      style="--a:.26;--b:.46"
+                      x="56"
+                      y="74"
+                      text-anchor="middle"
+                    >
+                      API Gateway
+                    </text>
 
-                      <div
-                        class="workflow__suggest workflow__fx"
-                        style="--a:.42;--b:.66"
-                      >
-                        <div class="workflow__suggest-head">
-                          <i class="workflow__suggest-dot"></i>
-                          Copilot suggests
-                        </div>
-                        <p class="workflow__suggest-body">
-                          Add an <strong>Idempotency Queue</strong> between the gateway and the
-                          ledger.
-                        </p>
-                        <div class="workflow__suggest-actions">
-                          <span class="workflow__suggest-btn">Dismiss</span>
-                          <span class="workflow__suggest-btn workflow__suggest-btn--on">
-                            <span class="workflow__suggest-btn-label">Accept</span>
-                            <span
-                              class="workflow__suggest-btn-label workflow__suggest-btn-label--done"
-                            >
-                              Accepted
-                            </span>
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                    {/* Connector 1: dashed proposed -> solid committed */}
+                    <path
+                      class="workflow__fade workflow__sketch-dash"
+                      style="--a:.32;--b:.50"
+                      d="M110 63 C 126 62, 142 63, 156 62"
+                    />
+                    <path
+                      class="workflow__draw"
+                      style="--a:.58;--b:.74"
+                      pathLength="1"
+                      d="M110 63 C 126 62, 142 63, 156 62"
+                    />
+                    <circle
+                      class="workflow__fade workflow__sketch-ring"
+                      style="--a:.32;--b:.50"
+                      cx="110"
+                      cy="63"
+                      r="3"
+                    />
+                    <circle
+                      class="workflow__fade workflow__sketch-ring"
+                      style="--a:.32;--b:.50"
+                      cx="157"
+                      cy="62"
+                      r="3"
+                    />
+                    <text
+                      class="workflow__svg-mono workflow__svg-mono--xs workflow__fade"
+                      style="--a:.34;--b:.52"
+                      x="134"
+                      y="51"
+                      text-anchor="middle"
+                    >
+                      QUEUES
+                    </text>
+
+                    {/* Center block: Idempotency Queue (dashed proposed -> solid committed) */}
+                    <path
+                      class="workflow__sketch-dash workflow__sketch-proposed"
+                      style="--a:.28;--b:.48"
+                      d="M161 22 C 206 19, 260 20, 308 22 C 310 49, 309 80, 306 102 C 260 105, 204 103, 162 102 C 159 78, 160 49, 161 22 Z"
+                    />
+                    <path
+                      class="workflow__draw"
+                      style="--a:.58;--b:.76"
+                      pathLength="1"
+                      d="M161 22 C 206 19, 260 20, 308 22 C 310 49, 309 80, 306 102 C 260 105, 204 103, 162 102 C 159 78, 160 49, 161 22 Z"
+                    />
+                    <circle
+                      class="workflow__fade workflow__sketch-fill"
+                      style="--a:.34;--b:.52"
+                      cx="174"
+                      cy="38"
+                      r="2.2"
+                    />
+                    <text
+                      class="workflow__svg-mono workflow__fade"
+                      style="--a:.34;--b:.52"
+                      x="182"
+                      y="41"
+                    >
+                      QUEUE
+                    </text>
+                    <text
+                      class="workflow__svg-label workflow__svg-label--sm workflow__fade"
+                      style="--a:.36;--b:.54"
+                      x="235"
+                      y="72"
+                      text-anchor="middle"
+                    >
+                      Idempotency Queue
+                    </text>
+
+                    {/* Connector 2: dashed proposed -> solid committed */}
+                    <path
+                      class="workflow__fade workflow__sketch-dash"
+                      style="--a:.32;--b:.50"
+                      d="M312 63 C 328 62, 344 63, 358 62"
+                    />
+                    <path
+                      class="workflow__draw"
+                      style="--a:.58;--b:.74"
+                      pathLength="1"
+                      d="M312 63 C 328 62, 344 63, 358 62"
+                    />
+                    <circle
+                      class="workflow__fade workflow__sketch-ring"
+                      style="--a:.32;--b:.50"
+                      cx="312"
+                      cy="63"
+                      r="3"
+                    />
+                    <circle
+                      class="workflow__fade workflow__sketch-ring"
+                      style="--a:.32;--b:.50"
+                      cx="359"
+                      cy="62"
+                      r="3"
+                    />
+                    <text
+                      class="workflow__svg-mono workflow__svg-mono--xs workflow__fade"
+                      style="--a:.34;--b:.52"
+                      x="336"
+                      y="51"
+                      text-anchor="middle"
+                    >
+                      RECORDS
+                    </text>
+
+                    {/* Right block: Orders Ledger */}
+                    <path
+                      class="workflow__draw"
+                      style="--a:.20;--b:.42"
+                      pathLength="1"
+                      d="M363 30 C 394 27, 432 28, 464 30 C 466 54, 465 78, 462 96 C 430 99, 394 97, 364 96 C 361 76, 362 52, 363 30 Z"
+                    />
+                    <circle
+                      class="workflow__fade workflow__sketch-fill"
+                      style="--a:.24;--b:.44"
+                      cx="375"
+                      cy="43"
+                      r="2.2"
+                    />
+                    <text
+                      class="workflow__svg-mono workflow__fade"
+                      style="--a:.24;--b:.44"
+                      x="383"
+                      y="46"
+                    >
+                      DATABASE
+                    </text>
+                    <text
+                      class="workflow__svg-label workflow__svg-label--sm workflow__fade"
+                      style="--a:.26;--b:.46"
+                      x="413"
+                      y="74"
+                      text-anchor="middle"
+                    >
+                      Orders Ledger
+                    </text>
+
+                    {/* Hand-drawn dashed pointer from callout up to proposed queue */}
+                    <path
+                      class="workflow__fade workflow__sketch-dash workflow__sketch-thin"
+                      style="--a:.38;--b:.58"
+                      d="M235 122 C 232 114, 233 109, 234 103"
+                    />
+
+                    {/* Hand-drawn Copilot suggestion note */}
+                    <path
+                      class="workflow__draw workflow__sketch-thin"
+                      style="--a:.40;--b:.62"
+                      pathLength="1"
+                      d="M44 124 C 160 120, 310 121, 426 124 C 429 150, 428 184, 424 206 C 306 210, 160 207, 46 206 C 42 182, 43 150, 44 124 Z"
+                    />
+                    {/* Concentric arcs signal mark */}
+                    <path
+                      class="workflow__draw workflow__sketch-thin"
+                      style="--a:.42;--b:.62"
+                      pathLength="1"
+                      d="M64 142 C 69 139, 69 147, 64 144 M69 138 C 75 140, 75 148, 69 150"
+                    />
+                    <text
+                      class="workflow__svg-mono workflow__fade"
+                      style="--a:.42;--b:.62"
+                      x="82"
+                      y="145"
+                    >
+                      COPILOT PROPOSES
+                    </text>
+                    <text
+                      class="workflow__svg-caption workflow__fade"
+                      style="--a:.46;--b:.66"
+                      x="64"
+                      y="167"
+                    >
+                      Add an Idempotency Queue between gateway and ledger.
+                    </text>
+
+                    {/* Hand-drawn Dismiss & Accept chips */}
+                    <path
+                      class="workflow__draw workflow__sketch-thin"
+                      style="--a:.50;--b:.68"
+                      pathLength="1"
+                      d="M266 179 C 284 178, 306 178, 322 179 C 323 185, 322 192, 321 196 C 304 197, 284 196, 267 196 C 265 191, 266 184, 266 179 Z"
+                    />
+                    <text
+                      class="workflow__svg-mono workflow__fade"
+                      style="--a:.50;--b:.68"
+                      x="294"
+                      y="191"
+                      text-anchor="middle"
+                    >
+                      DISMISS
+                    </text>
+
+                    <path
+                      class="workflow__draw workflow__sketch-thin"
+                      style="--a:.50;--b:.68"
+                      pathLength="1"
+                      d="M332 178 C 356 177, 386 177, 406 178 C 407 185, 406 192, 405 197 C 384 198, 354 197, 333 197 C 331 191, 332 184, 332 178 Z"
+                    />
+                    <path
+                      class="workflow__sketch-fill workflow__sketch-accept-fill"
+                      d="M332 178 C 356 177, 386 177, 406 178 C 407 185, 406 192, 405 197 C 384 198, 354 197, 333 197 C 331 191, 332 184, 332 178 Z"
+                    />
+                    <text
+                      class="workflow__svg-mono workflow__sketch-accept-label"
+                      x="369"
+                      y="191"
+                      text-anchor="middle"
+                    >
+                      ACCEPT
+                    </text>
+                    <text
+                      class="workflow__svg-mono workflow__sketch-accepted-label"
+                      x="369"
+                      y="191"
+                      text-anchor="middle"
+                    >
+                      COMMITTED
+                    </text>
+                  </svg>
                 </div>
               )}
             </li>

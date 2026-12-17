@@ -32,5 +32,9 @@
     "@convex-dev/auth": "0.0.98",
     "@convex-dev/rate-limiter": "0.4.3",
     "convex": "1.51.0"
-  }
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ]
 }

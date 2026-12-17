@@ -1,41 +1,13 @@
-/* Workflow v2: a rail down the left with three stations and a small train that
-   travels with the scroll. Each station wakes as the train reaches its ring:
-   copy rises and sharpens, and the product drawing assembles element by
-   element (sketch strokes draw, typed blocks pop in, connectors fill, the
-   proposed queue becomes solid when accepted). White ground. */
+/* Workflow: a hand-drawn road winding through three steps ("Sketch",
+   "Structure", "Decide"). The Sketchroom cube glides along the designated
+   SVG road path with scroll, while roadside milestones and backgroundless
+   hand-drawn SVGs draw stroke by stroke. */
 
 .workflow {
   position: relative;
   background: var(--site-paper);
   padding-block: var(--sp-28) var(--sp-30);
   overflow: hidden;
-}
-
-.workflow::before,
-.workflow::after {
-  content: "";
-  position: absolute;
-  border-radius: 50%;
-  pointer-events: none;
-  z-index: 0;
-}
-
-.workflow::before {
-  width: var(--sp-72);
-  height: var(--sp-72);
-  top: calc(var(--sp-28) * -0.5);
-  right: calc(var(--site-gutter) * -1);
-  background: radial-gradient(circle, var(--site-dot) 0%, transparent 70%);
-  opacity: 0.6;
-}
-
-.workflow::after {
-  width: var(--sp-56);
-  height: var(--sp-56);
-  bottom: calc(var(--sp-30) * -0.4);
-  left: calc(var(--site-gutter) * -1);
-  background: radial-gradient(circle, var(--site-dot) 0%, transparent 70%);
-  opacity: 0.5;
 }
 
 .workflow__inner {
@@ -47,27 +19,6 @@
 
 /* ---------- Header ---------- */
 
-.workflow__eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sp-2);
-  font-family: var(--font-mono);
-  font-size: var(--site-fs-12);
-  font-weight: 500;
-  line-height: var(--site-lh-16);
-  letter-spacing: var(--site-track-eyebrow);
-  text-transform: uppercase;
-  color: var(--site-ink-2);
-}
-
-.workflow__dot {
-  display: inline-block;
-  width: var(--sp-2);
-  height: var(--sp-2);
-  border-radius: 50%;
-  background: var(--site-ink);
-}
-
 .workflow__head-row {
   display: flex;
   align-items: flex-end;
@@ -77,6 +28,10 @@
 }
 
 .workflow__title {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--sp-5);
+  row-gap: var(--sp-1);
   font-size: var(--site-fs-56);
   font-weight: 400;
   line-height: var(--site-lh-60);
@@ -84,23 +39,18 @@
 }
 
 .workflow__title-strong {
-  display: block;
+  display: inline-block;
   color: var(--site-ink);
 }
 
 .workflow__title-dim {
-  display: block;
+  display: inline-block;
   font-weight: 300;
   color: var(--site-ink-dim);
 }
 
-/* Per-letter blur reveal for the workflow title. */
-.lr-char {
-  display: inline-block;
-}
-
 .has-motion .workflow__title .lr-char {
-  --char-start: calc(var(--i, 0) / var(--n, 1) * 0.7);
+  --char-start: calc(var(--i, 0) / max(var(--n, 1) - 1, 1) * 0.65);
   --char-p: clamp(0, calc((var(--sp, 0) - var(--char-start)) / 0.18), 1);
   opacity: var(--char-p);
   filter: blur(calc((1 - var(--char-p)) * var(--site-reveal-blur)));
@@ -108,95 +58,154 @@
   will-change: opacity, filter, transform;
 }
 
-.workflow__intro {
-  flex: none;
-  width: var(--site-tl2-copy-w);
-  font-size: var(--site-fs-17);
-  line-height: var(--site-lh-28);
-  color: var(--site-ink-2);
-}
-
-.has-motion .workflow__scrub {
-  --p: clamp(0, calc((var(--sp, 0) - var(--a, 0)) / (var(--b, 1) - var(--a, 0))), 1);
-  opacity: var(--p);
-  transform: translateY(calc((1 - var(--p)) * var(--sp-6)));
-  filter: blur(calc((1 - var(--p)) * var(--site-reveal-blur)));
-  will-change: transform, opacity;
-}
-
-/* ---------- Track and rail ---------- */
+/* ---------- Hand-drawn road track ---------- */
 
 .workflow__track {
   position: relative;
   margin-top: var(--site-tl2-head-gap);
+  padding-block: var(--sp-10) var(--sp-14);
 }
 
-.workflow__rail {
+.workflow__road {
   position: absolute;
-  z-index: 2;
-  top: 0;
-  bottom: 0;
-  left: calc(var(--site-tl2-copy-w) + var(--site-tl2-rail-col) / 2);
-  width: var(--site-tl2-rail-line);
-  translate: -50% 0;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
   pointer-events: none;
 }
 
-.workflow__rail-base {
-  position: absolute;
-  inset: 0;
-  background: var(--site-line);
+.workflow__road-curb--ghost {
+  fill: none;
+  stroke: var(--site-rule-soft);
+  stroke-width: var(--site-tl2-sketch-stroke);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: var(--site-tl2-sketch-dash);
 }
 
-.workflow__fill,
-.workflow__pulse,
+.workflow__road-curb--ink {
+  fill: none;
+  stroke: var(--site-ink);
+  stroke-width: var(--site-tl2-sketch-stroke);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.workflow__road-lane {
+  fill: none;
+  stroke: var(--site-ink-3);
+  stroke-width: var(--site-hair);
+  stroke-linecap: round;
+  stroke-dasharray: var(--sp-2-5) var(--sp-3);
+}
+
+.workflow__road-decor {
+  fill: none;
+  stroke: var(--site-ink-2);
+  stroke-width: var(--site-hair);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.workflow__road-decor--ink {
+  fill: none;
+  stroke: var(--site-ink);
+  stroke-width: var(--site-tl2-sketch-stroke);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.workflow__road-decor-fill {
+  fill: var(--site-ink);
+  stroke: none;
+}
+
+.workflow__road-sign {
+  fill: var(--site-paper);
+  stroke: var(--site-ink);
+  stroke-width: var(--site-hair);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.workflow__road-sign-text {
+  fill: var(--site-ink);
+  font-family: var(--font-mono);
+  font-size: var(--site-tl-tab-fs);
+  font-weight: 500;
+  letter-spacing: var(--site-track-eyebrow);
+}
+
+.workflow__road-milestone {
+  opacity: 0.45;
+  transition: opacity var(--t-fast) var(--ease-out);
+}
+
+.workflow__road-milestone.is-reached {
+  opacity: 1;
+}
+
+.workflow__road-milestone-ring {
+  fill: var(--site-paper);
+  stroke: var(--site-ink);
+  stroke-width: var(--site-stroke);
+}
+
+.workflow__road-milestone-dot {
+  fill: var(--site-ink);
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0);
+  transition: transform var(--t-fast) var(--ease-out);
+}
+
+.workflow__road-milestone.is-reached .workflow__road-milestone-dot {
+  transform: scale(1);
+}
+
+/* ---------- Gliding cube ---------- */
+
 .workflow__train,
 .workflow__train-trail {
   display: none;
 }
 
-.has-motion .workflow__rail-base {
-  background: transparent;
-}
-
-.has-motion .workflow__fill {
-  display: none;
-}
-
-.workflow__train {
-  color: var(--site-ink);
-}
-
-.workflow__train-trail {
-  color: var(--site-ink-dim);
-}
-
-.has-motion .workflow__train {
+.has-motion .workflow__train,
+.workflow__track.has-road .workflow__train {
   display: block;
   position: absolute;
-  top: calc(var(--tl-progress, 0) * 100%);
-  left: 50%;
+  top: 0;
+  left: 0;
+  z-index: 3;
   width: var(--site-tl2-train-w);
   height: var(--site-tl2-train-h);
-  translate: -50% -50%;
-  transform: translateX(calc(sin(var(--tl-progress, 0) * 6.283185307) * var(--site-tl2-wave-amp, 64px)));
-  z-index: 3;
+  color: var(--site-ink);
+  pointer-events: none;
+  transform: translate3d(var(--cube-x, 0), var(--cube-y, 0), 0)
+    translate(-50%, -50%)
+    rotate(var(--cube-rot, 0deg));
+  will-change: transform;
 }
 
 .has-motion .workflow__train-trail {
   display: block;
   position: absolute;
-  top: calc(var(--tl-progress, 0) * 100%);
-  left: 50%;
+  top: 0;
+  left: 0;
+  z-index: 2;
   width: var(--site-tl2-train-w);
   height: var(--site-tl2-train-h);
-  translate: -50% -50%;
-  transform: translateX(calc(sin(var(--tl-progress, 0) * 6.283185307) * var(--site-tl2-wave-amp, 64px)));
-  opacity: 0.2;
-  filter: blur(1.5px);
-  z-index: 2;
-  transition: top 0.3s ease-out, transform 0.3s ease-out;
+  color: var(--site-ink-dim);
+  opacity: 0.24;
+  filter: blur(var(--site-tl2-trail-blur));
   pointer-events: none;
+  transform: translate3d(var(--trail-x, 0), var(--trail-y, 0), 0)
+    translate(-50%, -50%)
+    rotate(var(--trail-rot, 0deg))
+    scale(0.92);
+  will-change: transform;
 }
 
 .workflow__train-icon {
@@ -205,48 +214,11 @@
   overflow: visible;
 }
 
-.workflow__train-body {
-  fill: var(--site-ink);
-}
-
-.workflow__train-window,
-.workflow__train-light {
-  fill: var(--site-on-dark);
-}
-
-.workflow__train-beam {
-  stroke: var(--site-ink);
-  stroke-width: var(--site-tl2-rail-line);
-  stroke-linecap: round;
-}
-
-.has-motion .workflow__pulse {
-  display: block;
-  position: absolute;
-  top: calc(var(--tl-progress, 0) * 100%);
-  left: 50%;
-  width: calc(var(--site-tl2-train-w) * 1.5);
-  height: calc(var(--site-tl2-train-w) * 1.5);
-  translate: -50% -50%;
-  border: var(--site-hair) solid var(--site-ink);
-  border-radius: 50%;
-  animation: workflow-pulse 1.9s var(--ease-out) infinite;
-}
-
-@keyframes workflow-pulse {
-  from {
-    transform: scale(0.7);
-    opacity: 0.5;
-  }
-  to {
-    transform: scale(1.6);
-    opacity: 0;
-  }
-}
-
-/* ---------- Stations ---------- */
+/* ---------- Steps along the road ---------- */
 
 .workflow__steps {
+  position: relative;
+  z-index: 2;
   display: flex;
   flex-direction: column;
   gap: var(--site-tl2-row-gap);
@@ -255,44 +227,62 @@
 .workflow__step {
   --tp: 1;
   display: grid;
-  grid-template-columns: minmax(0, var(--site-tl2-copy-w)) var(--site-tl2-rail-col) minmax(0, 1fr);
-  column-gap: clamp(var(--sp-6), 4vw, var(--sp-14));
-  align-items: start;
+  grid-template-columns: minmax(0, 1fr) var(--site-tl2-road-col) minmax(0, 1fr);
+  column-gap: clamp(var(--sp-4), 3vw, var(--sp-10));
+  align-items: center;
 }
 
 .has-motion .workflow__step {
   --tp: 0;
 }
 
-.workflow__station {
-  display: none;
+.workflow__road-col {
+  grid-column: 2;
+  grid-row: 1;
+  display: grid;
+  align-items: center;
+  min-height: var(--sp-12);
 }
 
-.workflow__station-ring {
-  position: relative;
-  z-index: 1;
-  display: block;
+.workflow__station {
   width: var(--site-tl2-node);
   height: var(--site-tl2-node);
-  border: var(--site-stroke) solid var(--site-ink);
-  border-radius: 50%;
-  background: var(--site-paper);
+  opacity: 0;
+  pointer-events: none;
 }
 
-.workflow__station-dot {
-  position: absolute;
-  top: calc(var(--site-tl2-pad-top) + var(--site-tl2-node) / 2);
-  left: 50%;
-  width: var(--site-tl2-node-dot);
-  height: var(--site-tl2-node-dot);
-  translate: -50% -50%;
-  border-radius: 50%;
-  background: var(--site-ink);
-  transform: scale(clamp(0, calc((var(--tp, 1) - 0.36) / 0.14), 1));
+.workflow__step--1 .workflow__station,
+.workflow__step--3 .workflow__station {
+  justify-self: start;
+  margin-inline-start: var(--sp-5);
 }
 
-.workflow__step.is-current .workflow__station-ring {
-  box-shadow: 0 0 0 var(--sp-1) var(--site-paper), 0 0 0 calc(var(--sp-1) + var(--site-stroke)) var(--site-ink);
+.workflow__step--2 .workflow__station {
+  justify-self: end;
+  margin-inline-end: var(--sp-5);
+}
+
+/* Alternating layout along the S-curve road. */
+.workflow__step--1 .workflow__copy,
+.workflow__step--3 .workflow__copy {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.workflow__step--1 .workflow__visual,
+.workflow__step--3 .workflow__visual {
+  grid-column: 3;
+  grid-row: 1;
+}
+
+.workflow__step--2 .workflow__visual {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.workflow__step--2 .workflow__copy {
+  grid-column: 3;
+  grid-row: 1;
 }
 
 /* ---------- Story copy ---------- */
@@ -302,16 +292,24 @@
 }
 
 .workflow__copy {
-  grid-column: 1;
-  grid-row: 1;
+  max-width: var(--site-tl2-copy-w);
   padding-top: var(--site-tl2-pad-top);
+}
+
+.workflow__step--1 .workflow__copy,
+.workflow__step--3 .workflow__copy {
+  justify-self: end;
+}
+
+.workflow__step--2 .workflow__copy {
+  justify-self: start;
 }
 
 .workflow__copy .workflow__fx {
   opacity: var(--p);
   transform: translateY(calc((1 - var(--p)) * var(--sp-6)));
   filter: blur(calc((1 - var(--p)) * var(--site-reveal-blur)));
-  will-change: transform, opacity;
+  will-change: transform, opacity, filter;
 }
 
 .workflow__meta {
@@ -367,7 +365,7 @@
 .workflow__body {
   margin-top: var(--sp-5);
   font-size: var(--site-tl2-body-fs);
-  line-height: var(--site-tl2-body-lh);
+  line-height: var(--site-lh-28);
   color: var(--site-ink-2);
 }
 
@@ -376,85 +374,20 @@
   color: var(--site-ink);
 }
 
-/* ---------- Visual panels ---------- */
+/* ---------- Backgroundless hand-drawn SVG illustrations ---------- */
 
 .workflow__visual {
-  grid-column: 3;
-  grid-row: 1;
   min-width: 0;
-  padding-top: calc(var(--site-tl2-pad-top) + var(--sp-2));
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .workflow__visual.workflow__fx {
   opacity: var(--p);
   transform: translateY(calc((1 - var(--p)) * var(--sp-8))) scale(calc(0.96 + 0.04 * var(--p)));
-  transform-origin: 50% 0%;
+  transform-origin: 50% 50%;
   will-change: transform, opacity;
-}
-
-.workflow__panel {
-  overflow: hidden;
-  border: var(--site-hair) solid var(--site-line);
-  background-color: var(--site-surface);
-  background-image: radial-gradient(
-    circle,
-    var(--site-dot) var(--site-dot-r),
-    transparent var(--site-dot-r)
-  );
-  background-size: var(--site-tl2-panel-dot-gap) var(--site-tl2-panel-dot-gap);
-  background-position: var(--site-dot-offset) var(--site-dot-offset);
-  box-shadow: var(--site-shadow-sm);
-}
-
-.workflow__panel-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--sp-4);
-  min-height: var(--sp-10);
-  padding: var(--sp-2-5) var(--site-tl2-panel-pad);
-  border-bottom: var(--site-hair) solid var(--site-line);
-  background: var(--site-surface);
-}
-
-.workflow__panel-title {
-  font-family: var(--font-mono);
-  font-size: var(--site-tl-tab-fs);
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: var(--site-track-eyebrow);
-  text-transform: uppercase;
-  color: var(--site-ink);
-}
-
-.workflow__panel-room,
-.workflow__panel-legend {
-  font-family: var(--font-mono);
-  font-size: var(--site-tl-tab-fs);
-  line-height: var(--site-lh-16);
-  letter-spacing: var(--site-track-eyebrow);
-  text-transform: uppercase;
-  color: var(--site-ink-2);
-}
-
-.workflow__panel-legend {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: var(--sp-3);
-}
-
-.workflow__panel-body {
-  min-height: var(--site-tl2-panel-h);
-  padding: var(--site-tl2-panel-pad);
-}
-
-/* Step 1: loose sketch drawn stroke by stroke. */
-.workflow__panel-body--sketch {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
 }
 
 .workflow__sketch {
@@ -462,6 +395,8 @@
   width: 100%;
   max-width: var(--site-tl2-sketch-w);
   height: auto;
+  overflow: visible;
+  color: var(--site-ink);
 }
 
 .workflow__sketch path {
@@ -469,6 +404,11 @@
   stroke-width: var(--site-tl2-sketch-stroke);
   stroke-linecap: round;
   stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.workflow__sketch .workflow__sketch-thin {
+  stroke-width: var(--site-hair);
 }
 
 .workflow__draw,
@@ -486,7 +426,7 @@
 }
 
 .workflow__sketch .workflow__sketch-dash {
-  stroke-dasharray: var(--sp-1-5) var(--sp-2);
+  stroke-dasharray: var(--site-tl2-sketch-dash);
 }
 
 .workflow__sketch .workflow__sketch-fill {
@@ -494,300 +434,82 @@
   stroke: none;
 }
 
-.workflow__cursor {
-  position: absolute;
-  right: var(--sp-12);
-  bottom: var(--sp-5);
-  display: inline-flex;
-  align-items: flex-start;
-  gap: var(--sp-1);
-  color: var(--site-ink);
-  opacity: var(--p);
-  transform: translate(var(--sp-2), calc((1 - var(--p)) * var(--sp-3)));
+.workflow__sketch .workflow__sketch-ring {
+  fill: var(--site-paper);
+  stroke: var(--site-ink);
+  stroke-width: var(--site-hair);
 }
 
-.workflow__cursor svg {
-  width: var(--sp-4);
-  height: var(--sp-5);
-}
-
-.workflow__cursor-tag {
-  padding: var(--sp-1) var(--sp-2);
-  background: var(--site-ink);
-  color: var(--site-on-dark);
+.workflow__svg-mono {
+  fill: var(--site-ink-2);
   font-family: var(--font-mono);
   font-size: var(--site-tl-tab-fs);
   font-weight: 500;
-  line-height: 1;
   letter-spacing: var(--site-track-eyebrow);
-  text-transform: uppercase;
 }
 
-/* Step 2 and 3: typed blocks joined by typed connectors. */
-.workflow__graph {
-  display: flex;
-  align-items: center;
+.workflow__svg-mono--xs {
+  font-size: var(--fs-tag);
+  letter-spacing: var(--track-eyebrow);
 }
 
-.workflow__block {
-  position: relative;
-  display: flex;
-  flex: 1 1 0;
-  flex-direction: column;
-  justify-content: center;
-  gap: var(--sp-1);
-  min-width: 0;
-  min-height: var(--site-tl2-block-h);
-  padding: var(--sp-2-5) var(--sp-2);
-  border: var(--site-stroke) solid var(--site-ink);
-  background: var(--site-surface);
-  opacity: var(--p);
-  transform: translateY(calc((1 - var(--p)) * var(--sp-4))) scale(calc(0.94 + 0.06 * var(--p)));
-}
-
-.workflow__block-kind {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sp-1-5);
-  font-family: var(--font-mono);
-  font-size: var(--site-tl-tab-fs);
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: var(--site-track-eyebrow);
-  text-transform: uppercase;
-  color: var(--site-ink-2);
-}
-
-.workflow__block-dot {
-  width: var(--sp-1-5);
-  height: var(--sp-1-5);
-  border-radius: 50%;
-  background: currentColor;
-}
-
-.workflow__block-name {
+.workflow__svg-label {
+  fill: var(--site-ink);
+  font-family: var(--site-font);
   font-size: var(--site-fs-13);
   font-weight: 500;
-  line-height: var(--site-lh-18);
-  color: var(--site-ink);
-  overflow-wrap: anywhere;
 }
 
-.workflow__link {
-  position: relative;
-  display: flex;
-  flex: 0 0 var(--site-tl2-link-w);
-  align-items: center;
-  justify-content: center;
-  align-self: center;
-  height: var(--sp-8);
-  opacity: var(--p);
+.workflow__svg-label--sm {
+  font-size: var(--site-fs-12);
 }
 
-.workflow__link-track {
-  position: absolute;
-  top: 50%;
-  left: 0;
-  right: 0;
-  height: var(--site-hair);
-  translate: 0 -50%;
-  background: var(--site-line);
+.workflow__svg-caption {
+  fill: var(--site-ink);
+  font-family: var(--site-font);
+  font-size: var(--site-fs-12);
+  font-weight: 400;
 }
 
-.workflow__link-fill {
-  position: absolute;
-  inset: 0;
-  background: var(--site-ink);
-  transform: scaleX(var(--p));
-  transform-origin: 0 50%;
-}
-
-.workflow__link-track--dash {
-  background-color: transparent;
-  background-image: repeating-linear-gradient(
-    to right,
-    var(--site-ink-2) 0 var(--site-tl2-rail-dash),
-    transparent var(--site-tl2-rail-dash) calc(var(--site-tl2-rail-dash) + var(--site-tl2-rail-gap))
-  );
-}
-
-.workflow__link-dot {
-  position: absolute;
-  top: 50%;
-  width: var(--site-tl2-link-dot);
-  height: var(--site-tl2-link-dot);
-  border: var(--site-hair) solid var(--site-ink);
-  border-radius: 50%;
-  background: var(--site-paper);
-  translate: 0 -50%;
-  transform: scale(calc(0.4 + 0.6 * var(--p)));
-}
-
-.workflow__link-dot--a {
-  left: 0;
-}
-
-.workflow__link-dot--b {
-  right: 0;
-}
-
-.workflow__link-label {
-  position: absolute;
-  bottom: calc(50% + var(--sp-1));
-  left: 50%;
-  translate: -50% 0;
-  font-family: var(--font-mono);
-  font-size: var(--site-tl-tab-fs);
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: var(--site-track-eyebrow);
-  text-transform: uppercase;
-  white-space: nowrap;
-  color: var(--site-ink-2);
-}
-
-/* Copilot panel: two blocks, a proposed/committed queue, and a suggestion. */
-.workflow__panel-body--copilot {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-3-5);
-}
-
-.workflow__graph--copilot {
-  min-height: 0;
-}
-
-.workflow__queue {
-  position: relative;
-  display: grid;
-  flex: 1.35 1 0;
-  min-width: 0;
-}
-
-.workflow__queue > .workflow__block {
-  grid-area: 1 / 1;
-  flex: none;
-}
-
-.workflow__block--proposed {
+/* Step 3: dashed proposed block fades out as solid committed block draws in. */
+.workflow__sketch-proposed {
+  --p: clamp(0, calc((var(--tp, 1) - var(--a, 0)) / (var(--b, 1) - var(--a, 0))), 1);
   --q: clamp(0, calc((var(--tp, 1) - 0.58) / 0.16), 1);
-  border-style: dashed;
-  border-color: var(--site-ink-2);
+  stroke: var(--site-ink-2);
   opacity: calc(var(--p) * (1 - var(--q)));
 }
 
-.workflow__block--proposed .workflow__block-name {
-  color: var(--site-ink-2);
-}
-
-.workflow__link--pending {
-  opacity: 1;
-}
-
-.workflow__link--pending .workflow__link-dot {
-  background: var(--site-surface);
-  opacity: clamp(0.4, calc(0.4 + 0.6 * var(--p)), 1);
-}
-
-.workflow__link--pending .workflow__link-label {
-  opacity: clamp(0.45, calc(0.45 + 0.55 * var(--p)), 1);
-}
-
-.workflow__suggest {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-2);
-  padding: var(--sp-3) var(--sp-4);
-  border: var(--site-hair) solid var(--site-line);
-  background: var(--site-surface);
-  opacity: var(--p);
-  transform: translateY(calc((1 - var(--p)) * var(--sp-3)));
-}
-
-.workflow__suggest-head {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sp-2);
-  font-family: var(--font-mono);
-  font-size: var(--site-tl-tab-fs);
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: var(--site-track-eyebrow);
-  text-transform: uppercase;
-  color: var(--site-ink-2);
-}
-
-.workflow__suggest-dot {
-  width: var(--sp-2);
-  height: var(--sp-2);
-  border-radius: 50%;
-  background: var(--site-ink);
-}
-
-.workflow__suggest-body {
-  font-size: var(--site-fs-14);
-  line-height: var(--site-lh-22);
-  color: var(--site-ink);
-}
-
-.workflow__suggest-body strong {
-  font-weight: 500;
-}
-
-.workflow__suggest-actions {
-  display: flex;
-  gap: var(--sp-2);
-  margin-top: var(--sp-1);
-}
-
-.workflow__suggest-btn {
-  display: inline-grid;
-  place-items: center;
-  min-width: var(--sp-20);
-  padding: var(--sp-1-5) var(--sp-3);
-  border: var(--site-hair) solid var(--site-ink);
-  background: var(--site-surface);
-  font-size: var(--site-fs-12);
-  font-weight: 500;
-  line-height: var(--site-lh-16);
-  color: var(--site-ink);
-}
-
-.workflow__suggest-btn--on {
+.workflow__sketch-accept-fill {
   --q: clamp(0, calc((var(--tp, 1) - 0.58) / 0.16), 1);
-  background: var(--site-ink);
-  color: var(--site-on-dark);
-}
-
-.workflow__suggest-btn-label {
-  grid-area: 1 / 1;
-}
-
-.workflow__suggest-btn--on > .workflow__suggest-btn-label:first-child {
-  opacity: calc(1 - var(--q));
-}
-
-.workflow__suggest-btn-label--done {
   opacity: var(--q);
 }
 
-/* ---------- Tablet and phone: rail stays left, copy stacks above visual ---------- */
+.workflow__sketch-accept-label {
+  --p: clamp(0, calc((var(--tp, 1) - 0.50) / 0.18), 1);
+  --q: clamp(0, calc((var(--tp, 1) - 0.58) / 0.16), 1);
+  fill: var(--site-ink);
+  opacity: calc(var(--p) * (1 - var(--q)));
+}
+
+.workflow__sketch-accepted-label {
+  --q: clamp(0, calc((var(--tp, 1) - 0.58) / 0.16), 1);
+  fill: var(--site-on-dark);
+  opacity: var(--q);
+}
+
+/* ---------- Tablet and phone: road stays left, copy stacks above SVG ---------- */
 
 @media (max-width: 63.99rem) {
   .workflow {
-    --site-tl2-rail-col: var(--sp-9);
-    --site-tl2-node: var(--sp-6);
-    --site-tl2-node-dot: var(--sp-2);
     --site-tl2-pad-top: var(--sp-1);
     --site-tl2-num-fs: var(--site-fs-44);
     --site-tl2-num-lh: var(--site-lh-44);
     --site-tl2-title-fs: var(--site-fs-28);
     --site-tl2-title-lh: var(--site-lh-32);
     --site-tl2-body-fs: var(--site-fs-16);
-    --site-tl2-body-lh: var(--site-lh-26);
     --site-tl2-row-gap: var(--sp-16);
-    --site-tl2-train-w: var(--sp-5);
-    --site-tl2-train-h: var(--sp-6);
+    --site-tl2-train-w: var(--sp-8);
+    --site-tl2-train-h: var(--sp-8);
     padding-block: var(--sp-16) var(--sp-18);
   }
 
@@ -803,68 +525,51 @@
     line-height: var(--site-lh-37);
   }
 
-  .workflow__title-strong,
-  .workflow__title-dim {
-    display: inline;
-  }
-
-  .workflow__intro {
-    width: auto;
-    max-width: none;
-    font-size: var(--site-fs-16);
-    line-height: var(--site-lh-26);
-  }
-
   .workflow__track {
     margin-top: var(--sp-12);
+    padding-block: var(--sp-6) var(--sp-10);
   }
 
   .workflow__step {
-    grid-template-columns: var(--site-tl2-rail-col) minmax(0, 1fr);
-    column-gap: var(--sp-5);
+    grid-template-columns: var(--site-tl2-road-col-sm) minmax(0, 1fr);
+    column-gap: var(--sp-4);
+    align-items: start;
   }
 
-  .workflow__station {
+  .workflow__road-col {
+    grid-column: 1;
     grid-row: 1 / span 2;
+    justify-items: center;
+    padding-top: var(--sp-3);
   }
 
-  .workflow__station-dot {
-    top: calc(var(--site-tl2-pad-top) + var(--site-tl2-node) / 2);
+  .workflow__step--1 .workflow__station,
+  .workflow__step--3 .workflow__station {
+    justify-self: center;
+    margin-inline-start: var(--sp-2);
   }
 
-  .workflow__copy {
+  .workflow__step--2 .workflow__station {
+    justify-self: center;
+    margin-inline-end: var(--sp-2);
+  }
+
+  .workflow__step--1 .workflow__copy,
+  .workflow__step--2 .workflow__copy,
+  .workflow__step--3 .workflow__copy {
     grid-column: 2;
     grid-row: 1;
+    justify-self: start;
+    max-width: none;
   }
 
-  .workflow__visual {
+  .workflow__step--1 .workflow__visual,
+  .workflow__step--2 .workflow__visual,
+  .workflow__step--3 .workflow__visual {
     grid-column: 2;
     grid-row: 2;
-    padding-top: var(--sp-6);
-  }
-
-  .workflow__panel-bar {
-    flex-wrap: wrap;
-    row-gap: var(--sp-1);
-    padding: var(--sp-2-5) var(--sp-3-5);
-  }
-
-  .workflow__panel-body {
-    min-height: 0;
-    padding: var(--sp-3-5);
-  }
-
-  .workflow__sketch {
-    max-width: var(--site-tl2-sketch-w);
-  }
-
-  .workflow__link {
-    flex-basis: var(--sp-16);
-  }
-
-  .workflow__cursor {
-    right: var(--sp-6);
-    bottom: var(--sp-3);
+    justify-content: flex-start;
+    padding-top: var(--sp-5);
   }
 }
 
@@ -873,56 +578,24 @@
     --site-tl2-title-fs: var(--site-fs-26);
     --site-tl2-title-lh: var(--site-lh-29);
     --site-tl2-body-fs: var(--site-fs-15);
-    --site-tl2-body-lh: var(--site-lh-24);
+    --site-tl2-road-col-sm: var(--sp-12);
   }
 
   .workflow__num {
     font-weight: 300;
   }
 
-  .workflow__panel-body {
-    padding: var(--sp-2);
-  }
-
-  .workflow__panel-body--copilot {
-    gap: var(--sp-3);
-  }
-
-  .workflow__block {
-    min-height: var(--sp-14);
-    padding: var(--sp-1-5) var(--sp-1);
-  }
-
-  .workflow__block-name {
-    font-size: var(--site-fs-12);
-    line-height: var(--site-lh-16);
-  }
-
-  .workflow__link {
-    flex-basis: var(--sp-5);
-  }
-
-  .workflow__link-dot {
-    width: var(--sp-1);
-    height: var(--sp-1);
-  }
-
-  .workflow__link-label {
-    display: none;
-  }
-
-  .workflow__suggest {
-    padding: var(--sp-2-5) var(--sp-3);
-  }
-
-  .workflow__suggest-body {
-    font-size: var(--site-fs-13);
-    line-height: var(--site-lh-20);
+  .workflow__body {
+    line-height: var(--site-lh-24);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .workflow__station-ring {
-    box-shadow: none;
+  .workflow__road-milestone {
+    opacity: 1;
+  }
+
+  .workflow__road-milestone-dot {
+    transform: scale(1);
   }
 }

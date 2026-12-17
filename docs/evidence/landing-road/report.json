@@ -1,0 +1,98 @@
+{
+  "checks": [
+    {
+      "name": "statement-pin-1280",
+      "pinEarly": {
+        "sp": "0.0658",
+        "pinTop": 0
+      },
+      "pinMid": {
+        "sp": "0.4502",
+        "pinTop": 0,
+        "firstCharOp": "1",
+        "lastCharOp": "0"
+      },
+      "pinEnd": {
+        "sp": "0.9597",
+        "pinTop": 0,
+        "lastCharOp": "1",
+        "subOp": "1"
+      }
+    },
+    {
+      "name": "workflow-and-footer-1280",
+      "wfBox": {
+        "wfTop": 3451,
+        "trackTop": 3711,
+        "trackH": 1400,
+        "roadCount": 24
+      },
+      "footInfo": {
+        "footerH": 570,
+        "vh": 900,
+        "hasUnderlayClass": true,
+        "maxScroll": 7537
+      },
+      "footMidP": "0.5789",
+      "footFullP": {
+        "p": "0.9895",
+        "isLit": true,
+        "taglineOp": "1"
+      },
+      "errors": []
+    },
+    {
+      "name": "reduced-motion",
+      "rmState": {
+        "hasMotion": false,
+        "stmtHeight": 640,
+        "stmtSubOp": "1",
+        "footerOp": "1"
+      }
+    }
+  ],
+  "axe": [
+    {
+      "width": 375,
+      "overflow": {
+        "scrollWidth": 375,
+        "innerWidth": 375
+      },
+      "violations": []
+    },
+    {
+      "width": 768,
+      "overflow": {
+        "scrollWidth": 768,
+        "innerWidth": 768
+      },
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": [
+            ".live__note",
+            ".live__btn--ghost",
+            ".live__btn--ink"
+          ]
+        }
+      ]
+    },
+    {
+      "width": 1280,
+      "overflow": {
+        "scrollWidth": 1280,
+        "innerWidth": 1280
+      },
+      "violations": []
+    },
+    {
+      "width": 1920,
+      "overflow": {
+        "scrollWidth": 1920,
+        "innerWidth": 1920
+      },
+      "violations": []
+    }
+  ]
+}

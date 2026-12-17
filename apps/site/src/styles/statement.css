@@ -1,10 +1,30 @@
-/* Statement: one centred thought between the live canvas and workflow. Each
-   phrase rises from low opacity on its own slice of the section's scroll. */
+/* Statement: pinned scroll-scrub section between the live canvas and workflow.
+   The viewport stays pinned while the sentence renders letter by letter on
+   scroll, then releases smoothly to the next section once complete. */
 
 .statement {
+  position: relative;
   background: var(--site-paper);
-  padding-block: var(--site-statement-pad-top) var(--site-statement-pad-bottom);
   text-align: center;
+  scroll-margin-top: 0;
+}
+
+.statement__pin {
+  padding-block: var(--site-statement-pad-top) var(--site-statement-pad-bottom);
+}
+
+.has-motion .statement {
+  height: var(--site-statement-scroll-h);
+}
+
+.has-motion .statement__pin {
+  position: sticky;
+  top: 0;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-block: var(--sp-24) var(--sp-16);
 }
 
 .statement__eyebrow {
@@ -33,28 +53,50 @@
   color: var(--site-ink-2);
 }
 
-.has-motion .statement__eyebrow,
+.has-motion .statement__eyebrow {
+  --p: clamp(0, calc((var(--enter, 0) - 0.15) / 0.65), 1);
+  opacity: var(--p);
+  transform: translateY(calc((1 - var(--p)) * var(--sp-5)));
+  filter: blur(calc((1 - var(--p)) * var(--site-reveal-blur)));
+  will-change: transform, opacity, filter;
+}
+
 .has-motion .statement__sub {
   --p: clamp(
     0,
     calc((var(--sp, 0) - var(--a, 0)) / (var(--b, 1) - var(--a, 0))),
     1
   );
+  --a: 0.78;
+  --b: 0.94;
   opacity: var(--p);
-  transform: translateY(calc((1 - var(--p)) * var(--sp-6)));
+  transform: translateY(calc((1 - var(--p)) * var(--sp-5)));
   filter: blur(calc((1 - var(--p)) * var(--site-reveal-blur)));
-  will-change: transform, opacity;
+  will-change: transform, opacity, filter;
 }
 
-/* Per-letter blur reveal for statement lines. */
+/* Per-letter blur reveal across the pinned sentence. */
+.lr-word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
 .lr-char {
   display: inline-block;
   opacity: 1;
 }
 
-.has-motion .statement__line .lr-char,
+.has-motion .statement__line .lr-char {
+  --char-start: calc(0.02 + (var(--i, 0) / max(var(--n, 1) - 1, 1)) * 0.70);
+  --char-p: clamp(0, calc((var(--sp, 0) - var(--char-start)) / 0.10), 1);
+  opacity: var(--char-p);
+  filter: blur(calc((1 - var(--char-p)) * var(--site-reveal-blur)));
+  transform: translateY(calc((1 - var(--char-p)) * var(--sp-2-5)));
+  will-change: opacity, filter, transform;
+}
+
 .has-motion .closing__line .lr-char {
-  --char-start: calc(var(--i, 0) / var(--n, 1) * 0.7);
+  --char-start: calc(var(--i, 0) / max(var(--n, 1) - 1, 1) * 0.62);
   --char-p: clamp(0, calc((var(--sp, 0) - var(--char-start)) / 0.18), 1);
   opacity: var(--char-p);
   filter: blur(calc((1 - var(--char-p)) * var(--site-reveal-blur)));
@@ -62,19 +104,17 @@
   will-change: opacity, filter, transform;
 }
 
-.has-motion .statement__eyebrow {
-  --a: 0;
-  --b: 0.24;
-}
-
-.has-motion .statement__sub {
-  --a: 0.58;
-  --b: 0.92;
-}
-
 @media (max-width: 63.99rem) {
-  .statement {
-    padding-block: 0;
+  .has-motion .statement {
+    height: var(--site-statement-scroll-h-sm);
+  }
+
+  .statement__pin {
+    padding-block: var(--sp-8);
+  }
+
+  .has-motion .statement__pin {
+    padding-block: var(--sp-16) var(--sp-12);
   }
 
   .statement__eyebrow,

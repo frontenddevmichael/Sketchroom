@@ -203,6 +203,8 @@
   --site-statement-pad-top: 170px;
   --site-statement-pad-bottom: 219px;
   --site-statement-title-gap: 25px;
+  --site-statement-scroll-h: 235svh;
+  --site-statement-scroll-h-sm: 190svh;
   --site-workflow-pad-top: 90px;
   --site-workflow-pad-bottom: 74px;
   --site-workflow-card-h: 270px;
@@ -338,24 +340,28 @@
   --site-scrub-lift: 24px;
   --site-closing-tilt: -14deg;
 
-  /* Workflow v2 — the train line and its stations. */
+  /* Workflow v2 — the hand-drawn road and its stops. */
   --site-tl2-rail-col: 76px;
+  --site-tl2-road-col: 184px;
+  --site-tl2-road-col-sm: 64px;
   --site-tl2-rail-line: 2px;
   --site-tl2-rail-dash: 3px;
   --site-tl2-rail-gap: 7px;
   --site-tl2-node: 28px;
   --site-tl2-node-dot: 10px;
-  --site-tl2-train-w: 44px;
-  --site-tl2-train-h: 44px;
+  --site-tl2-train-w: 46px;
+  --site-tl2-train-h: 46px;
+  --site-tl2-trail-blur: 1.5px;
   --site-tl2-wave-amp: 72px;
   --site-tl2-pad-top: 10px;
-  --site-tl2-row-gap: 104px;
+  --site-tl2-row-gap: 116px;
   --site-tl2-content-gap: 56px;
   --site-tl2-copy-w: 380px;
   --site-tl2-visual-w: 560px;
   --site-tl2-link-dot: 7px;
   --site-tl2-link-w: 88px;
   --site-tl2-sketch-stroke: 1.6px;
+  --site-tl2-sketch-dash: 5px 6px;
   --site-tl2-panel-dot-gap: 18px;
   --site-tl2-panel-h: 236px;
   --site-tl2-panel-pad: 20px;
@@ -367,15 +373,23 @@
   --site-tl2-body-fs: 17px;
   --site-tl2-body-lh: 28px;
   --site-tl2-sketch-w: 470px;
-  --site-tl2-sketch-h: 190px;
+  --site-tl2-sketch-h: 210px;
   --site-tl2-block-w: 138px;
   --site-tl2-block-h: 62px;
   --site-tl2-suggest-w: 330px;
-  --site-tl2-col-w: 1120px;
+  --site-tl2-col-w: 1200px;
 
   /* Footer — Kinetic-style underlay: links, inquiries, email, legal, band. */
   --site-foot-top: 36px;
   --site-foot-gap: 56px;
+  --site-foot-art-w: 640px;
+  --site-foot-art-max-h: 175px;
+  --site-foot-logo-w: 140px;
+  --site-foot-select-mark: 5px;
+  --site-foot-ink-2: #A6A6A6;
+  --site-foot-line: #333333;
+  --site-foot-window-off: #555555;
+  --site-foot-underlay-shadow: 0 24px 60px rgb(0 0 0 / .14);
   --site-foot-col-title-fs: 11px;
   --site-foot-col-title-track: .08em;
   --site-foot-link-fs: 14px;

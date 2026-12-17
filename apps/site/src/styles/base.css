@@ -115,6 +115,10 @@ body.site main {
   background: var(--site-paper);
 }
 
+body.site--footer-reveal main {
+  box-shadow: var(--site-foot-underlay-shadow);
+}
+
 body.site--footer-reveal .site-footer {
   position: sticky;
   bottom: 0;

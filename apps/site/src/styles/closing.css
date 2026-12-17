@@ -5,11 +5,7 @@
   position: relative;
   overflow: hidden;
   background-color: var(--site-paper);
-  background-image: radial-gradient(
-    circle,
-    var(--site-dot) var(--site-dot-r),
-    transparent var(--site-dot-r)
-  );
+ 
   background-size: var(--site-dot-gap) var(--site-dot-gap);
   background-position: var(--site-dot-offset) var(--site-dot-offset);
 }
