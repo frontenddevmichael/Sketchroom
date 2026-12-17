@@ -1,0 +1,36 @@
+---
+import { APP } from "../config";
+---
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="hero__inner">
+    <div class="hero__copy">
+      <h1 class="hero__title" id="hero-title">Draw the plan<br />before you build it.</h1>
+      <p class="hero__lede">
+        <span class="hero__lede-long">
+          A live canvas where developers and designers sketch the system together, with an AI
+          copilot.
+        </span>
+        <span class="hero__lede-short">
+          A live canvas for developers and designers, with an AI copilot.
+        </span>
+      </p>
+      <div class="hero__actions">
+        <a class="hero__cta" href={APP.signUp}>Start sketching</a>
+        <a class="hero__see" href="/#canvas">See it live</a>
+      </div>
+      <p class="hero__note">Free to start.</p>
+    </div>
+
+    <div class="hero__art hero__art--desktop" aria-hidden="true">
+      <img class="iso iso--1" src="/art/iso-1.svg" width="210" height="242" alt="" />
+      <img class="iso iso--2" src="/art/iso-2.svg" width="210" height="242" alt="" />
+      <img class="iso iso--3" src="/art/iso-3.svg" width="210" height="242" alt="" />
+      <img class="iso iso--4" src="/art/iso-4.svg" width="210" height="242" alt="" />
+      <img class="iso iso--5" src="/art/iso-5.svg" width="210" height="242" alt="" />
+    </div>
+    <div class="hero__art hero__art--mobile" aria-hidden="true">
+      <img src="/art/mobile-hero.svg" width="163" height="186" alt="" />
+    </div>
+  </div>
+</section>

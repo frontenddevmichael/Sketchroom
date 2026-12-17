@@ -1,0 +1,92 @@
+---
+const cards = [
+  {
+    id: "blocks",
+    tone: "dark",
+    side: "left",
+    art: "/art/feat-blocks.svg",
+    tile: "/art/mobile-card-mark-light.svg",
+    nameLong: "Draw architecture as blocks, not doodles.",
+    nameShort: "Blocks, not doodles.",
+    copyLong:
+      "Every box has a type, so a service, a screen and a requirement never blur together.",
+    copyShort: "Every box has a type.",
+    chips: ["Service", "Screen", "Requirement"],
+  },
+  {
+    id: "copilot",
+    tone: "band",
+    side: "right",
+    art: "/art/feat-copilot.svg",
+    tile: "/art/mobile-card-mark-ink.svg",
+    nameLong: "A copilot that draws in dashed lines.",
+    nameShort: "Dashed until you say yes.",
+    copyLong:
+      "It points out the missing cache or error path. Nothing changes until you accept it.",
+    copyShort: "The copilot never overwrites your work.",
+    chips: ["Suggest", "Accept", "Dismiss"],
+  },
+  {
+    id: "version-history",
+    tone: "white",
+    side: "left",
+    art: "/art/feat-versions.svg",
+    tile: "/art/mobile-card-mark-ink.svg",
+    nameLong: "Go back to any version.",
+    nameShort: "Go back to any version.",
+    copyLong:
+      "Snapshots keep earlier ideas close, so trying a bold change costs nothing.",
+    copyShort: "Try the bold change.",
+    chips: ["History", "Restore", "Share"],
+  },
+];
+---
+
+<section class="features" id="features" aria-labelledby="features-title">
+  <div class="wrap">
+    <h2 class="features__title" id="features-title">
+      Built for planning,<br />not slide decks.
+    </h2>
+  </div>
+
+  <div class="wrap-wide features__list">
+    {
+      cards.map((card) => (
+        <article
+          class:list={[
+            "features__card",
+            `features__card--${card.tone}`,
+            `features__card--${card.side}`,
+          ]}
+          id={card.id}
+        >
+          <img
+            class="features__art"
+            src={card.art}
+            width="340"
+            height="270"
+            alt=""
+          />
+          <span class="features__tile" aria-hidden="true">
+            <img src={card.tile} width="42" height="48" alt="" />
+          </span>
+          <div class="features__text">
+            <h3 class="features__name">
+              <span class="features__name-long">{card.nameLong}</span>
+              <span class="features__name-short">{card.nameShort}</span>
+            </h3>
+            <p class="features__copy">
+              <span class="features__copy-long">{card.copyLong}</span>
+              <span class="features__copy-short">{card.copyShort}</span>
+            </p>
+            <ul class="features__chips">
+              {card.chips.map((chip) => (
+                <li class="features__chip">{chip}</li>
+              ))}
+            </ul>
+          </div>
+        </article>
+      ))
+    }
+  </div>
+</section>

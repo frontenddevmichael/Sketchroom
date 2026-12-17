@@ -1,0 +1,110 @@
+/* Landing base — light only: the Figma source has one warm-paper palette.
+   All values come from the .site tokens in packages/tokens/tokens.css. */
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: var(--sp-24);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .site *,
+  .site *::before,
+  .site *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+body.site {
+  background: var(--site-paper);
+  color: var(--site-ink);
+  font-family: var(--site-font);
+  font-size: var(--site-fs-16);
+  font-weight: 400;
+  line-height: var(--site-lh-24);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+}
+
+.site :where(img, svg) {
+  display: block;
+  max-width: 100%;
+}
+
+.site :where(a) {
+  color: inherit;
+  text-decoration: none;
+}
+
+.site :where(h1, h2, h3, p, ul, ol, figure) {
+  margin: 0;
+}
+
+.site :where(ul, ol) {
+  padding: 0;
+  list-style: none;
+}
+
+.site :where(button) {
+  font: inherit;
+  color: inherit;
+}
+
+.site :focus-visible {
+  outline: var(--site-ring) solid currentColor;
+  outline-offset: var(--sp-1);
+}
+
+.wrap {
+  width: min(100% - 2 * var(--site-gutter), var(--site-col));
+  margin-inline: auto;
+}
+
+.wrap-wide {
+  width: min(100% - 2 * var(--site-gutter), var(--site-col-wide));
+  margin-inline: auto;
+}
+
+.skip-link {
+  position: absolute;
+  inset-block-start: var(--sp-2);
+  inset-inline-start: var(--sp-2);
+  z-index: calc(var(--z-panel) + 1);
+  padding: var(--sp-2) var(--sp-4);
+  border-radius: var(--site-r-8);
+  background: var(--site-ink);
+  color: var(--site-on-dark);
+  font-size: var(--site-fs-14);
+  font-weight: 500;
+  line-height: var(--site-lh-18);
+  translate: 0 -200%;
+}
+
+.skip-link:focus-visible {
+  translate: 0 0;
+}
+
+/* Phone and tablet rhythm: the Figma mobile frame stacks every section with a
+   64px gap and lets each component size itself. Desktop uses the fixed frame
+   heights instead (set per component). */
+@media (max-width: 63.99rem) {
+  body.site main {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-16);
+    padding-top: var(--sp-16);
+  }
+}
+
+@media (min-width: 48rem) and (max-width: 63.99rem) {
+  body.site main {
+    gap: var(--sp-24);
+    padding-top: var(--sp-18);
+  }
+}

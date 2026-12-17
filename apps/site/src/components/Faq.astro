@@ -1,0 +1,57 @@
+---
+type Faq = { q: string; qShort?: string; a: string };
+
+const faqs: Faq[] = [
+  {
+    q: "What is Sketchroom?",
+    a: "Sketchroom is a real-time planning canvas for developers and designers. Teams sketch architecture, wireframes and feature plans as typed blocks joined by typed connectors, and the committed canvas compiles into a Markdown spec that coding agents can build from.",
+  },
+  {
+    q: "Is it free to start?",
+    a: "Yes. You can open a room and sketch without paying: the canvas works fully without AI, and typed blocks, connectors, notes and spec export cost nothing. The copilot is the only feature that uses credits. A monthly grant tops your balance back up to the free floor, and extra credits are bought in packs through Paystack.",
+  },
+  {
+    q: "How does the copilot work?",
+    a: "You ask in plain language and the copilot proposes changes as dashed items: blocks, notes and connectors it thinks are missing. Nothing it suggests becomes real until a person accepts it. Dismissed proposals stay out of the canvas and out of the spec, and every other part of the canvas keeps working when the copilot is off or out of credits.",
+  },
+  {
+    q: "Can my team edit at the same time?",
+    qShort: "Can my team edit together?",
+    a: "Yes. Rooms are live: everyone in a room sees edits and other people's cursors as they happen. Invite teammates as owners, editors or viewers, and change or remove their access at any time.",
+  },
+  {
+    q: "Can I export my work?",
+    a: "Yes. The committed canvas compiles deterministically, with no AI involved, into an agent-ready Markdown pack: an instruction file, per-component files and a task list, plus a PNG or SVG of the canvas. Export works with zero credits.",
+  },
+];
+---
+
+<section class="faq" id="questions" aria-labelledby="faq-title">
+  <div class="wrap faq__grid">
+    <h2 class="faq__title" id="faq-title">Questions</h2>
+    <div class="faq__list">
+      {
+        faqs.map((item) => (
+          <details class="faq__item">
+            <summary class="faq__q">
+              <span class="faq__q-text">
+                {item.qShort ? (
+                  <>
+                    <span class="faq__q-long">{item.q}</span>
+                    <span class="faq__q-short">{item.qShort}</span>
+                  </>
+                ) : (
+                  item.q
+                )}
+              </span>
+              <span class="faq__icon" aria-hidden="true">
+                +
+              </span>
+            </summary>
+            <p class="faq__a">{item.a}</p>
+          </details>
+        ))
+      }
+    </div>
+  </div>
+</section>

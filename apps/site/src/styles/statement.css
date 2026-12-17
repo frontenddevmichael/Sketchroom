@@ -1,0 +1,61 @@
+/* Statement: the one centred paragraph between the live canvas and workflow. */
+
+.statement {
+  background: var(--site-paper);
+  padding-block: var(--site-statement-pad-top) var(--site-statement-pad-bottom);
+  text-align: center;
+}
+
+.statement__eyebrow {
+  font-size: var(--site-fs-16);
+  line-height: var(--site-lh-25);
+  color: var(--site-ink-2);
+}
+
+.statement__title {
+  margin-top: var(--site-statement-title-gap);
+  font-size: var(--site-fs-64);
+  font-weight: 400;
+  line-height: var(--site-lh-69);
+  letter-spacing: var(--site-track-h);
+  color: var(--site-ink);
+}
+
+.statement__sub {
+  margin-top: var(--sp-8);
+  font-size: var(--site-fs-20);
+  line-height: var(--site-lh-31);
+  color: var(--site-ink-2);
+}
+
+@media (max-width: 63.99rem) {
+  .statement {
+    padding-block: 0;
+  }
+
+  .statement__eyebrow,
+  .statement__break {
+    display: none;
+  }
+
+  .statement__title {
+    margin-top: 0;
+    font-size: var(--site-fs-34);
+    font-weight: 500;
+    line-height: var(--site-lh-37);
+    letter-spacing: 0;
+  }
+
+  .statement__sub {
+    margin-top: var(--sp-4);
+    font-size: var(--site-fs-17);
+    line-height: var(--site-lh-26);
+  }
+}
+
+@media (min-width: 48rem) and (max-width: 63.99rem) {
+  .statement__title {
+    font-size: var(--site-fs-44);
+    line-height: var(--site-lh-48);
+  }
+}

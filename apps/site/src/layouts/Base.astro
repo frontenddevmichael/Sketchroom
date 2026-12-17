@@ -1,0 +1,47 @@
+---
+import "@sketchroom/tokens/tokens.css";
+import "@sketchroom/tokens/base.css";
+import "../styles/site.css";
+import Footer from "../components/Footer.astro";
+import Nav from "../components/Nav.astro";
+
+type Props = {
+  title?: string;
+  description?: string;
+};
+
+const {
+  title = "Sketchroom — Draw the plan before you build it",
+  description = "A live canvas where developers and designers sketch the system together, with an AI copilot. The AI suggests in dashed lines; you decide what becomes real.",
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="theme-color" content="#FAF9F6" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body class="site">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <Nav />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+    <script>
+      import { init } from "../scripts/site";
+      init();
+    </script>
+  </body>
+</html>

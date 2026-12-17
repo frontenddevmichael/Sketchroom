@@ -1,6 +1,7 @@
 @import "@fontsource-variable/geist/index.css";
 @import "@fontsource-variable/geist-mono/index.css";
 @import "@fontsource-variable/inter/index.css";
+@import "@fontsource-variable/work-sans/index.css";
 
 /* Sketchroom tokens v2. Sole source of colour, size and type values.
    Any hex, px or font literal outside this file is a lint failure (scripts/check-tokens.mjs). */
@@ -32,12 +33,13 @@
   --font-auth: "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif; /* account sheet, per owner ref */
   --fw-display: 400;  --fw-ui: 500;  --fw-bold: 600;
   --fs-hero: clamp(3rem, 7.5vw, 6rem);      /* marketing, weight 400, tracking -0.04em */
+  --fs-mega: clamp(4rem, 13vw, 11rem);      /* landing state words: PROPOSE / COMMIT */
   --fs-h2: clamp(2rem, 4.2vw, 3.5rem);
   --fs-auth: clamp(1.25rem, 1.8vw, 1.55rem); /* account sheet heading */
   --fs-h3: 1.5rem; --fs-lead: 1.125rem; --fs-body: .9375rem; --fs-sm: .8125rem; --fs-tag: .6875rem;
   --track-hero: -0.04em; --track-h: -0.025em; --track-eyebrow: .12em; /* eyebrow: mono, uppercase, 11px */
 
-  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-6: 24px; --sp-8: 32px; --sp-12: 48px; --sp-16: 64px; --sp-24: 96px; --sp-32: 128px;
+  --sp-1: 4px; --sp-1-5: 6px; --sp-2: 8px; --sp-2-5: 10px; --sp-3: 12px; --sp-3-5: 14px; --sp-4: 16px; --sp-4-5: 18px; --sp-5: 20px; --sp-5-5: 22px; --sp-6: 24px; --sp-7: 28px; --sp-8: 32px; --sp-9: 36px; --sp-10: 40px; --sp-11: 44px; --sp-12: 48px; --sp-14: 56px; --sp-16: 64px; --sp-18: 72px; --sp-20: 80px; --sp-24: 96px; --sp-28: 112px; --sp-30: 120px; --sp-32: 128px;
   --r-1: 6px; --r-2: 8px; --r-3: 12px; --r-card: 20px; --r-bento: 28px; --r-pill: 999px;
   --stroke: 1.25px; --stroke-ghost: 1px; --stroke-bold: 2.5px; --dash: 3 4;
   --col: 1200px; --gutter: clamp(16px, 4vw, 48px);
@@ -116,6 +118,173 @@
   --paper-glare: rgb(255 255 255 / .05);
   --plate-lift: drop-shadow(0 2px 5px rgb(0 0 0 / .35));
 }
+/* Landing — Figma "Sketchroom Landing" (Landing / Desktop v2 + Landing / Mobile).
+   Scoped to `.site` so the product keeps its own sheet. Source of truth:
+   design/figma/README.md (extracted via the Figma REST API). */
+.site {
+  --site-paper: #FAF9F6;
+  --site-surface: #FFFFFF;
+  --site-ink: #111111;
+  --site-ink-2: #5F5F5C;        /* muted body and eyebrows (AA on paper) */
+  --site-ink-2-strong: #454542; /* hero lede */
+  --site-ink-3: #8A8985;        /* decorative marks only, never text */
+  --site-line: #E4E2DC;
+  --site-band: #EFEDE7;
+  --site-dot: #D5D3CC;
+  --site-tile: #EDEDE8;
+  --site-on-dark: #FAF9F6;
+  --site-on-dark-2: #B9B8B2;
+  --site-on-dark-3: #A3A29E;
+  --site-dark-2: #222222;
+  --site-cube-2: #E4E2DC;
+  --site-cube-3: #C9C7C0;
+  --site-focus: #111111;
+
+  --site-font: "Work Sans Variable", "Work Sans", ui-sans-serif, system-ui, sans-serif;
+  --site-font-mark: "Geist Variable", "Geist", ui-sans-serif, system-ui, sans-serif;
+
+  --site-fs-12: 12px; --site-fs-13: 13px; --site-fs-14: 14px; --site-fs-15: 15px;
+  --site-fs-16: 16px; --site-fs-17: 17px; --site-fs-18: 18px; --site-fs-19: 19px;
+  --site-fs-20: 20px; --site-fs-24: 24px; --site-fs-26: 26px; --site-fs-28: 28px;
+  --site-fs-32: 32px; --site-fs-34: 34px; --site-fs-38: 38px; --site-fs-40: 40px;
+  --site-fs-44: 44px; --site-fs-48: 48px; --site-fs-52: 52px; --site-fs-56: 56px;
+  --site-fs-64: 64px; --site-fs-72: 72px; --site-fs-104: 104px;
+
+  --site-lh-16: 16px; --site-lh-18: 18px; --site-lh-19: 19px; --site-lh-20: 20px;
+  --site-lh-21: 21px; --site-lh-22: 22px; --site-lh-23: 23px; --site-lh-24: 24px;
+  --site-lh-25: 25px; --site-lh-26: 26px; --site-lh-27: 27px; --site-lh-28: 28px;
+  --site-lh-29: 29px; --site-lh-30: 30px; --site-lh-31: 31px; --site-lh-37: 37px;
+  --site-lh-41: 41px; --site-lh-43: 43px; --site-lh-48: 48px; --site-lh-52: 52px;
+  --site-lh-56: 56px; --site-lh-60: 60px; --site-lh-62: 62px; --site-lh-69: 69px;
+  --site-lh-78: 78px; --site-lh-114: 114px;
+  --site-track-hero: -0.02em; --site-track-h: -0.025em; --site-track-mark: -0.05em;
+
+  --site-r-6: 6px; --site-r-8: 8px; --site-r-10: 10px; --site-r-12: 12px;
+  --site-r-14: 14px; --site-r-16: 16px; --site-r-20: 20px; --site-r-24: 24px;
+  --site-r-28: 28px; --site-r-32: 32px; --site-r-pill: 999px;
+
+  --site-shadow: 0 10px 30px rgb(0 0 0 / .09);
+  --site-shadow-sm: 0 8px 24px rgb(0 0 0 / .09);
+  --site-ring: 2px;
+  --site-stroke: 1.5px;
+  --site-col: 1200px;
+  --site-col-wide: 1320px;
+  --site-gutter: var(--sp-5);
+  --site-nav-h: 96px;
+  --site-nav-dock-w: 720px;
+
+  /* Figma layout facts (Desktop v2 frame, 1440) that are not on the spacing scale. */
+  --site-nav-cta-w: 164px;
+  --site-nav-cta-h: 40px;
+  --site-jump-w: 600px;
+  --site-jump-card-h: 166px;
+  --site-jump-mark: 56px;
+  --site-thumb-cta-w: 95px;
+  --site-hero-h: 600px;
+  --site-hero-pad-top: 150px;
+  --site-hero-pad-left: 120px;
+  --site-hero-title-w: 643px;
+  --site-hero-lede-w: 480px;
+  --site-hero-art-x: 796px;
+  --site-hero-art-y: 90px;
+  --site-hero-art-w: 522px;
+  --site-hero-art-h: 362px;
+  --site-live-h: 760px;
+  --site-live-card-h: 700px;
+  --site-live-head-h: 56px;
+  --site-live-body-h: 564px;
+  --site-live-foot-h: 80px;
+  --site-statement-pad-top: 170px;
+  --site-statement-pad-bottom: 219px;
+  --site-statement-title-gap: 25px;
+  --site-workflow-pad-top: 90px;
+  --site-workflow-pad-bottom: 74px;
+  --site-workflow-card-h: 270px;
+  --site-workflow-card-pad-top: 30px;
+  --site-workflow-card-pad-b: 60px;
+  --site-workflow-name-gap: 42px;
+  --site-workflow-copy-gap: 11px;
+  --site-workflow-copy-w: 320px;
+  --site-workflow-lede-w: 440px;
+  --site-features-pad-top: 100px;
+  --site-features-pad-bottom: 80px;
+  --site-card-w: 900px;
+  --site-card-h: 360px;
+  --site-card-art-w: 340px;
+  --site-card-art-h: 270px;
+  --site-faq-pad-top: 60px;
+  --site-faq-pad-bottom: 106px;
+  --site-closing-h: 560px;
+  --site-closing-pad-top: 150px;
+  --site-footer-pad-top: 70px;
+  --site-footer-pad-bottom: 39px;
+  --site-wordmark-w: 1292px;
+  --site-wordmark-h: 251px;
+  --site-wordmark-mt: 374px;
+  --site-doc-w: 720px;
+  --site-hair: 1px;
+  --site-dot-r: 1px;
+  --site-dot-gap: 32px;
+  --site-dot-offset: 13px;
+  --site-btn-h: 52px;
+  --site-btn-sm-h: 36px;
+  --site-hero-mid-h: 560px;
+  --site-hero-mid-copy-w: 544px;
+  --site-hero-art-sm: 430px;
+  --site-hero-tablet-art-w: 240px;
+  --site-hero-tablet-art-h: 280px;
+  --site-hero-tablet-img-w: 203px;
+  --site-hero-mobile-art-h: 280px;
+  --site-hero-mobile-img-w: 163px;
+  --site-hero-mobile-img-h: 186px;
+  --site-hero-mobile-img-shift: -26px;
+  --site-live-body-sm: 420px;
+  --site-live-collab-gap: 21px;
+  --site-card-title-w: 400px;
+  --site-card-body-w: 380px;
+  --site-card-pad-x: 56px;
+  --site-step-card-w: 250px;
+  --site-step-card-h: 160px;
+  --site-workflow-para-top: 14px;
+  --site-workflow-cards-top: 62px;
+  --site-faq-q-w: 800px;
+  --site-faq-icon-w: 15px;
+  --site-wordmark-mobile-w: 110px;
+  --site-wordmark-mobile-mark-w: 64px;
+  --site-wordmark-mobile-mark-h: 74px;
+  --site-wordmark-mobile-r-w: 41px;
+  --site-wordmark-mobile-om-w: 147px;
+  --site-track-h-sm: -0.02em;
+  --site-lh-15: 15px;
+  --site-card-pad-top: 72px;
+  --site-card-title-gap: 26px;
+  --site-card-chips-gap: 50px;
+  --site-card-art-top: 50px;
+  --site-card-art-right: 40px;
+  --site-card-text-left: 440px;
+  --site-faq-title-col: 400px;
+  --site-faq-row-h: 60px;
+  --site-faq-row-h-sm: 64px;
+  --site-faq-row-h-mobile: 66px;
+  --site-faq-answer-w: 704px;
+  --site-footer-link-gap: 11px;
+  --site-footer-links-top: 21px;
+  --site-footer-tagline-gap: 34px;
+  --site-card-gap: 30px;
+  --site-footer-mobile-pb: 110px;
+  --site-wordmark-inset: 10px;
+  --site-closing-cta-gap: 78px;
+  --site-pill-pad-y: 11px;
+  --site-pill-pad-x: 18px;
+  --site-footer-col-1: 125px;
+  --site-footer-col-2: 124px;
+  --site-frame-w: 1440px;
+  --site-hero-lede-gap: 34px;
+  --site-hero-actions-gap: 44px;
+  --site-hero-tablet-copy-w: 480px;
+}
+@media (min-width: 48rem) { .site { --site-gutter: var(--sp-12); } }
+
 @media (prefers-reduced-motion: reduce) { :root { --t-fast: 0ms; --t-panel: 0ms; --t-reveal: 0ms; } }
 /* In-app Motion preference (Settings → Appearance): same zeroing on demand. */
 :root[data-motion="reduced"] { --t-fast: 0ms; --t-panel: 0ms; --t-reveal: 0ms; --t-commit: 0ms; }

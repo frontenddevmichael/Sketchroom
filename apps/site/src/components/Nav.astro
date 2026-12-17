@@ -1,0 +1,65 @@
+---
+import { APP } from "../config";
+
+const links = [
+  { label: "Product", href: "/#features" },
+  { label: "Canvas", href: "/#canvas" },
+];
+
+const jumps = [
+  { label: "Sketch", sub: "Draw loose", href: "/#canvas" },
+  { label: "Structure", sub: "Typed blocks", href: "/#how" },
+  { label: "Copilot", sub: "Dashed ideas", href: "/#copilot" },
+];
+---
+
+<header class="site-nav">
+  <div class="site-nav__mobile">
+    <a class="site-nav__mobile-logo" href="/" aria-label="Sketchroom home">
+      <img src="/art/mobile-logo.svg" width="26" height="30" alt="" />
+    </a>
+    <a class="site-nav__mobile-login" href={APP.signIn}>Log in</a>
+  </div>
+
+  <div class="site-nav__dock">
+    <div class="site-nav__island">
+      <a class="site-nav__mark" href="/" aria-label="Sketchroom home">
+        <img src="/art/nav-mark.svg" width="36" height="36" alt="" />
+      </a>
+      <nav class="site-nav__links" aria-label="Primary">
+        {links.map((link) => <a href={link.href}>{link.label}</a>)}
+      </nav>
+      <a class="site-nav__login" href={APP.signIn}>Log in</a>
+      <a class="site-nav__cta" href={APP.signUp}>Start sketching</a>
+    </div>
+
+    <nav class="site-nav__open" aria-label="Jump to">
+      <div class="site-nav__open-head">
+        <img src="/art/nav-mark.svg" width="36" height="36" alt="" />
+        <span class="site-nav__open-label">Jump to</span>
+      </div>
+      <div class="site-nav__cards">
+        {
+          jumps.map((jump) => (
+            <a class="site-nav__card" href={jump.href}>
+              <span class="site-nav__card-mark">
+                <img src="/art/nav-mark.svg" width="56" height="56" alt="" />
+              </span>
+              <span class="site-nav__card-title">{jump.label}</span>
+              <span class="site-nav__card-sub">{jump.sub}</span>
+            </a>
+          ))
+        }
+      </div>
+    </nav>
+  </div>
+</header>
+
+<nav class="thumb" aria-label="Quick links">
+  <a class="thumb__mark" href="/" aria-label="Sketchroom home">
+    <img src="/art/nav-mark.svg" width="36" height="36" alt="" />
+  </a>
+  <a class="thumb__link" href="/#features">Product</a>
+  <a class="thumb__link" href="/#canvas">Canvas</a>
+  <a class="thumb__cta" href={APP.signUp}>Sketch</a>
+</nav>

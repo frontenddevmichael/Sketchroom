@@ -1,0 +1,63 @@
+/* Closing CTA: the warm band before the footer. Desktop and tablet only; the
+   phone frame goes straight from FAQ to footer. */
+
+.closing {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: var(--site-closing-h);
+  padding: var(--site-closing-pad-top) var(--site-gutter) 0;
+  background: var(--site-band);
+  text-align: center;
+}
+
+.closing__title {
+  max-width: var(--site-col);
+  font-size: var(--site-fs-52);
+  font-weight: 400;
+  line-height: var(--site-lh-56);
+  letter-spacing: var(--site-track-h);
+  color: var(--site-ink);
+}
+
+.closing__cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: var(--site-closing-cta-gap);
+  padding: var(--site-pill-pad-y) var(--site-pill-pad-x);
+  border-radius: var(--site-r-pill);
+  background: var(--site-ink);
+  color: var(--site-surface);
+  font-size: var(--site-fs-14);
+  font-weight: 500;
+  line-height: var(--site-lh-16);
+  transition: opacity var(--t-fast) var(--ease-out);
+}
+
+.closing__cta:hover {
+  opacity: 0.86;
+}
+
+@media (max-width: 63.99rem) {
+  .closing {
+    height: auto;
+    padding-block: var(--sp-24);
+  }
+
+  .closing__title {
+    font-size: var(--site-fs-40);
+    line-height: var(--site-lh-43);
+    letter-spacing: var(--site-track-h-sm);
+  }
+
+  .closing__cta {
+    margin-top: var(--sp-10);
+  }
+}
+
+@media (max-width: 47.99rem) {
+  .closing {
+    display: none;
+  }
+}
