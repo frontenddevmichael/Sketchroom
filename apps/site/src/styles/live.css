@@ -5,6 +5,17 @@
   background: var(--site-paper);
 }
 
+/* Live canvas scroll event: the card rises and flattens in perspective as the
+   section enters the viewport. */
+.has-motion .live .live__card,
+.has-motion .live .live-mobile {
+  opacity: var(--sp, 0);
+  transform: perspective(var(--site-tilt-perspective)) rotateX(calc((1 - var(--sp, 0)) * 8deg))
+    translateY(calc((1 - var(--sp, 0)) * var(--sp-16)));
+  transform-origin: 50% 0%;
+  will-change: transform, opacity;
+}
+
 @media (min-width: 64rem) {
   .live {
     height: var(--site-live-h);
@@ -30,37 +41,9 @@
   }
 }
 
-.live__head {
-  display: flex;
-  align-items: center;
-  gap: var(--site-live-collab-gap);
-  height: var(--site-live-head-h);
-  padding-inline: var(--sp-6);
-}
-
-.live__room {
-  font-size: var(--site-fs-15);
-  font-weight: 500;
-  line-height: var(--site-lh-18);
-  color: var(--site-ink);
-}
-
-.live__collab {
-  font-size: var(--site-fs-14);
-  line-height: var(--site-lh-16);
-  color: var(--site-ink-2);
-}
-
-.live__tag {
-  margin-inline-start: auto;
-  font-size: var(--site-fs-14);
-  line-height: var(--site-lh-16);
-  color: var(--site-ink-2);
-}
-
 .live__body {
   position: relative;
-  height: var(--site-live-body-h);
+  height: calc(var(--site-live-body-h) + var(--site-live-head-h));
   border-block: var(--site-hair) solid var(--site-line);
   background-color: var(--site-surface);
   background-image: radial-gradient(
@@ -74,7 +57,7 @@
 
 @media (max-width: 63.99rem) {
   .live__body {
-    height: var(--site-live-body-sm);
+    height: calc(var(--site-live-body-sm) + var(--site-live-head-h));
   }
 }
 

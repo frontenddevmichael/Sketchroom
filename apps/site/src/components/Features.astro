@@ -42,7 +42,7 @@ const cards = [
 ];
 ---
 
-<section class="features" id="features" aria-labelledby="features-title">
+<section class="features" id="features" data-scrub aria-labelledby="features-title">
   <div class="wrap">
     <h2 class="features__title" id="features-title">
       Built for planning,<br />not slide decks.
@@ -59,6 +59,7 @@ const cards = [
             `features__card--${card.side}`,
           ]}
           id={card.id}
+          data-scrub-item
         >
           <img
             class="features__art"

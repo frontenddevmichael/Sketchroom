@@ -1,169 +1,876 @@
-/* Workflow: three steps from rough idea to decision. Desktop is a 3-up grid;
-   tablet and phone use the horizontally scrolling cards from Landing / Mobile. */
+/* Workflow v2: a rail down the left with three stations and a small train that
+   travels with the scroll. Each station wakes as the train reaches its ring:
+   copy rises and sharpens, and the product drawing assembles element by
+   element (sketch strokes draw, typed blocks pop in, connectors fill, the
+   proposed queue becomes solid when accepted). White ground. */
 
 .workflow {
   background: var(--site-paper);
-  padding-block: var(--site-workflow-pad-top) var(--site-workflow-pad-bottom);
+  padding-block: var(--sp-28) var(--sp-30);
 }
 
-.workflow__head {
+.workflow__inner {
+  width: min(100% - 2 * var(--site-gutter), var(--site-tl2-col-w));
+  margin-inline: auto;
+}
+
+/* ---------- Header ---------- */
+
+.workflow__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-family: var(--font-mono);
+  font-size: var(--site-fs-12);
+  font-weight: 500;
+  line-height: var(--site-lh-16);
+  letter-spacing: var(--site-track-eyebrow);
+  text-transform: uppercase;
+  color: var(--site-ink-2);
+}
+
+.workflow__dot {
+  display: inline-block;
+  width: var(--sp-2);
+  height: var(--sp-2);
+  border-radius: 50%;
+  background: var(--site-ink);
+}
+
+.workflow__head-row {
   display: flex;
-  align-items: flex-start;
+  align-items: flex-end;
   justify-content: space-between;
-  gap: var(--sp-6);
+  gap: var(--sp-10);
+  margin-top: var(--sp-4);
 }
 
 .workflow__title {
-  font-size: var(--site-fs-48);
+  font-size: var(--site-fs-56);
   font-weight: 400;
-  line-height: var(--site-lh-52);
+  line-height: var(--site-lh-60);
   letter-spacing: var(--site-track-h);
+}
+
+.workflow__title-strong {
+  display: block;
   color: var(--site-ink);
 }
 
-.workflow__title-short {
-  display: none;
+.workflow__title-dim {
+  display: block;
+  font-weight: 300;
+  color: var(--site-ink-dim);
 }
 
-.workflow__lede {
-  width: var(--site-workflow-lede-w);
-  margin-top: var(--site-workflow-para-top);
-  font-size: var(--site-fs-18);
+.workflow__intro {
+  flex: none;
+  width: var(--site-tl2-copy-w);
+  font-size: var(--site-fs-17);
   line-height: var(--site-lh-28);
   color: var(--site-ink-2);
 }
 
-.workflow__list {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--sp-6);
-  margin-top: var(--site-workflow-cards-top);
+.has-motion .workflow__scrub {
+  --p: clamp(0, calc((var(--sp, 0) - var(--a, 0)) / (var(--b, 1) - var(--a, 0))), 1);
+  opacity: var(--p);
+  transform: translateY(calc((1 - var(--p)) * var(--sp-6)));
+  filter: blur(calc((1 - var(--p)) * var(--site-reveal-blur)));
+  will-change: transform, opacity;
 }
 
-.workflow__card {
-  min-height: var(--site-workflow-card-h);
-  padding: var(--site-workflow-card-pad-top) var(--sp-8) var(--site-workflow-card-pad-b);
-  border-radius: var(--site-r-20);
-  background: var(--site-surface);
-  box-shadow: var(--site-shadow);
+/* ---------- Track and rail ---------- */
+
+.workflow__track {
+  position: relative;
+  margin-top: var(--site-tl2-head-gap);
 }
 
-.workflow__icon {
-  width: var(--sp-8);
-  height: var(--sp-8);
+.workflow__rail {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--site-tl2-rail-col) / 2);
+  width: var(--site-tl2-rail-line);
+  translate: -50% 0;
+  pointer-events: none;
 }
 
-.workflow__name {
-  margin-top: var(--site-workflow-name-gap);
-  font-size: var(--site-fs-28);
-  font-weight: 400;
-  line-height: var(--site-lh-43);
-  color: var(--site-ink);
+.workflow__rail-base {
+  position: absolute;
+  inset: 0;
+  background: var(--site-line);
 }
 
-.workflow__num {
+.workflow__fill,
+.workflow__pulse,
+.workflow__train {
   display: none;
+}
+
+.has-motion .workflow__rail-base {
+  background-color: transparent;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    var(--site-ghost) 0 var(--site-tl2-rail-dash),
+    transparent var(--site-tl2-rail-dash) calc(var(--site-tl2-rail-dash) + var(--site-tl2-rail-gap))
+  );
+}
+
+.has-motion .workflow__fill {
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: calc(var(--tl-progress, 0) * 100%);
+  background: var(--site-ink);
+}
+
+.has-motion .workflow__train {
+  display: block;
+  position: absolute;
+  top: calc(var(--tl-progress, 0) * 100%);
+  left: 50%;
+  width: var(--site-tl2-train-w);
+  height: var(--site-tl2-train-h);
+  translate: -50% -50%;
+  z-index: 3;
+}
+
+.workflow__train-icon {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.workflow__train-body {
+  fill: var(--site-ink);
+}
+
+.workflow__train-window,
+.workflow__train-light {
+  fill: var(--site-on-dark);
+}
+
+.workflow__train-beam {
+  stroke: var(--site-ink);
+  stroke-width: var(--site-tl2-rail-line);
+  stroke-linecap: round;
+}
+
+.has-motion .workflow__pulse {
+  display: block;
+  position: absolute;
+  top: calc(var(--tl-progress, 0) * 100%);
+  left: 50%;
+  width: calc(var(--site-tl2-train-w) * 1.5);
+  height: calc(var(--site-tl2-train-w) * 1.5);
+  translate: -50% -50%;
+  border: var(--site-hair) solid var(--site-ink);
+  border-radius: 50%;
+  animation: workflow-pulse 1.9s var(--ease-out) infinite;
+}
+
+@keyframes workflow-pulse {
+  from {
+    transform: scale(0.7);
+    opacity: 0.5;
+  }
+  to {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
+/* ---------- Stations ---------- */
+
+.workflow__steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--site-tl2-row-gap);
+}
+
+.workflow__step {
+  --tp: 1;
+  display: grid;
+  grid-template-columns: var(--site-tl2-rail-col) minmax(0, var(--site-tl2-copy-w)) minmax(0, 1fr);
+  column-gap: clamp(var(--sp-6), 4vw, var(--sp-14));
+  align-items: start;
+}
+
+.has-motion .workflow__step {
+  --tp: 0;
+}
+
+.workflow__station {
+  grid-column: 1;
+  grid-row: 1;
+  position: relative;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  align-self: start;
+  width: var(--site-tl2-rail-col);
+  padding-top: var(--site-tl2-pad-top);
+}
+
+.workflow__station-ring {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: var(--site-tl2-node);
+  height: var(--site-tl2-node);
+  border: var(--site-stroke) solid var(--site-ink);
+  border-radius: 50%;
+  background: var(--site-paper);
+}
+
+.workflow__station-dot {
+  position: absolute;
+  top: calc(var(--site-tl2-pad-top) + var(--site-tl2-node) / 2);
+  left: 50%;
+  width: var(--site-tl2-node-dot);
+  height: var(--site-tl2-node-dot);
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: var(--site-ink);
+  transform: scale(clamp(0, calc((var(--tp, 1) - 0.36) / 0.14), 1));
+}
+
+.workflow__step.is-current .workflow__station-ring {
+  box-shadow: 0 0 0 var(--sp-1) var(--site-paper), 0 0 0 calc(var(--sp-1) + var(--site-stroke)) var(--site-ink);
+}
+
+/* ---------- Story copy ---------- */
+
+.workflow__fx {
+  --p: clamp(0, calc((var(--tp, 1) - var(--a, 0)) / (var(--b, 1) - var(--a, 0))), 1);
 }
 
 .workflow__copy {
-  max-width: var(--site-workflow-copy-w);
-  margin-top: var(--site-workflow-copy-gap);
-  font-size: var(--site-fs-17);
-  line-height: var(--site-lh-26);
+  grid-column: 2;
+  grid-row: 1;
+  padding-top: var(--site-tl2-pad-top);
+}
+
+.workflow__copy .workflow__fx {
+  opacity: var(--p);
+  transform: translateY(calc((1 - var(--p)) * var(--sp-6)));
+  filter: blur(calc((1 - var(--p)) * var(--site-reveal-blur)));
+  will-change: transform, opacity;
+}
+
+.workflow__meta {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+}
+
+.workflow__num {
+  font-size: var(--site-tl2-num-fs);
+  font-weight: 200;
+  line-height: var(--site-tl2-num-lh);
+  letter-spacing: var(--site-track-h);
+  color: var(--site-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.workflow__stage {
+  display: inline-flex;
+  align-items: center;
+  height: var(--site-tl-tab-h);
+  padding-inline: var(--site-tl-chip-pad-x);
+  border: var(--site-hair) solid var(--site-ink);
+  font-family: var(--font-mono);
+  font-size: var(--site-tl-tab-fs);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: var(--site-track-eyebrow);
+  text-transform: uppercase;
+  color: var(--site-ink);
+}
+
+.workflow__name {
+  margin-top: var(--sp-4);
+  font-family: var(--font-mono);
+  font-size: var(--site-fs-13);
+  font-weight: 500;
+  line-height: var(--site-lh-18);
+  letter-spacing: var(--site-track-eyebrow);
+  text-transform: uppercase;
   color: var(--site-ink-2);
 }
 
-.workflow__short {
-  display: none;
+.workflow__headline {
+  margin-top: var(--sp-3);
+  font-size: var(--site-tl2-title-fs);
+  font-weight: 400;
+  line-height: var(--site-tl2-title-lh);
+  letter-spacing: var(--site-track-h);
+  color: var(--site-ink);
 }
+
+.workflow__body {
+  margin-top: var(--sp-5);
+  font-size: var(--site-tl2-body-fs);
+  line-height: var(--site-tl2-body-lh);
+  color: var(--site-ink-2);
+}
+
+.workflow__dim {
+  font-weight: 500;
+  color: var(--site-ink);
+}
+
+/* ---------- Visual panels ---------- */
+
+.workflow__visual {
+  grid-column: 3;
+  grid-row: 1;
+  min-width: 0;
+  padding-top: calc(var(--site-tl2-pad-top) + var(--sp-2));
+}
+
+.workflow__visual.workflow__fx {
+  opacity: var(--p);
+  transform: translateY(calc((1 - var(--p)) * var(--sp-8))) scale(calc(0.96 + 0.04 * var(--p)));
+  transform-origin: 50% 0%;
+  will-change: transform, opacity;
+}
+
+.workflow__panel {
+  overflow: hidden;
+  border: var(--site-hair) solid var(--site-line);
+  background-color: var(--site-surface);
+  background-image: radial-gradient(
+    circle,
+    var(--site-dot) var(--site-dot-r),
+    transparent var(--site-dot-r)
+  );
+  background-size: var(--site-tl2-panel-dot-gap) var(--site-tl2-panel-dot-gap);
+  background-position: var(--site-dot-offset) var(--site-dot-offset);
+  box-shadow: var(--site-shadow-sm);
+}
+
+.workflow__panel-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  min-height: var(--sp-10);
+  padding: var(--sp-2-5) var(--site-tl2-panel-pad);
+  border-bottom: var(--site-hair) solid var(--site-line);
+  background: var(--site-surface);
+}
+
+.workflow__panel-title {
+  font-family: var(--font-mono);
+  font-size: var(--site-tl-tab-fs);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: var(--site-track-eyebrow);
+  text-transform: uppercase;
+  color: var(--site-ink);
+}
+
+.workflow__panel-room,
+.workflow__panel-legend {
+  font-family: var(--font-mono);
+  font-size: var(--site-tl-tab-fs);
+  line-height: var(--site-lh-16);
+  letter-spacing: var(--site-track-eyebrow);
+  text-transform: uppercase;
+  color: var(--site-ink-2);
+}
+
+.workflow__panel-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--sp-3);
+}
+
+.workflow__panel-body {
+  min-height: var(--site-tl2-panel-h);
+  padding: var(--site-tl2-panel-pad);
+}
+
+/* Step 1: loose sketch drawn stroke by stroke. */
+.workflow__panel-body--sketch {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.workflow__sketch {
+  display: block;
+  width: 100%;
+  max-width: var(--site-tl2-sketch-w);
+  height: auto;
+}
+
+.workflow__sketch path {
+  stroke: var(--site-ink);
+  stroke-width: var(--site-tl2-sketch-stroke);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.workflow__draw,
+.workflow__fade {
+  --p: clamp(0, calc((var(--tp, 1) - var(--a, 0)) / (var(--b, 1) - var(--a, 0))), 1);
+}
+
+.workflow__draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--p));
+}
+
+.workflow__fade {
+  opacity: var(--p);
+}
+
+.workflow__sketch .workflow__sketch-dash {
+  stroke-dasharray: var(--sp-1-5) var(--sp-2);
+}
+
+.workflow__sketch .workflow__sketch-fill {
+  fill: var(--site-ink);
+  stroke: none;
+}
+
+.workflow__cursor {
+  position: absolute;
+  right: var(--sp-12);
+  bottom: var(--sp-5);
+  display: inline-flex;
+  align-items: flex-start;
+  gap: var(--sp-1);
+  color: var(--site-ink);
+  opacity: var(--p);
+  transform: translate(var(--sp-2), calc((1 - var(--p)) * var(--sp-3)));
+}
+
+.workflow__cursor svg {
+  width: var(--sp-4);
+  height: var(--sp-5);
+}
+
+.workflow__cursor-tag {
+  padding: var(--sp-1) var(--sp-2);
+  background: var(--site-ink);
+  color: var(--site-on-dark);
+  font-family: var(--font-mono);
+  font-size: var(--site-tl-tab-fs);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: var(--site-track-eyebrow);
+  text-transform: uppercase;
+}
+
+/* Step 2 and 3: typed blocks joined by typed connectors. */
+.workflow__graph {
+  display: flex;
+  align-items: center;
+}
+
+.workflow__block {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--sp-1);
+  min-width: 0;
+  min-height: var(--site-tl2-block-h);
+  padding: var(--sp-2-5) var(--sp-2);
+  border: var(--site-stroke) solid var(--site-ink);
+  background: var(--site-surface);
+  opacity: var(--p);
+  transform: translateY(calc((1 - var(--p)) * var(--sp-4))) scale(calc(0.94 + 0.06 * var(--p)));
+}
+
+.workflow__block-kind {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1-5);
+  font-family: var(--font-mono);
+  font-size: var(--site-tl-tab-fs);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: var(--site-track-eyebrow);
+  text-transform: uppercase;
+  color: var(--site-ink-2);
+}
+
+.workflow__block-dot {
+  width: var(--sp-1-5);
+  height: var(--sp-1-5);
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.workflow__block-name {
+  font-size: var(--site-fs-13);
+  font-weight: 500;
+  line-height: var(--site-lh-18);
+  color: var(--site-ink);
+  overflow-wrap: anywhere;
+}
+
+.workflow__link {
+  position: relative;
+  display: flex;
+  flex: 0 0 var(--site-tl2-link-w);
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  height: var(--sp-8);
+  opacity: var(--p);
+}
+
+.workflow__link-track {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: var(--site-hair);
+  translate: 0 -50%;
+  background: var(--site-line);
+}
+
+.workflow__link-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--site-ink);
+  transform: scaleX(var(--p));
+  transform-origin: 0 50%;
+}
+
+.workflow__link-track--dash {
+  background-color: transparent;
+  background-image: repeating-linear-gradient(
+    to right,
+    var(--site-ink-2) 0 var(--site-tl2-rail-dash),
+    transparent var(--site-tl2-rail-dash) calc(var(--site-tl2-rail-dash) + var(--site-tl2-rail-gap))
+  );
+}
+
+.workflow__link-dot {
+  position: absolute;
+  top: 50%;
+  width: var(--site-tl2-link-dot);
+  height: var(--site-tl2-link-dot);
+  border: var(--site-hair) solid var(--site-ink);
+  border-radius: 50%;
+  background: var(--site-paper);
+  translate: 0 -50%;
+  transform: scale(calc(0.4 + 0.6 * var(--p)));
+}
+
+.workflow__link-dot--a {
+  left: 0;
+}
+
+.workflow__link-dot--b {
+  right: 0;
+}
+
+.workflow__link-label {
+  position: absolute;
+  bottom: calc(50% + var(--sp-1));
+  left: 50%;
+  translate: -50% 0;
+  font-family: var(--font-mono);
+  font-size: var(--site-tl-tab-fs);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: var(--site-track-eyebrow);
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--site-ink-2);
+}
+
+/* Copilot panel: two blocks, a proposed/committed queue, and a suggestion. */
+.workflow__panel-body--copilot {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3-5);
+}
+
+.workflow__graph--copilot {
+  min-height: 0;
+}
+
+.workflow__queue {
+  position: relative;
+  display: grid;
+  flex: 1.35 1 0;
+  min-width: 0;
+}
+
+.workflow__queue > .workflow__block {
+  grid-area: 1 / 1;
+  flex: none;
+}
+
+.workflow__block--proposed {
+  --q: clamp(0, calc((var(--tp, 1) - 0.58) / 0.16), 1);
+  border-style: dashed;
+  border-color: var(--site-ink-2);
+  opacity: calc(var(--p) * (1 - var(--q)));
+}
+
+.workflow__block--proposed .workflow__block-name {
+  color: var(--site-ink-2);
+}
+
+.workflow__link--pending {
+  opacity: 1;
+}
+
+.workflow__link--pending .workflow__link-dot {
+  background: var(--site-surface);
+  opacity: clamp(0.4, calc(0.4 + 0.6 * var(--p)), 1);
+}
+
+.workflow__link--pending .workflow__link-label {
+  opacity: clamp(0.45, calc(0.45 + 0.55 * var(--p)), 1);
+}
+
+.workflow__suggest {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-4);
+  border: var(--site-hair) solid var(--site-line);
+  background: var(--site-surface);
+  opacity: var(--p);
+  transform: translateY(calc((1 - var(--p)) * var(--sp-3)));
+}
+
+.workflow__suggest-head {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-family: var(--font-mono);
+  font-size: var(--site-tl-tab-fs);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: var(--site-track-eyebrow);
+  text-transform: uppercase;
+  color: var(--site-ink-2);
+}
+
+.workflow__suggest-dot {
+  width: var(--sp-2);
+  height: var(--sp-2);
+  border-radius: 50%;
+  background: var(--site-ink);
+}
+
+.workflow__suggest-body {
+  font-size: var(--site-fs-14);
+  line-height: var(--site-lh-22);
+  color: var(--site-ink);
+}
+
+.workflow__suggest-body strong {
+  font-weight: 500;
+}
+
+.workflow__suggest-actions {
+  display: flex;
+  gap: var(--sp-2);
+  margin-top: var(--sp-1);
+}
+
+.workflow__suggest-btn {
+  display: inline-grid;
+  place-items: center;
+  min-width: var(--sp-20);
+  padding: var(--sp-1-5) var(--sp-3);
+  border: var(--site-hair) solid var(--site-ink);
+  background: var(--site-surface);
+  font-size: var(--site-fs-12);
+  font-weight: 500;
+  line-height: var(--site-lh-16);
+  color: var(--site-ink);
+}
+
+.workflow__suggest-btn--on {
+  --q: clamp(0, calc((var(--tp, 1) - 0.58) / 0.16), 1);
+  background: var(--site-ink);
+  color: var(--site-on-dark);
+}
+
+.workflow__suggest-btn-label {
+  grid-area: 1 / 1;
+}
+
+.workflow__suggest-btn--on > .workflow__suggest-btn-label:first-child {
+  opacity: calc(1 - var(--q));
+}
+
+.workflow__suggest-btn-label--done {
+  opacity: var(--q);
+}
+
+/* ---------- Tablet and phone: rail stays left, copy stacks above visual ---------- */
 
 @media (max-width: 63.99rem) {
   .workflow {
-    padding-block: 0;
+    --site-tl2-rail-col: var(--sp-9);
+    --site-tl2-node: var(--sp-6);
+    --site-tl2-node-dot: var(--sp-2);
+    --site-tl2-pad-top: var(--sp-1);
+    --site-tl2-num-fs: var(--site-fs-44);
+    --site-tl2-num-lh: var(--site-lh-44);
+    --site-tl2-title-fs: var(--site-fs-28);
+    --site-tl2-title-lh: var(--site-lh-32);
+    --site-tl2-body-fs: var(--site-fs-16);
+    --site-tl2-body-lh: var(--site-lh-26);
+    --site-tl2-row-gap: var(--sp-16);
+    --site-tl2-train-w: var(--sp-5);
+    --site-tl2-train-h: var(--sp-6);
+    padding-block: var(--sp-16) var(--sp-18);
   }
 
-  .workflow__head {
-    display: block;
+  .workflow__head-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--sp-4);
   }
 
   .workflow__title {
-    font-size: var(--site-fs-28);
+    font-size: var(--site-fs-34);
     font-weight: 500;
-    line-height: var(--site-lh-31);
-    letter-spacing: 0;
+    line-height: var(--site-lh-37);
   }
 
-  .workflow__title-long {
-    display: none;
-  }
-
-  .workflow__title-short {
+  .workflow__title-strong,
+  .workflow__title-dim {
     display: inline;
   }
 
-  .workflow__lede {
-    display: none;
+  .workflow__intro {
+    width: auto;
+    max-width: none;
+    font-size: var(--site-fs-16);
+    line-height: var(--site-lh-26);
   }
 
-  .workflow__list {
-    display: flex;
-    gap: var(--sp-3);
-    margin-top: var(--sp-4);
-    margin-inline: calc(var(--site-gutter) * -1);
-    padding: 0 var(--site-gutter) var(--sp-6);
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
+  .workflow__track {
+    margin-top: var(--sp-12);
   }
 
-  .workflow__list::-webkit-scrollbar {
-    display: none;
+  .workflow__step {
+    grid-template-columns: var(--site-tl2-rail-col) minmax(0, 1fr);
+    column-gap: var(--sp-5);
   }
 
-  .workflow__card {
-    flex: none;
-    width: var(--site-step-card-w);
-    min-height: var(--site-step-card-h);
-    padding: var(--sp-5-5);
-    border-radius: var(--site-r-24);
-    box-shadow: var(--site-shadow-sm);
-    scroll-snap-align: start;
+  .workflow__station {
+    grid-row: 1 / span 2;
   }
 
-  .workflow__icon,
-  .workflow__long {
-    display: none;
-  }
-
-  .workflow__num {
-    display: inline;
-    margin-inline-end: var(--sp-2);
-  }
-
-  .workflow__name {
-    margin-top: 0;
-    font-size: var(--site-fs-20);
-    font-weight: 500;
-    line-height: var(--site-lh-30);
+  .workflow__station-dot {
+    top: calc(var(--site-tl2-pad-top) + var(--site-tl2-node) / 2);
   }
 
   .workflow__copy {
-    margin-top: var(--sp-10);
-    font-size: var(--site-fs-15);
-    line-height: var(--site-lh-23);
+    grid-column: 2;
+    grid-row: 1;
   }
 
-  .workflow__short {
-    display: inline;
+  .workflow__visual {
+    grid-column: 2;
+    grid-row: 2;
+    padding-top: var(--sp-6);
+  }
+
+  .workflow__panel-bar {
+    flex-wrap: wrap;
+    row-gap: var(--sp-1);
+    padding: var(--sp-2-5) var(--sp-3-5);
+  }
+
+  .workflow__panel-body {
+    min-height: 0;
+    padding: var(--sp-3-5);
+  }
+
+  .workflow__sketch {
+    max-width: var(--site-tl2-sketch-w);
+  }
+
+  .workflow__link {
+    flex-basis: var(--sp-16);
+  }
+
+  .workflow__cursor {
+    right: var(--sp-6);
+    bottom: var(--sp-3);
   }
 }
 
-@media (min-width: 48rem) and (max-width: 63.99rem) {
-  .workflow__lede {
-    display: block;
-    width: var(--site-workflow-lede-w);
-    margin-top: var(--sp-4);
-    font-size: var(--site-fs-17);
-    line-height: var(--site-lh-26);
+@media (max-width: 47.99rem) {
+  .workflow {
+    --site-tl2-title-fs: var(--site-fs-26);
+    --site-tl2-title-lh: var(--site-lh-29);
+    --site-tl2-body-fs: var(--site-fs-15);
+    --site-tl2-body-lh: var(--site-lh-24);
+  }
+
+  .workflow__num {
+    font-weight: 300;
+  }
+
+  .workflow__panel-body {
+    padding: var(--sp-2);
+  }
+
+  .workflow__panel-body--copilot {
+    gap: var(--sp-3);
+  }
+
+  .workflow__block {
+    min-height: var(--sp-14);
+    padding: var(--sp-1-5) var(--sp-1);
+  }
+
+  .workflow__block-name {
+    font-size: var(--site-fs-12);
+    line-height: var(--site-lh-16);
+  }
+
+  .workflow__link {
+    flex-basis: var(--sp-5);
+  }
+
+  .workflow__link-dot {
+    width: var(--sp-1);
+    height: var(--sp-1);
+  }
+
+  .workflow__link-label {
+    display: none;
+  }
+
+  .workflow__suggest {
+    padding: var(--sp-2-5) var(--sp-3);
+  }
+
+  .workflow__suggest-body {
+    font-size: var(--site-fs-13);
+    line-height: var(--site-lh-20);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .workflow__station-ring {
+    box-shadow: none;
   }
 }

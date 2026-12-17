@@ -1,8 +1,9 @@
 ---
 import { APP } from "../config";
+import Cube from "./Cube.astro";
 ---
 
-<section class="hero" aria-labelledby="hero-title">
+<section class="hero" data-scrub aria-labelledby="hero-title">
   <div class="hero__inner">
     <div class="hero__copy">
       <h1 class="hero__title" id="hero-title">Draw the plan<br />before you build it.</h1>
@@ -23,14 +24,10 @@ import { APP } from "../config";
     </div>
 
     <div class="hero__art hero__art--desktop" aria-hidden="true">
-      <img class="iso iso--1" src="/art/iso-1.svg" width="210" height="242" alt="" />
-      <img class="iso iso--2" src="/art/iso-2.svg" width="210" height="242" alt="" />
-      <img class="iso iso--3" src="/art/iso-3.svg" width="210" height="242" alt="" />
-      <img class="iso iso--4" src="/art/iso-4.svg" width="210" height="242" alt="" />
-      <img class="iso iso--5" src="/art/iso-5.svg" width="210" height="242" alt="" />
+      <Cube class="hero__cube" interactive />
     </div>
     <div class="hero__art hero__art--mobile" aria-hidden="true">
-      <img src="/art/mobile-hero.svg" width="163" height="186" alt="" />
+      <Cube class="hero__cube" />
     </div>
   </div>
 </section>

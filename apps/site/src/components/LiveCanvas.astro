@@ -8,21 +8,22 @@ const compactBlocks = [
 ];
 ---
 
-<section class="live" id="canvas" aria-labelledby="live-room">
+<section
+  class="live"
+  id="canvas"
+  data-scrub
+  data-scrub-start="0.72"
+  data-scrub-end="0.34"
+  aria-labelledby="live-room"
+>
   <div class="wrap">
     <div class="live__card">
-      <div class="live__head">
-        <p class="live__room" id="live-room">room / checkout-v2</p>
-        <p class="live__collab">2 collaborators</p>
-        <p class="live__tag">Live demo</p>
-      </div>
-
-      <div class="live__body" data-live-demo data-origin={APP.origin}>
+      <div class="live__body" data-live-demo data-origin={APP.origin} id="live-room">
         <iframe
           class="live__frame"
           data-live-frame
           src={APP.embed}
-          title="Live Sketchroom canvas demo — room checkout-v2"
+          title="Sketchroom live demo — room checkout-v2"
           loading="lazy"
         ></iframe>
         <button

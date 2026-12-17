@@ -1,188 +1,341 @@
-/* Footer: contact, three link columns and the giant Geist wordmark. Desktop and
-   tablet use the exported one-line wordmark; the phone frame stacks "sketch" /
-   "r [mark] om" with the same mark. */
+/* Footer — rebuilt from the Kinetic reference as an underlay: the page
+   content (main, z-index 1, solid paper) scrolls up over this sticky footer
+   (z-index 0), so the footer is revealed rather than scrolled away.
+
+   Layout follows the reference: link columns left, inquiry rows and the email
+   field right, a legal row under a hairline, then the tinted band with the
+   tagline and the huge wordmark. Radius is 0 (site radius tokens). */
 
 .site-footer {
+  position: relative;
+  z-index: 0;
   background: var(--site-paper);
-  padding-block: var(--site-footer-pad-top) var(--site-footer-pad-bottom);
+  color: var(--site-ink);
 }
 
 .footer__top {
   display: grid;
-  grid-template-columns: minmax(0, 680fr) 230fr 230fr 180fr;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.1fr) minmax(0, 1fr);
+  column-gap: var(--site-foot-gap);
+  padding-top: var(--site-foot-top);
+  padding-bottom: var(--sp-8);
 }
 
-.footer__email {
-  display: block;
-  width: fit-content;
-  font-size: var(--site-fs-48);
-  font-weight: 500;
-  line-height: var(--site-lh-56);
-  color: var(--site-ink);
-}
-
-.footer__tagline {
-  margin-top: var(--site-footer-tagline-gap);
-  font-size: var(--site-fs-15);
-  line-height: var(--site-lh-18);
-  color: var(--site-ink-2);
-}
-
-.footer__col {
-  padding-top: var(--sp-1-5);
+.footer__cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--sp-8);
 }
 
 .footer__col-title {
-  font-size: var(--site-fs-13);
-  font-weight: 400;
-  line-height: var(--site-lh-15);
+  font-size: var(--site-foot-col-title-fs);
+  font-weight: 500;
+  line-height: var(--site-lh-16);
+  letter-spacing: var(--site-foot-col-title-track);
+  text-transform: uppercase;
   color: var(--site-ink-2);
+}
+
+.footer__col-title--second {
+  margin-top: var(--sp-6);
 }
 
 .footer__links {
   display: flex;
   flex-direction: column;
-  gap: var(--site-footer-link-gap);
-  margin-top: var(--site-footer-links-top);
+  gap: var(--sp-1-5);
+  margin-top: var(--sp-3);
 }
 
-.footer__links a {
-  display: block;
-  width: fit-content;
-  font-size: var(--site-fs-16);
-  line-height: var(--site-lh-19);
+.footer__links a,
+.footer__legal a,
+.footer__inquiry-link {
+  display: inline-block;
+  padding-block: var(--sp-1);
+  font-size: var(--site-foot-link-fs);
+  line-height: var(--site-foot-link-lh);
   color: var(--site-ink);
+  transition:
+    opacity var(--t-fast) var(--ease-out),
+    filter var(--t-fast) var(--ease-out);
 }
 
 .footer__links a:hover,
-.footer__email:hover {
+.footer__legal a:hover,
+.footer__inquiry-link:hover {
+  opacity: 0.65;
+  filter: blur(var(--site-blur-hover-soft));
+}
+
+.footer__inquiries {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.footer__inquiry {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: var(--sp-6);
+}
+
+.footer__inquiry-icon {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: var(--sp-6);
+  height: var(--sp-6);
+  border: var(--site-tl-tick-line) solid var(--site-line);
+  color: var(--site-ink);
+}
+
+.footer__inquiry-icon svg {
+  width: var(--sp-3);
+  height: var(--sp-3);
+}
+
+.footer__inquiry-label {
+  font-size: var(--site-foot-small-fs);
+  color: var(--site-ink-2);
+}
+
+.footer__inquiry-link {
+  font-size: var(--site-foot-small-fs);
   text-decoration: underline;
+  text-underline-offset: var(--sp-1);
+}
+
+/* Email field: label and input share one hairline; the submit sits under. */
+.footer__field {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-2);
+  border-bottom: var(--site-tl-tick-line) solid var(--site-ink);
+  padding-bottom: var(--sp-1);
+}
+
+.footer__label {
+  flex: none;
+  font-size: var(--site-foot-col-title-fs);
+  font-weight: 500;
+  letter-spacing: var(--site-foot-col-title-track);
+  text-transform: uppercase;
+  color: var(--site-ink);
+}
+
+.footer__input {
+  flex: 1;
+  min-width: 0;
+  width: var(--site-foot-input-w);
+  padding: var(--sp-1) 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--site-ink);
+  font: inherit;
+  font-size: var(--site-foot-link-fs);
+  line-height: var(--site-foot-link-lh);
+}
+
+.footer__input::placeholder {
+  color: var(--site-ink-2);
+  opacity: 1;
+}
+
+.footer__input:focus-visible {
+  outline: var(--site-ring) solid currentColor;
+  outline-offset: var(--sp-1);
+}
+
+.footer__form-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  margin-top: var(--sp-4);
+}
+
+.footer__submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--site-btn-sm-h);
+  padding-inline: var(--sp-5);
+  border: 0;
+  border-radius: 0;
+  background: var(--site-ink);
+  color: var(--site-on-dark);
+  font-size: var(--site-foot-small-fs);
+  font-weight: 500;
+  line-height: var(--site-lh-16);
+  cursor: pointer;
+  transition:
+    opacity var(--t-fast) var(--ease-out),
+    filter var(--t-fast) var(--ease-out);
+}
+
+.footer__submit:hover {
+  opacity: 0.86;
+  filter: blur(var(--site-blur-hover-soft));
+}
+
+.footer__note {
+  min-height: var(--site-lh-18);
+  font-size: var(--site-foot-small-fs);
+  line-height: var(--site-lh-18);
+  color: var(--site-ink-2);
+}
+
+/* Legal row under a hairline. */
+.footer__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-6);
+  padding-block: var(--sp-4);
+  border-top: var(--site-hair) solid var(--site-line);
+}
+
+.footer__copy {
+  font-size: var(--site-foot-small-fs);
+  line-height: var(--site-lh-18);
+  color: var(--site-ink);
+}
+
+.footer__legal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--site-foot-legal-gap);
+}
+
+.footer__legal a {
+  font-size: var(--site-foot-small-fs);
+  line-height: var(--site-lh-18);
+}
+
+/* Tinted band: tagline over the oversized wordmark. White ground like every
+   other section, with one hairline above it. */
+.footer__band {
+  border-top: var(--site-hair) solid var(--site-line);
+  background: var(--site-paper);
+}
+
+.footer__band-inner {
+  padding-top: var(--site-foot-band-pad-top);
+  padding-bottom: var(--site-foot-band-pad-bottom);
+}
+
+.footer__tagline {
+  max-width: var(--site-foot-tagline-w);
+  font-size: var(--site-foot-band-fs);
+  font-weight: 300;
+  line-height: var(--site-foot-band-lh);
+  letter-spacing: var(--site-track-h);
+  color: var(--site-ink);
 }
 
 .footer__wordmark {
   display: block;
-  width: calc(100% - var(--site-wordmark-inset));
-  max-width: var(--site-wordmark-w);
+  width: 100%;
+  max-width: var(--site-foot-wordmark-w);
   height: auto;
-  margin-top: var(--site-wordmark-mt);
-  margin-inline-start: var(--site-wordmark-inset);
+  margin-top: var(--site-foot-band-gap);
 }
 
-.footer__wordmark-mobile {
-  display: none;
-}
-
-@media (max-width: 63.99rem) {
-  .site-footer {
-    padding-block: var(--sp-18) var(--sp-16);
-  }
-
+/* Short desktop windows: tighten the footer so it still fits the viewport and
+   the sticky underlay reveal can stay on. */
+@media (min-width: 64rem) and (max-height: 55rem) {
   .footer__top {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--sp-8);
+    padding-top: var(--sp-5);
+    padding-bottom: var(--sp-4);
   }
 
-  .footer__brand {
-    grid-column: 1 / -1;
-  }
-
-  .footer__email {
-    font-size: var(--site-fs-40);
-    line-height: var(--site-lh-48);
-  }
-
-  .footer__tagline {
+  .footer__col-title--second {
     margin-top: var(--sp-4);
-  }
-
-  .footer__col {
-    padding-top: 0;
   }
 
   .footer__links {
-    margin-top: var(--sp-4);
+    margin-top: var(--sp-2);
+    gap: var(--sp-1);
+  }
+
+  .footer__inquiries {
+    gap: var(--sp-3);
+  }
+
+  .footer__form-row {
+    margin-top: var(--sp-3);
+  }
+
+  .footer__row {
+    padding-block: var(--sp-3);
+  }
+
+  .footer__band-inner {
+    padding-top: var(--sp-6);
+    padding-bottom: var(--sp-5);
   }
 
   .footer__wordmark {
-    width: 100%;
+    max-width: var(--site-foot-wordmark-compact-w);
+    margin-top: var(--sp-7);
+  }
+}
+
+@media (max-width: 63.99rem) {
+  .footer__top {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: var(--sp-10);
+  }
+
+  .footer__form {
+    grid-column: 1 / -1;
+    max-width: var(--sp-72);
+  }
+
+  .footer__tagline {
+    font-size: var(--site-fs-36);
+    line-height: var(--site-lh-40);
+  }
+
+  .footer__wordmark {
     margin-top: var(--sp-16);
-    margin-inline-start: 0;
   }
 }
 
 @media (max-width: 47.99rem) {
-  .site-footer {
-    margin-top: var(--sp-16);
-    padding-block: 0 var(--site-footer-mobile-pb);
-  }
-
-  .footer__email {
-    font-size: var(--site-fs-26);
-    line-height: var(--site-lh-29);
-  }
-
-  .footer__tagline,
-  .footer__col-title,
-  .footer__wordmark {
-    display: none;
-  }
-
   .footer__top {
-    grid-template-columns: var(--site-footer-col-1) var(--site-footer-col-2) minmax(0, 1fr);
-    column-gap: 0;
-    row-gap: var(--sp-6);
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--sp-10);
+    padding-top: var(--sp-10);
   }
 
-  .footer__brand {
-    grid-column: 1 / -1;
+  .footer__cols {
+    column-gap: var(--sp-6);
   }
 
-  .footer__col {
-    padding-top: 0;
+  .footer__row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--sp-3);
   }
 
-  .footer__links {
-    gap: 0;
-    margin-top: 0;
+  .footer__legal {
+    gap: var(--sp-5);
   }
 
-  .footer__links a {
-    min-height: var(--sp-6);
-    font-size: var(--site-fs-15);
-    line-height: var(--site-lh-23);
-    color: var(--site-ink-2);
+  .footer__band-inner {
+    padding-top: var(--sp-12);
+    padding-bottom: var(--sp-24);
   }
 
-  .footer__wordmark-mobile {
-    display: block;
-    margin-top: var(--sp-6);
-    font-family: var(--site-font-mark);
-    font-size: var(--site-fs-104);
-    font-weight: 500;
-    line-height: var(--site-lh-114);
-    letter-spacing: var(--site-track-mark);
-    color: var(--site-ink);
+  .footer__tagline {
+    font-size: var(--site-fs-28);
+    line-height: var(--site-lh-32);
   }
 
-  .footer__wm-line {
-    display: flex;
-    align-items: center;
-  }
-
-  .footer__wm-line + .footer__wm-line {
-    margin-top: var(--sp-6);
-  }
-
-  .footer__wm-mark {
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: var(--site-wordmark-mobile-w);
-    height: var(--site-lh-114);
-  }
-
-  .footer__wm-mark img {
-    width: var(--site-wordmark-mobile-mark-w);
-    height: var(--site-wordmark-mobile-mark-h);
+  .footer__wordmark {
+    margin-top: var(--sp-10);
   }
 }

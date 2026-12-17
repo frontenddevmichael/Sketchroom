@@ -2,8 +2,9 @@
 // Fails the build when a colour, px length or font literal lives outside packages/tokens/tokens.css.
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const ROOT = new URL("..", import.meta.url).pathname;
+const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const SKIP_DIRS = new Set(["node_modules", "dist", ".git", "coverage", "docs", "design", "prompts", ".freebuff"]);
 const ALLOWED = new Set(["packages/tokens/tokens.css"]);
 const EXTENSIONS = new Set([".css", ".ts", ".tsx"]);
@@ -29,7 +30,7 @@ function walk(dir, files = []) {
 
 const violations = [];
 for (const file of walk(ROOT)) {
-  const path = relative(ROOT, file);
+  const path = relative(ROOT, file).replaceAll("\\", "/");
   if (ALLOWED.has(path)) continue;
   if (path.includes("src/icons/wordmark") || path.endsWith(".test.ts")) continue;
   const lines = readFileSync(file, "utf8").split("\n");

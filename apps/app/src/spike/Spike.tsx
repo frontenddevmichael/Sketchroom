@@ -144,16 +144,24 @@ export function Spike({
   title = "Spike room",
   showChecks = true,
   room = null,
+  demo = false,
+  demoSeed,
+  onApi,
 }: {
   title?: string;
   showChecks?: boolean;
   /** Set on a real room; absent on the /spike scratch canvas. */
   room?: RoomContext | null;
+  /** Landing embed: the real tool, no room navigation, seeded by the caller. */
+  demo?: boolean;
+  demoSeed?: readonly OrderedExcalidrawElement[];
+  onApi?: (api: ExcalidrawImperativeAPI | null) => void;
 }) {
   const client = useConvex();
-  const [theme, setTheme] = useState<"light" | "dark">(initialTheme);
+  // The landing embed always uses the light theme; it sits in a light card.
+  const [theme, setTheme] = useState<"light" | "dark">(() => (demo ? "light" : initialTheme()));
   const scene = useMemo(buildScene, []);
-  const initialElements = room?.initialElements ?? scene.elements;
+  const initialElements = room?.initialElements ?? demoSeed ?? scene.elements;
   const [elements, setElements] = useState<readonly OrderedExcalidrawElement[]>(initialElements);
   const [saveStatus, setSaveStatus] = useState<SyncStatus>("saved");
   const roomId = room?.id ?? null;
@@ -261,6 +269,7 @@ export function Spike({
   const handleApi = useCallback(
     (api: ExcalidrawImperativeAPI | null) => {
       apiRef.current = api;
+      onApi?.(api);
       if (!api) return;
       const state = api.getAppState();
       setZoom(state.zoom.value);
@@ -277,7 +286,7 @@ export function Spike({
         });
       }, 0);
     },
-    [scene],
+    [onApi, scene],
   );
 
   const handleScene = useCallback(
@@ -875,7 +884,7 @@ export function Spike({
       </div>
 
       <header className={styles.roomHead}>
-        {showChecks ? (
+        {showChecks || demo ? (
           <Mark size={24} />
         ) : (
           <Link to="/" className={styles.backLink}>
@@ -890,7 +899,7 @@ export function Spike({
           <ArcsIcon size={14} aria-hidden="true" />
           {room ? `Live · ${presence.users.length + 1}` : "Live"}
         </span>
-        {showChecks ? null : (
+        {showChecks || demo ? null : (
           <button type="button" className={styles.shareButton} onClick={() => setShareOpen(true)}>
             <Share2 size={14} strokeWidth={1.5} aria-hidden="true" />
             Share

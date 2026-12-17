@@ -81,7 +81,9 @@
 }
 
 .doc__back {
+  display: inline-block;
   margin-top: var(--sp-12);
+  padding-block: var(--sp-3);
   font-size: var(--site-fs-15);
   line-height: var(--site-lh-22);
   color: var(--site-ink);

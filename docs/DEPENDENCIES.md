@@ -42,7 +42,9 @@ Every addition needs one line here: name, pinned version (the lockfile is the pi
 | Package | Version | Why | Size (gzip, approx.) |
 | --- | --- | --- | --- |
 | astro | 7.5.2 | Static marketing site (`apps/site`): file-based pages, zero client framework; the live canvas is an iframe to the app's `/embed.html` entry, so Excalidraw never enters this bundle | build tool; no client runtime beyond small typed modules |
+| three | 0.187.0 | The WebGL cube mark on the landing hero and closing section, adapted from the owner's CubeLogo3D: orthographic camera on the logo angle, thin line cube with depth-only body, dashed edge, dot, drag-to-rotate | ~170 kB gzip tree-shaken, loaded only on the landing page |
 | @astrojs/check | 0.9.12 | `astro check` for the site typecheck gate (dev only) | n/a |
+| @types/three | 0.187.0 | Type declarations for three (dev only) | n/a |
 | typescript | 5.9.3 | Strict types, one version across the workspace (dev) | n/a |
 
 ## Build and quality
@@ -67,4 +69,4 @@ The presence component, Resend, Paystack and the AI provider arrive with the cre
 
 ## Explicitly rejected
 
-Tailwind, shadcn themes, tldraw, Three.js/R3F, Lottie, a second icon set, Redux, TanStack Query, Socket.IO/Firebase.
+Tailwind, shadcn themes, tldraw, React Three Fiber, Lottie, a second icon set, Redux, TanStack Query, Socket.IO/Firebase. (Three.js itself is allowed on the landing page only, for the owner-supplied cube component.)

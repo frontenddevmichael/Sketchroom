@@ -1,4 +1,6 @@
 ---
+import { APP } from "../config";
+
 const columns = [
   {
     title: "Product",
@@ -7,6 +9,13 @@ const columns = [
       { label: "Copilot", href: "/#copilot" },
       { label: "Version history", href: "/#version-history" },
     ],
+    second: {
+      title: "Account",
+      links: [
+        { label: "Log in", href: APP.signIn },
+        { label: "Create account", href: APP.signUp },
+      ],
+    },
   },
   {
     title: "Company",
@@ -16,26 +25,24 @@ const columns = [
       { label: "Contact", href: "mailto:hello@sketchroom.app" },
     ],
   },
-  {
-    title: "Legal",
-    links: [
-      { label: "Privacy", href: "/privacy" },
-      { label: "Terms", href: "/terms" },
-    ],
-  },
+];
+
+const inquiries = [
+  { label: "General inquiries", href: "mailto:hello@sketchroom.app", text: "hello@sketchroom.app" },
+  { label: "Media inquiries", href: "mailto:hello@sketchroom.app", text: "hello@sketchroom.app" },
+];
+
+const legal = [
+  { label: "Privacy Policy", href: "/privacy" },
+  { label: "Terms of Service", href: "/terms" },
+  { label: "Contact", href: "mailto:hello@sketchroom.app" },
+  { label: "Log in", href: APP.signIn },
 ];
 ---
 
 <footer class="site-footer">
-  <div class="wrap-wide">
-    <div class="footer__top">
-      <div class="footer__brand">
-        <a class="footer__email" href="mailto:hello@sketchroom.app">hello@sketchroom.app</a>
-        <p class="footer__tagline">
-          Draw the plan before you build it.<br />© 2026 Sketchroom
-        </p>
-      </div>
-
+  <div class="footer__top wrap-wide">
+    <div class="footer__cols">
       {
         columns.map((column) => (
           <div class="footer__col">
@@ -47,28 +54,85 @@ const columns = [
                 </li>
               ))}
             </ul>
+            {column.second ? (
+              <>
+                <h2 class="footer__col-title footer__col-title--second">{column.second.title}</h2>
+                <ul class="footer__links">
+                  {column.second.links.map((link) => (
+                    <li>
+                      <a href={link.href}>{link.label}</a>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            ) : null}
           </div>
         ))
       }
     </div>
 
-    <img
-      class="footer__wordmark"
-      src="/art/wordmark.svg"
-      width="1292"
-      height="251"
-      alt="Sketchroom"
-    />
+    <div class="footer__inquiries">
+      {
+        inquiries.map((item) => (
+          <p class="footer__inquiry">
+            <span class="footer__inquiry-icon" aria-hidden="true">
+              <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="2" y="3.5" width="12" height="9" stroke="currentColor"></rect>
+                <path d="M2.5 4L8 8.5L13.5 4" stroke="currentColor"></path>
+              </svg>
+            </span>
+            <span class="footer__inquiry-label">{item.label}</span>
+            <a class="footer__inquiry-link" href={item.href}>{item.text}</a>
+          </p>
+        ))
+      }
+    </div>
 
-    <div class="footer__wordmark-mobile" aria-hidden="true">
-      <span class="footer__wm-line">sketch</span>
-      <span class="footer__wm-line">
-        <span>r</span>
-        <span class="footer__wm-mark">
-          <img src="/art/mobile-wordmark-mark.svg" width="64" height="74" alt="" />
-        </span>
-        <span>om</span>
-      </span>
+    <form class="footer__form" data-footer-form novalidate>
+      <div class="footer__field">
+        <label class="footer__label" for="footer-email">Email<span aria-hidden="true">*</span></label>
+        <input
+          class="footer__input"
+          id="footer-email"
+          name="email"
+          type="email"
+          autocomplete="email"
+          inputmode="email"
+          placeholder="you@studio.com"
+          required
+        />
+      </div>
+      <div class="footer__form-row">
+        <button class="footer__submit" type="submit">Submit</button>
+        <p class="footer__note" data-footer-note role="status" aria-live="polite"></p>
+      </div>
+    </form>
+  </div>
+
+  <div class="footer__row wrap-wide">
+    <p class="footer__copy">© 2026 Sketchroom</p>
+    <ul class="footer__legal">
+      {
+        legal.map((item) => (
+          <li>
+            <a href={item.href}>{item.label}</a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+
+  <div class="footer__band">
+    <div class="footer__band-inner wrap-wide">
+      <p class="footer__tagline">Draw the plan<br />before you build it.</p>
+      <img
+        class="footer__wordmark"
+        src="/art/wordmark.svg"
+        width="1292"
+        height="251"
+        alt="Sketchroom"
+        loading="lazy"
+      />
     </div>
   </div>
 </footer>

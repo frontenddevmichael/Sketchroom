@@ -1,57 +1,345 @@
 ---
-const steps = [
+type Step = {
+  num: string;
+  name: string;
+  stage: string;
+  headline: string;
+  lead: string;
+  dim: string;
+  tail: string;
+};
+
+const steps: Step[] = [
   {
     num: "01",
     name: "Sketch",
-    icon: "/art/icon-sketch.svg",
-    long: "Draw freely while the idea is still loose. Nobody has to be neat yet.",
-    short: "Draw loose while the idea is moving.",
+    stage: "Canvas",
+    headline: "Start loose. Get it out of your head.",
+    lead: "Draw boxes, arrows and notes on a live canvas.",
+    dim: " Nothing is locked in yet.",
+    tail: " Let the first version be rough.",
   },
   {
     num: "02",
     name: "Structure",
-    icon: "/art/icon-structure.svg",
-    long: "Turn strokes into typed blocks and connect them into a system.",
-    short: "Turn strokes into typed blocks.",
+    stage: "Blocks",
+    headline: "Give every box a type.",
+    lead: "Turn loose marks into typed blocks: Service, Database, Queue.",
+    dim: " Join them with typed connectors.",
+    tail: " Now the drawing says what connects to what.",
   },
   {
     num: "03",
     name: "Decide",
-    icon: "/art/icon-decide.svg",
-    long: "Review with the copilot, record trade-offs and agree on the plan.",
-    short: "Record trade-offs and agree.",
+    stage: "Copilot",
+    headline: "Let the copilot fill the gaps. You make the call.",
+    lead: "Ask for a review. The copilot proposes new blocks in dashed lines.",
+    dim: " Accept one and it becomes solid on the canvas.",
+    tail: " Dismiss it and nothing changes.",
   },
 ];
 ---
 
-<section class="workflow" id="how" aria-labelledby="workflow-title">
-  <div class="wrap">
-    <div class="workflow__head">
-      <h2 class="workflow__title" id="workflow-title">
-        <span class="workflow__title-long">From rough idea<br />to a decision.</span>
-        <span class="workflow__title-short">From idea to decision. Swipe.</span>
-      </h2>
-      <p class="workflow__lede">
-        Product, design and engineering stay in one room until the plan is agreed.
+<section class="workflow" id="how" data-scrub aria-labelledby="workflow-title">
+  <div class="workflow__inner">
+    <header class="workflow__head">
+      <p class="workflow__eyebrow workflow__scrub" style="--a:0;--b:.22">
+        <span class="workflow__dot" aria-hidden="true"></span>
+        How it works
       </p>
-    </div>
+      <div class="workflow__head-row">
+        <h2 class="workflow__title" id="workflow-title">
+          <span class="workflow__title-strong workflow__scrub" style="--a:.04;--b:.36"
+            >From a rough idea</span
+          >{" "}<span class="workflow__title-dim workflow__scrub" style="--a:.14;--b:.48"
+            >to a decision.</span
+          >
+        </h2>
+        <p class="workflow__intro workflow__scrub" style="--a:.28;--b:.68">
+          Three stations on one canvas. Every mark moves from a loose sketch to a decision your
+          team can build from.
+        </p>
+      </div>
+    </header>
 
-    <ol class="workflow__list" tabindex="0" aria-label="Three steps: Sketch, Structure, Decide">
-      {
-        steps.map((step) => (
-          <li class="workflow__card">
-            <img class="workflow__icon" src={step.icon} width="32" height="32" alt="" />
-            <h3 class="workflow__name">
-              <span class="workflow__num">{step.num}</span>
-              {step.name}
-            </h3>
-            <p class="workflow__copy">
-              <span class="workflow__long">{step.long}</span>
-              <span class="workflow__short">{step.short}</span>
-            </p>
-          </li>
-        ))
-      }
-    </ol>
+    <div class="workflow__track">
+      <div class="workflow__rail" aria-hidden="true">
+        <span class="workflow__rail-base"></span>
+        <span class="workflow__fill"></span>
+        <span class="workflow__pulse"></span>
+        <span class="workflow__train">
+          <svg class="workflow__train-icon" viewBox="0 0 26 30" fill="none" focusable="false">
+            <path class="workflow__train-body" d="M7 1 H19 L23 5 V22 H3 V5 Z"></path>
+            <rect class="workflow__train-window" x="7" y="6" width="12" height="7"></rect>
+            <circle class="workflow__train-light" cx="8" cy="17.5" r="1.6"></circle>
+            <circle class="workflow__train-light" cx="18" cy="17.5" r="1.6"></circle>
+            <path class="workflow__train-beam" d="M6 25 L3 29 M20 25 L23 29"></path>
+          </svg>
+        </span>
+      </div>
+
+      <ol class="workflow__steps">
+        {
+          steps.map((step, index) => (
+            <li class:list={["workflow__step", `workflow__step--${index + 1}`]}>
+              <div class="workflow__station" data-tl-station aria-hidden="true">
+                <span class="workflow__station-ring"></span>
+                <span class="workflow__station-dot"></span>
+              </div>
+
+              <div class="workflow__copy">
+                <p class="workflow__meta workflow__fx" style="--a:.02;--b:.24">
+                  <span class="workflow__num" aria-hidden="true">
+                    {step.num}
+                  </span>
+                  <span class="workflow__stage">{step.stage}</span>
+                </p>
+                <h3 class="workflow__name workflow__fx" style="--a:.10;--b:.32">
+                  {step.name}
+                </h3>
+                <p class="workflow__headline workflow__fx" style="--a:.15;--b:.42">
+                  {step.headline}
+                </p>
+                <p class="workflow__body workflow__fx" style="--a:.24;--b:.56">
+                  {step.lead}
+                  <span class="workflow__dim">{step.dim}</span>
+                  {step.tail}
+                </p>
+              </div>
+
+              {index === 0 && (
+                <div class="workflow__visual workflow__visual--canvas workflow__fx" style="--a:.24;--b:.5">
+                  <div class="workflow__panel">
+                    <div class="workflow__panel-bar">
+                      <span class="workflow__panel-title">Canvas</span>
+                      <span class="workflow__panel-room">room / checkout-v2</span>
+                    </div>
+                    <div class="workflow__panel-body workflow__panel-body--sketch">
+                      <svg
+                        class="workflow__sketch"
+                        viewBox="0 0 470 190"
+                        fill="none"
+                        xmlns="http://www.w3.org/2000/svg"
+                        aria-hidden="true"
+                        focusable="false"
+                      >
+                        <path
+                          class="workflow__draw"
+                          style="--a:.26;--b:.54"
+                          pathLength="1"
+                          d="M18 36 C 54 31, 108 34, 148 36 C 152 64, 150 98, 146 126 C 104 131, 54 127, 20 129 C 15 100, 17 64, 18 36 Z"
+                        />
+                        <path
+                          class="workflow__fade workflow__sketch-dash"
+                          style="--a:.36;--b:.56"
+                          d="M34 62 C 64 57, 100 62, 132 58"
+                        />
+                        <path
+                          class="workflow__draw"
+                          style="--a:.38;--b:.58"
+                          pathLength="1"
+                          d="M34 88 C 60 86, 92 90, 118 87"
+                        />
+                        <path
+                          class="workflow__draw"
+                          style="--a:.42;--b:.6"
+                          pathLength="1"
+                          d="M160 86 C 188 77, 214 82, 240 86"
+                        />
+                        <path
+                          class="workflow__draw"
+                          style="--a:.54;--b:.64"
+                          pathLength="1"
+                          d="M230 74 L 242 86 L 228 96"
+                        />
+                        <path
+                          class="workflow__draw"
+                          style="--a:.46;--b:.72"
+                          pathLength="1"
+                          d="M258 86 C 258 58, 286 44, 314 50 C 344 56, 358 82, 344 108 C 330 132, 292 136, 268 118 C 254 108, 254 96, 258 86 Z"
+                        />
+                        <path
+                          class="workflow__fade workflow__sketch-dash"
+                          style="--a:.56;--b:.74"
+                          d="M26 158 C 70 151, 118 162, 166 155 C 200 150, 226 158, 252 153"
+                        />
+                        <path
+                          class="workflow__fade workflow__sketch-fill"
+                          style="--a:.6;--b:.76"
+                          d="M402 30 L 406 44 L 420 48 L 406 52 L 402 66 L 398 52 L 384 48 L 398 44 Z"
+                        />
+                      </svg>
+                      <span class="workflow__cursor workflow__fx" style="--a:.6;--b:.78">
+                        <svg viewBox="0 0 18 22" fill="none" aria-hidden="true" focusable="false">
+                          <path
+                            d="M2 2 L7 19 L10 12 L17 9 Z"
+                            fill="currentColor"
+                            stroke="currentColor"
+                            stroke-width="1.4"
+                            stroke-linejoin="round"
+                          />
+                        </svg>
+                        <span class="workflow__cursor-tag">You</span>
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {index === 1 && (
+                <div class="workflow__visual workflow__visual--graph workflow__fx" style="--a:.2;--b:.48">
+                  <div class="workflow__panel">
+                    <div class="workflow__panel-bar">
+                      <span class="workflow__panel-title">Blocks</span>
+                      <span class="workflow__panel-room">3 typed blocks · 2 typed connectors</span>
+                    </div>
+                    <div class="workflow__panel-body workflow__graph">
+                      <div class="workflow__block workflow__fx" style="--a:.26;--b:.46">
+                        <span class="workflow__block-kind">
+                          <i class="workflow__block-dot"></i>
+                          Screen
+                        </span>
+                        <span class="workflow__block-name">Checkout</span>
+                      </div>
+                      <span class="workflow__link workflow__fx" style="--a:.4;--b:.56">
+                        <span class="workflow__link-track">
+                          <span class="workflow__link-fill"></span>
+                        </span>
+                        <span class="workflow__link-dot workflow__link-dot--a"></span>
+                        <span class="workflow__link-dot workflow__link-dot--b"></span>
+                        <span class="workflow__link-label">submits</span>
+                      </span>
+                      <div class="workflow__block workflow__fx" style="--a:.44;--b:.64">
+                        <span class="workflow__block-kind">
+                          <i class="workflow__block-dot"></i>
+                          Service
+                        </span>
+                        <span class="workflow__block-name">API Gateway</span>
+                      </div>
+                      <span class="workflow__link workflow__fx" style="--a:.58;--b:.72">
+                        <span class="workflow__link-track">
+                          <span class="workflow__link-fill"></span>
+                        </span>
+                        <span class="workflow__link-dot workflow__link-dot--a"></span>
+                        <span class="workflow__link-dot workflow__link-dot--b"></span>
+                        <span class="workflow__link-label">writes</span>
+                      </span>
+                      <div class="workflow__block workflow__fx" style="--a:.6;--b:.8">
+                        <span class="workflow__block-kind">
+                          <i class="workflow__block-dot"></i>
+                          Database
+                        </span>
+                        <span class="workflow__block-name">Orders Ledger</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {index === 2 && (
+                <div class="workflow__visual workflow__visual--copilot workflow__fx" style="--a:.2;--b:.48">
+                  <div class="workflow__panel">
+                    <div class="workflow__panel-bar">
+                      <span class="workflow__panel-title">Copilot</span>
+                      <span class="workflow__panel-legend">
+                        <span>Dashed = proposed</span>
+                        <span>Solid = committed</span>
+                      </span>
+                    </div>
+                    <div class="workflow__panel-body workflow__panel-body--copilot">
+                      <div class="workflow__graph workflow__graph--copilot">
+                        <div class="workflow__block workflow__fx" style="--a:.24;--b:.44">
+                          <span class="workflow__block-kind">
+                            <i class="workflow__block-dot"></i>
+                            Service
+                          </span>
+                          <span class="workflow__block-name">API Gateway</span>
+                        </div>
+                        <span
+                          class="workflow__link workflow__link--pending workflow__fx"
+                          style="--a:.56;--b:.74"
+                        >
+                          <span class="workflow__link-track workflow__link-track--dash">
+                            <span class="workflow__link-fill"></span>
+                          </span>
+                          <span class="workflow__link-dot workflow__link-dot--a"></span>
+                          <span class="workflow__link-dot workflow__link-dot--b"></span>
+                          <span class="workflow__link-label">queues</span>
+                        </span>
+                        <div class="workflow__queue">
+                          <div
+                            class="workflow__block workflow__block--proposed workflow__fx"
+                            style="--a:.36;--b:.54"
+                          >
+                            <span class="workflow__block-kind">
+                              <i class="workflow__block-dot"></i>
+                              Queue
+                            </span>
+                            <span class="workflow__block-name">Idempotency Queue</span>
+                          </div>
+                          <div
+                            class="workflow__block workflow__block--committed workflow__fx"
+                            style="--a:.58;--b:.76"
+                          >
+                            <span class="workflow__block-kind">
+                              <i class="workflow__block-dot"></i>
+                              Queue
+                            </span>
+                            <span class="workflow__block-name">Idempotency Queue</span>
+                          </div>
+                        </div>
+                        <span
+                          class="workflow__link workflow__link--pending workflow__fx"
+                          style="--a:.56;--b:.74"
+                        >
+                          <span class="workflow__link-track workflow__link-track--dash">
+                            <span class="workflow__link-fill"></span>
+                          </span>
+                          <span class="workflow__link-dot workflow__link-dot--a"></span>
+                          <span class="workflow__link-dot workflow__link-dot--b"></span>
+                          <span class="workflow__link-label">records</span>
+                        </span>
+                        <div class="workflow__block workflow__fx" style="--a:.24;--b:.44">
+                          <span class="workflow__block-kind">
+                            <i class="workflow__block-dot"></i>
+                            Database
+                          </span>
+                          <span class="workflow__block-name">Orders Ledger</span>
+                        </div>
+                      </div>
+
+                      <div
+                        class="workflow__suggest workflow__fx"
+                        style="--a:.42;--b:.66"
+                      >
+                        <div class="workflow__suggest-head">
+                          <i class="workflow__suggest-dot"></i>
+                          Copilot suggests
+                        </div>
+                        <p class="workflow__suggest-body">
+                          Add an <strong>Idempotency Queue</strong> between the gateway and the
+                          ledger.
+                        </p>
+                        <div class="workflow__suggest-actions">
+                          <span class="workflow__suggest-btn">Dismiss</span>
+                          <span class="workflow__suggest-btn workflow__suggest-btn--on">
+                            <span class="workflow__suggest-btn-label">Accept</span>
+                            <span
+                              class="workflow__suggest-btn-label workflow__suggest-btn-label--done"
+                            >
+                              Accepted
+                            </span>
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </li>
+          ))
+        }
+      </ol>
+    </div>
   </div>
 </section>

@@ -8,7 +8,7 @@
 
 .faq__grid {
   display: grid;
-  grid-template-columns: var(--site-faq-title-col) var(--site-faq-q-w);
+  grid-template-columns: var(--site-faq-title-col) minmax(0, 1fr);
 }
 
 .faq__title {
@@ -79,6 +79,22 @@
   font-size: var(--site-fs-16);
   line-height: var(--site-lh-26);
   color: var(--site-ink-2);
+}
+
+/* FAQ scroll event: the title fades up with the section, and every row has
+   its own entry tied to its own scroll position. */
+.has-motion .faq__title {
+  --p: clamp(0, calc((var(--sp, 0) - 0.02) / 0.4), 1);
+  opacity: var(--p);
+  transform: translateY(calc((1 - var(--p)) * var(--sp-6)));
+  filter: blur(calc((1 - var(--p)) * var(--site-reveal-blur)));
+}
+
+.has-motion .faq__item {
+  opacity: var(--sp, 0);
+  transform: translateY(calc((1 - var(--sp, 0)) * var(--sp-8)));
+  filter: blur(calc((1 - var(--sp, 0)) * var(--site-reveal-blur)));
+  will-change: transform, opacity;
 }
 
 @media (max-width: 63.99rem) {

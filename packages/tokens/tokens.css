@@ -39,7 +39,7 @@
   --fs-h3: 1.5rem; --fs-lead: 1.125rem; --fs-body: .9375rem; --fs-sm: .8125rem; --fs-tag: .6875rem;
   --track-hero: -0.04em; --track-h: -0.025em; --track-eyebrow: .12em; /* eyebrow: mono, uppercase, 11px */
 
-  --sp-1: 4px; --sp-1-5: 6px; --sp-2: 8px; --sp-2-5: 10px; --sp-3: 12px; --sp-3-5: 14px; --sp-4: 16px; --sp-4-5: 18px; --sp-5: 20px; --sp-5-5: 22px; --sp-6: 24px; --sp-7: 28px; --sp-8: 32px; --sp-9: 36px; --sp-10: 40px; --sp-11: 44px; --sp-12: 48px; --sp-14: 56px; --sp-16: 64px; --sp-18: 72px; --sp-20: 80px; --sp-24: 96px; --sp-28: 112px; --sp-30: 120px; --sp-32: 128px;
+  --sp-1: 4px; --sp-1-5: 6px; --sp-2: 8px; --sp-2-5: 10px; --sp-3: 12px; --sp-3-5: 14px; --sp-4: 16px; --sp-4-5: 18px; --sp-5: 20px; --sp-5-5: 22px; --sp-6: 24px; --sp-7: 28px; --sp-8: 32px; --sp-9: 36px; --sp-10: 40px; --sp-11: 44px; --sp-12: 48px; --sp-14: 56px; --sp-16: 64px; --sp-18: 72px; --sp-20: 80px; --sp-22: 88px; --sp-24: 96px; --sp-28: 112px; --sp-30: 120px; --sp-32: 128px; --sp-56: 224px; --sp-72: 288px;
   --r-1: 6px; --r-2: 8px; --r-3: 12px; --r-card: 20px; --r-bento: 28px; --r-pill: 999px;
   --stroke: 1.25px; --stroke-ghost: 1px; --stroke-bold: 2.5px; --dash: 3 4;
   --col: 1200px; --gutter: clamp(16px, 4vw, 48px);
@@ -122,7 +122,7 @@
    Scoped to `.site` so the product keeps its own sheet. Source of truth:
    design/figma/README.md (extracted via the Figma REST API). */
 .site {
-  --site-paper: #FAF9F6;
+  --site-paper: #FFFFFF;
   --site-surface: #FFFFFF;
   --site-ink: #111111;
   --site-ink-2: #5F5F5C;        /* muted body and eyebrows (AA on paper) */
@@ -130,7 +130,7 @@
   --site-ink-3: #8A8985;        /* decorative marks only, never text */
   --site-line: #E4E2DC;
   --site-band: #EFEDE7;
-  --site-dot: #D5D3CC;
+  --site-dot: #C9C7C0;
   --site-tile: #EDEDE8;
   --site-on-dark: #FAF9F6;
   --site-on-dark-2: #B9B8B2;
@@ -139,6 +139,10 @@
   --site-cube-2: #E4E2DC;
   --site-cube-3: #C9C7C0;
   --site-focus: #111111;
+  --site-ghost: #C9C7C0;        /* decorative rules, never text */
+  --site-ink-dim: #7C7B77;      /* large display text on band (3:1+) */
+  --site-rule-soft: #D8D6D0;    /* timeline tick marks, hairline ornaments */
+  --site-dash-bg: #F1F0EC;      /* footer band ground */
 
   --site-font: "Work Sans Variable", "Work Sans", ui-sans-serif, system-ui, sans-serif;
   --site-font-mark: "Geist Variable", "Geist", ui-sans-serif, system-ui, sans-serif;
@@ -146,22 +150,24 @@
   --site-fs-12: 12px; --site-fs-13: 13px; --site-fs-14: 14px; --site-fs-15: 15px;
   --site-fs-16: 16px; --site-fs-17: 17px; --site-fs-18: 18px; --site-fs-19: 19px;
   --site-fs-20: 20px; --site-fs-24: 24px; --site-fs-26: 26px; --site-fs-28: 28px;
-  --site-fs-32: 32px; --site-fs-34: 34px; --site-fs-38: 38px; --site-fs-40: 40px;
+  --site-fs-30: 30px; --site-fs-32: 32px; --site-fs-34: 34px; --site-fs-36: 36px; --site-fs-38: 38px; --site-fs-40: 40px;
   --site-fs-44: 44px; --site-fs-48: 48px; --site-fs-52: 52px; --site-fs-56: 56px;
   --site-fs-64: 64px; --site-fs-72: 72px; --site-fs-104: 104px;
 
   --site-lh-16: 16px; --site-lh-18: 18px; --site-lh-19: 19px; --site-lh-20: 20px;
   --site-lh-21: 21px; --site-lh-22: 22px; --site-lh-23: 23px; --site-lh-24: 24px;
   --site-lh-25: 25px; --site-lh-26: 26px; --site-lh-27: 27px; --site-lh-28: 28px;
-  --site-lh-29: 29px; --site-lh-30: 30px; --site-lh-31: 31px; --site-lh-37: 37px;
+  --site-lh-29: 29px; --site-lh-30: 30px; --site-lh-31: 31px; --site-lh-32: 32px; --site-lh-34: 34px; --site-lh-37: 37px; --site-lh-40: 40px; --site-lh-44: 44px;
   --site-lh-41: 41px; --site-lh-43: 43px; --site-lh-48: 48px; --site-lh-52: 52px;
   --site-lh-56: 56px; --site-lh-60: 60px; --site-lh-62: 62px; --site-lh-69: 69px;
   --site-lh-78: 78px; --site-lh-114: 114px;
   --site-track-hero: -0.02em; --site-track-h: -0.025em; --site-track-mark: -0.05em;
 
-  --site-r-6: 6px; --site-r-8: 8px; --site-r-10: 10px; --site-r-12: 12px;
-  --site-r-14: 14px; --site-r-16: 16px; --site-r-20: 20px; --site-r-24: 24px;
-  --site-r-28: 28px; --site-r-32: 32px; --site-r-pill: 999px;
+  /* Radius is reserved for the nav notch and its Jump-to panel. Every other
+     surface on the landing is square. */
+  --site-r-6: 0px; --site-r-8: 0px; --site-r-10: 0px; --site-r-12: 0px;
+  --site-r-14: 0px; --site-r-16: 0px; --site-r-20: 0px; --site-r-24: 0px;
+  --site-r-28: 28px; --site-r-32: 32px; --site-r-pill: 0px; --site-r-notch: 999px;
 
   --site-shadow: 0 10px 30px rgb(0 0 0 / .09);
   --site-shadow-sm: 0 8px 24px rgb(0 0 0 / .09);
@@ -185,8 +191,8 @@
   --site-hero-pad-left: 120px;
   --site-hero-title-w: 643px;
   --site-hero-lede-w: 480px;
-  --site-hero-art-x: 796px;
-  --site-hero-art-y: 90px;
+  --site-hero-art-x: 900px;
+  --site-hero-art-y: 165px;
   --site-hero-art-w: 522px;
   --site-hero-art-h: 362px;
   --site-live-h: 760px;
@@ -274,6 +280,116 @@
   --site-footer-mobile-pb: 110px;
   --site-wordmark-inset: 10px;
   --site-closing-cta-gap: 78px;
+
+  /* Closing CTA — rotating cube with text around it. */
+  --site-closing-cube-w: 230px;
+  --site-closing-pad-y: 120px;
+  --site-closing-perspective: 900px;
+  --site-closing-spin: 16s;
+  --site-closing-tilt: -18deg;
+  --site-closing-title-fs: 56px;
+  --site-closing-title-lh: 60px;
+  --site-closing-note-fs: 13px;
+
+  /* Workflow timeline — replicated from the timeline reference. */
+  --site-tl-w: 880px;
+  --site-tl-pad-x: 42px;
+  --site-tl-spine-w: 12px;
+  --site-tl-gap: 34px;
+  --site-tl-row-1: 340px;
+  --site-tl-row-2: 365px;
+  --site-tl-row-3: 356px;
+  --site-tl-num-fs: 72px;
+  --site-tl-num-lh: 72px;
+  --site-tl-title-fs: 34px;
+  --site-tl-title-lh: 44px;
+  --site-tl-quote-fs: 19px;
+  --site-tl-quote-lh: 30px;
+  --site-tl-tab-w: 38px;
+  --site-tl-tab-h: 28px;
+  --site-tl-tab-fs: 11px;
+  --site-tl-tick-w: 56px;
+  --site-tl-quote-w: 330px;
+  --site-tl-chip-pad-x: 10px;
+  --site-tl-traveler: 14px;
+  --site-tl-node-w: 128px;
+  --site-tl-sketch-w: 280px;
+  --site-tl-dot: 5px;
+  --site-tl-tick-line: 1px;
+  --site-tl-head-pad-top: 165px;
+  --site-tl-head-gap: 90px;
+
+  /* Hero cube mark and sitewide motion. */
+  --site-hero-cube-w: 300px;
+  --site-hero-cube-w-sm: 250px;
+  --site-cube-stroke: 2.5px;
+  --site-cube-stroke-sm: 1.75px;
+  --site-cube-dash: 2px 7px;
+  --site-cube-dot-r: 2.6px;
+  --site-reveal-shift: 18px;
+  --site-reveal-blur: 6px;
+  --site-blur-hover: 0.35px;
+  --site-blur-hover-soft: 0.25px;
+  --site-tilt-perspective: 1200px;
+  --site-reveal-stagger: 70ms;
+  --site-cube-spin: 22s;
+  --site-hero-exit-shift: 48px;
+  --site-hero-cube-exit-shift: 80px;
+  --site-scrub-lift: 24px;
+  --site-closing-tilt: -14deg;
+
+  /* Workflow v2 — the train line and its stations. */
+  --site-tl2-rail-col: 76px;
+  --site-tl2-rail-line: 2px;
+  --site-tl2-rail-dash: 3px;
+  --site-tl2-rail-gap: 7px;
+  --site-tl2-node: 28px;
+  --site-tl2-node-dot: 10px;
+  --site-tl2-train-w: 26px;
+  --site-tl2-train-h: 30px;
+  --site-tl2-pad-top: 10px;
+  --site-tl2-row-gap: 104px;
+  --site-tl2-content-gap: 56px;
+  --site-tl2-copy-w: 380px;
+  --site-tl2-visual-w: 560px;
+  --site-tl2-link-dot: 7px;
+  --site-tl2-link-w: 88px;
+  --site-tl2-sketch-stroke: 1.6px;
+  --site-tl2-panel-dot-gap: 18px;
+  --site-tl2-panel-h: 236px;
+  --site-tl2-panel-pad: 20px;
+  --site-tl2-head-gap: 72px;
+  --site-tl2-num-fs: 76px;
+  --site-tl2-num-lh: 76px;
+  --site-tl2-title-fs: 38px;
+  --site-tl2-title-lh: 44px;
+  --site-tl2-body-fs: 17px;
+  --site-tl2-body-lh: 28px;
+  --site-tl2-sketch-w: 470px;
+  --site-tl2-sketch-h: 190px;
+  --site-tl2-block-w: 138px;
+  --site-tl2-block-h: 62px;
+  --site-tl2-suggest-w: 330px;
+  --site-tl2-col-w: 1120px;
+
+  /* Footer — Kinetic-style underlay: links, inquiries, email, legal, band. */
+  --site-foot-top: 36px;
+  --site-foot-gap: 56px;
+  --site-foot-col-title-fs: 11px;
+  --site-foot-col-title-track: .08em;
+  --site-foot-link-fs: 14px;
+  --site-foot-link-lh: 20px;
+  --site-foot-small-fs: 12px;
+  --site-foot-input-w: 230px;
+  --site-foot-band-pad-top: 44px;
+  --site-foot-band-pad-bottom: 32px;
+  --site-foot-band-fs: 48px;
+  --site-foot-band-lh: 52px;
+  --site-foot-band-gap: 64px;
+  --site-foot-tagline-w: 620px;
+  --site-foot-wordmark-w: 1292px;
+  --site-foot-wordmark-compact-w: 1080px;
+  --site-foot-legal-gap: 28px;
   --site-pill-pad-y: 11px;
   --site-pill-pad-x: 18px;
   --site-footer-col-1: 125px;

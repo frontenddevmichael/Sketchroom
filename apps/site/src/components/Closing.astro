@@ -1,10 +1,21 @@
 ---
 import { APP } from "../config";
+import Cube from "./Cube.astro";
 ---
 
-<section class="closing" aria-labelledby="closing-title">
-  <h2 class="closing__title" id="closing-title">
-    The best time to find a missing box<br />is before anyone writes the code.
-  </h2>
-  <a class="closing__cta" href={APP.signUp}>Start sketching</a>
+<section class="closing" data-scrub aria-labelledby="closing-title">
+  <div class="closing__inner">
+    <h2 class="closing__title" id="closing-title">
+      <span class="closing__line closing__line--top">The best time to find a missing box</span>
+      <span class="closing__line closing__line--bottom">is before anyone writes the code.</span>
+    </h2>
+
+    <div class="closing__stage" aria-hidden="true">
+      <Cube class="closing__cube" interactive />
+    </div>
+
+    <div class="closing__foot">
+      <a class="closing__cta" href={APP.signUp}>Start sketching</a>
+    </div>
+  </div>
 </section>

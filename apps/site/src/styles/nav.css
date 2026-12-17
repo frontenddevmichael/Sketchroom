@@ -1,10 +1,12 @@
 /* Nav: dark floating island (desktop/tablet) and the compact phone header.
-   The island opens the "Jump to" panel from the Figma Nav island states frame
-   on hover, or when one of its cards takes keyboard focus. */
+   The mark toggles the "Jump to" panel from the Figma Nav island states
+   frame; keyboard focus on a card opens it too. The island links stay usable
+   with a pointer and the island keeps the only radius on the site. */
 
 .site-nav {
   position: relative;
   z-index: var(--z-panel);
+  background: var(--site-paper);
 }
 
 @media (min-width: 48rem) {
@@ -129,7 +131,7 @@
   justify-content: center;
   width: var(--site-nav-cta-w);
   height: var(--site-nav-cta-h);
-  border-radius: var(--site-r-20);
+  border-radius: var(--site-r-notch);
   background: var(--site-on-dark);
   color: var(--site-ink);
   font-size: var(--site-fs-14);
@@ -156,21 +158,20 @@
   box-shadow: var(--site-shadow);
   color: var(--site-on-dark);
   opacity: 0;
-  visibility: hidden;
   pointer-events: none;
-  transition:
-    opacity var(--t-fast) var(--ease-out),
-    visibility var(--t-fast) var(--ease-out);
+  transition: opacity var(--t-fast) var(--ease-out);
 }
 
-.site-nav__dock:hover .site-nav__open,
+/* The mark toggles the panel (data-open comes from site.ts). The panel stays
+   in the tab order: its cards can take focus while it is transparent, and
+   focus opens it in place of the island. */
+.site-nav__dock[data-open] .site-nav__open,
 .site-nav__dock:has(.site-nav__open :focus-visible) .site-nav__open {
   opacity: 1;
-  visibility: visible;
   pointer-events: auto;
 }
 
-.site-nav__dock:hover .site-nav__island,
+.site-nav__dock[data-open] .site-nav__island,
 .site-nav__dock:has(.site-nav__open :focus-visible) .site-nav__island {
   opacity: 0;
   visibility: hidden;
@@ -181,6 +182,12 @@
   display: flex;
   align-items: center;
   gap: var(--sp-2-5);
+  width: fit-content;
+  border-radius: var(--site-r-8);
+}
+
+.site-nav__open-head:hover .site-nav__open-label {
+  color: var(--site-on-dark);
 }
 
 .site-nav__open-head img {

@@ -1,0 +1,49 @@
+---
+/**
+ * The Sketchroom box. The WebGL cube (scripts/cube.ts, adapted from the
+ * owner's CubeLogo3D) mounts into .cube__mount when motion is allowed. The
+ * SVG mark below is the fallback for no JS, reduced motion or no WebGL; at
+ * rest both show the locked logo mark.
+ */
+interface Props {
+  class?: string;
+  interactive?: boolean;
+}
+const { class: className = "", interactive = false } = Astro.props;
+---
+
+<div
+  class:list={["cube", className]}
+  aria-hidden="true"
+  data-cube
+  data-cube-interactive={interactive ? "true" : undefined}
+>
+  <span class="cube__mount" data-cube-mount></span>
+  <svg
+    class="cube__svg"
+    viewBox="0 0 64 64"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    focusable="false"
+  >
+    <g class="cube__edges">
+      <path class="cube__edge" data-edge="0" d="M32 12 L49.32 22"></path>
+      <path class="cube__edge" data-edge="1" d="M32 12 L14.68 22"></path>
+      <path class="cube__edge" data-edge="2" d="M49.32 22 L49.32 42"></path>
+      <path class="cube__edge" data-edge="3" d="M49.32 42 L32 52"></path>
+      <path class="cube__edge" data-edge="4" d="M32 52 L14.68 42"></path>
+      <path
+        class="cube__edge cube__edge--dash"
+        data-edge="5"
+        d="M14.68 22 L14.68 42"
+      ></path>
+      <path class="cube__edge" data-edge="6" d="M14.68 22 L32 32"></path>
+      <path class="cube__edge" data-edge="7" d="M32 32 L49.32 22"></path>
+      <path class="cube__edge" data-edge="8" d="M32 32 L32 52"></path>
+      <path class="cube__edge is-off" data-edge="9" d="M32 12 L32 32"></path>
+      <path class="cube__edge is-off" data-edge="10" d="M32 32 L49.32 42"></path>
+      <path class="cube__edge is-off" data-edge="11" d="M32 32 L14.68 42"></path>
+    </g>
+    <circle class="cube__dot" data-cube-dot cx="14.68" cy="42" r="2.6"></circle>
+  </svg>
+</div>

@@ -1,5 +1,4 @@
-/* Landing base — light only: the Figma source has one warm-paper palette.
-   All values come from the .site tokens in packages/tokens/tokens.css. */
+/* Landing base. All values come from the .site tokens in packages/tokens/tokens.css. */
 
 html {
   scroll-behavior: smooth;
@@ -90,9 +89,7 @@ body.site {
   translate: 0 0;
 }
 
-/* Phone and tablet rhythm: the Figma mobile frame stacks every section with a
-   64px gap and lets each component size itself. Desktop uses the fixed frame
-   heights instead (set per component). */
+/* Phone and tablet rhythm: every section stacks with a 64px gap. */
 @media (max-width: 63.99rem) {
   body.site main {
     display: flex;
@@ -106,5 +103,107 @@ body.site {
   body.site main {
     gap: var(--sp-24);
     padding-top: var(--sp-18);
+  }
+}
+
+/* Footer underlay: when the footer fits the viewport (site.ts adds
+   .site--footer-reveal), main paints a solid sheet above the sticky footer, so
+   the page scrolls up and reveals the footer underneath it. */
+body.site main {
+  position: relative;
+  z-index: 1;
+  background: var(--site-paper);
+}
+
+body.site--footer-reveal .site-footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 0;
+}
+
+/* Scroll-linked motion. site.ts writes --sp (0..1) on every [data-scrub]
+   section and [data-scrub-item] element as it moves through the viewport, and
+   --out (0..1) as a section leaves the top. Each section's CSS turns those
+   numbers into its own motion. Defaults stay at rest when JS is off. */
+.has-motion .site [data-scrub],
+.has-motion .site [data-scrub-item] {
+  --sp: 0;
+}
+
+/* Buttons and text links: blur-fade on hover, small lift on press. */
+.site :is(.hero__cta, .hero__see, .site-nav__cta, .live__btn, .thumb__cta, .closing__cta, .footer__submit) {
+  transition:
+    opacity var(--t-fast) var(--ease-out),
+    filter var(--t-fast) var(--ease-out),
+    transform var(--t-fast) var(--ease-out),
+    background var(--t-fast) var(--ease-out);
+}
+
+.site :is(.hero__cta, .hero__see, .site-nav__cta, .live__btn, .thumb__cta, .closing__cta, .footer__submit):hover {
+  filter: blur(var(--site-blur-hover));
+  transform: translateY(calc(var(--sp-1) * -0.5));
+}
+
+.site :is(.hero__cta, .hero__see, .site-nav__cta, .live__btn, .thumb__cta, .closing__cta, .footer__submit):active {
+  transform: translateY(0);
+}
+
+/* Cube mark: an SVG wireframe projected from a real cube. At rest it is the
+   locked logo mark; site.ts turns it on its vertical axis and hides the edges
+   that face away, so the outline keeps reading like the 2D mark. */
+.site .cube {
+  position: relative;
+  width: var(--cube-s);
+  height: var(--cube-s);
+  color: var(--site-ink);
+}
+
+.site .cube__mount {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+.site .cube[data-cube-interactive="true"] {
+  pointer-events: auto;
+}
+
+.site .cube.has-webgl .cube__svg {
+  visibility: hidden;
+}
+
+.site .cube__svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.site .cube__edge {
+  fill: none;
+  stroke: var(--site-ink);
+  stroke-width: var(--site-cube-stroke);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  transition: opacity var(--t-fast) linear;
+}
+
+.site .cube__edge--dash {
+  stroke-dasharray: var(--site-cube-dash);
+}
+
+.site .cube__edge.is-off {
+  opacity: 0;
+}
+
+.site .cube__dot {
+  fill: var(--site-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site :is(.hero__cta, .hero__see, .site-nav__cta, .live__btn, .thumb__cta, .closing__cta, .footer__submit):hover {
+    filter: none;
+    transform: none;
   }
 }

@@ -26,13 +26,13 @@ const faqs: Faq[] = [
 ];
 ---
 
-<section class="faq" id="questions" aria-labelledby="faq-title">
+<section class="faq" id="questions" data-scrub aria-labelledby="faq-title">
   <div class="wrap faq__grid">
     <h2 class="faq__title" id="faq-title">Questions</h2>
     <div class="faq__list">
       {
         faqs.map((item) => (
-          <details class="faq__item">
+          <details class="faq__item" data-scrub-item>
             <summary class="faq__q">
               <span class="faq__q-text">
                 {item.qShort ? (

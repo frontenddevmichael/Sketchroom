@@ -23,6 +23,53 @@
   margin-top: var(--site-features-pad-top);
 }
 
+/* Features scroll event: the heading fades up with the section, then each
+   card has its own entry (perspective lift, opacity, blur) as it reaches the
+   middle of the viewport. Inside a card, title, copy and chips follow. */
+.has-motion .features__title {
+  --p: clamp(0, calc((var(--sp, 0) - 0.05) / 0.45), 1);
+  opacity: var(--p);
+  transform: translateY(calc((1 - var(--p)) * var(--site-scrub-lift)));
+  filter: blur(calc((1 - var(--p)) * var(--site-reveal-blur)));
+}
+
+.has-motion .features__card {
+  opacity: var(--sp, 0);
+  transform: perspective(var(--site-tilt-perspective)) rotateX(calc((1 - var(--sp, 0)) * 7deg))
+    translateY(calc((1 - var(--sp, 0)) * var(--sp-16)));
+  transform-origin: 50% 100%;
+  filter: blur(calc((1 - var(--sp, 0)) * var(--site-reveal-blur)));
+  will-change: transform, opacity;
+}
+
+.has-motion .features__name,
+.has-motion .features__copy,
+.has-motion .features__chips {
+  --q: clamp(0, calc((var(--sp, 0) - var(--a, 0)) / (var(--b, 1) - var(--a, 0))), 1);
+  opacity: var(--q);
+  transform: translateY(calc((1 - var(--q)) * var(--sp-3)));
+}
+
+.has-motion .features__name {
+  --a: 0.1;
+  --b: 0.38;
+}
+
+.has-motion .features__copy {
+  --a: 0.22;
+  --b: 0.52;
+}
+
+.has-motion .features__chips {
+  --a: 0.42;
+  --b: 0.72;
+}
+
+.has-motion .features__art {
+  opacity: clamp(0.2, calc(var(--sp, 0) * 1.4), 1);
+  transform: translateY(calc((1 - var(--sp, 0)) * var(--sp-8))) scale(calc(0.94 + 0.06 * var(--sp, 0)));
+}
+
 .features__card {
   position: relative;
   box-sizing: border-box;

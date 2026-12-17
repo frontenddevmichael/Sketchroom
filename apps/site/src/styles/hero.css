@@ -78,44 +78,70 @@
 
 .hero__art--mobile {
   display: none;
+  --cube-period: var(--site-cube-spin);
 }
 
-/* 5-block isometric cluster: percentages keep the stagger intact at any size. */
+/* The cube logo mark as a 3D wireframe, turning on its vertical axis (site.ts). */
 .hero__art--desktop {
+  --cube-s: var(--site-hero-cube-w);
+  --cube-period: var(--site-cube-spin);
   position: relative;
-  width: var(--site-hero-art-w);
-  height: var(--site-hero-art-h);
+  display: grid;
+  place-items: center;
+  width: var(--cube-s);
+  height: var(--cube-s);
 }
 
-.iso {
-  position: absolute;
-  width: 40.23%;
-  height: auto;
+.hero__cube {
+  transform-origin: center;
 }
 
-.iso--1 {
-  left: 19.92%;
-  top: 0;
+/* Hero scroll event: the copy lifts and fades as the hero leaves the top,
+   while the cube lags behind. */
+.has-motion .hero .hero__copy {
+  opacity: clamp(0.12, calc(1 - var(--out, 0) * 0.88), 1);
+  transform: translateY(calc(var(--out, 0) * var(--site-hero-exit-shift) * -1));
+  will-change: transform, opacity;
 }
 
-.iso--2 {
-  left: 39.85%;
-  top: 16.57%;
+.has-motion .hero__art--desktop,
+.has-motion .hero__art--mobile {
+  opacity: clamp(0.2, calc(1 - var(--out, 0) * 0.7), 1);
+  transform: translateY(calc(var(--out, 0) * var(--site-hero-cube-exit-shift)));
 }
 
-.iso--3 {
-  left: 0;
-  top: 16.57%;
+/* Intro: each copy block blur-fades in on load, then the scroll event takes over. */
+.has-motion .hero__copy > * {
+  animation: hero-in var(--t-reveal) var(--ease-out) both;
 }
 
-.iso--4 {
-  left: 19.92%;
-  top: 33.15%;
+.has-motion .hero__copy > :nth-child(1) {
+  animation-delay: 40ms;
 }
 
-.iso--5 {
-  left: 59.77%;
-  top: 33.15%;
+.has-motion .hero__copy > :nth-child(2) {
+  animation-delay: 130ms;
+}
+
+.has-motion .hero__copy > :nth-child(3) {
+  animation-delay: 210ms;
+}
+
+.has-motion .hero__copy > :nth-child(4) {
+  animation-delay: 280ms;
+}
+
+@keyframes hero-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--sp-5));
+    filter: blur(var(--site-reveal-blur));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
 }
 
 /* Desktop 1440+: the Figma frame geometry, centred at any wider viewport. */
@@ -209,10 +235,10 @@
   }
 
   .hero__art--desktop {
+    --cube-s: clamp(var(--site-hero-cube-w-sm), 26vw, var(--site-hero-cube-w));
     flex: none;
-    width: clamp(var(--site-hero-art-sm), 36vw, var(--site-hero-art-w));
-    height: auto;
-    aspect-ratio: 522 / 362;
+    width: var(--cube-s);
+    height: var(--cube-s);
   }
 }
 
@@ -282,6 +308,7 @@
   }
 
   .hero__art--mobile {
+    --cube-s: var(--site-hero-tablet-img-w);
     display: grid;
     flex: none;
     place-items: center;
@@ -289,9 +316,8 @@
     height: var(--site-hero-tablet-art-h);
   }
 
-  .hero__art--mobile img {
-    width: var(--site-hero-tablet-img-w);
-    height: auto;
+  .hero__art--mobile {
+    --site-cube-stroke: var(--site-cube-stroke-sm);
   }
 }
 
@@ -344,16 +370,15 @@
   }
 
   .hero__art--mobile {
+    --cube-s: var(--site-hero-mobile-img-w);
     display: grid;
     place-items: center;
     height: var(--site-hero-mobile-art-h);
     margin-top: var(--sp-6);
   }
 
-  .hero__art--mobile img {
-    width: var(--site-hero-mobile-img-w);
-    height: var(--site-hero-mobile-img-h);
-    translate: 0 var(--site-hero-mobile-img-shift);
+  .hero__art--mobile {
+    --site-cube-stroke: var(--site-cube-stroke-sm);
   }
 }
 
