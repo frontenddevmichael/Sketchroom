@@ -91,7 +91,7 @@
   z-index: 2;
   top: 0;
   bottom: 0;
-  left: calc(var(--site-tl2-rail-col) / 2);
+  left: calc(var(--site-tl2-copy-w) + var(--site-tl2-rail-col) / 2);
   width: var(--site-tl2-rail-line);
   translate: -50% 0;
   pointer-events: none;
@@ -189,7 +189,7 @@
 .workflow__step {
   --tp: 1;
   display: grid;
-  grid-template-columns: var(--site-tl2-rail-col) minmax(0, var(--site-tl2-copy-w)) minmax(0, 1fr);
+  grid-template-columns: minmax(0, var(--site-tl2-copy-w)) var(--site-tl2-rail-col) minmax(0, 1fr);
   column-gap: clamp(var(--sp-6), 4vw, var(--sp-14));
   align-items: start;
 }
@@ -236,7 +236,7 @@
 }
 
 .workflow__copy {
-  grid-column: 2;
+  grid-column: 1;
   grid-row: 1;
   padding-top: var(--site-tl2-pad-top);
 }
