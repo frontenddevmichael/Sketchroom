@@ -1,54 +1,57 @@
 ---
-import { APP } from "../config";
-import Icon from "./Icon.astro";
-import "../styles/faq.css";
+type Faq = { q: string; qShort?: string; a: string };
 
-const questions = [
+const faqs: Faq[] = [
   {
-    q: "Does the canvas need AI?",
-    a: "No. Blocks, connectors, presence and the compiler all work without it. AI is a collaborator you can hide.",
+    q: "What is Sketchroom?",
+    a: "Sketchroom is a real-time planning canvas for developers and designers. Teams sketch architecture, wireframes and feature plans as typed blocks joined by typed connectors, and the committed canvas compiles into a Markdown spec that coding agents can build from.",
   },
   {
-    q: "What does “committed” mean?",
-    a: "Committed is the solid state: a human accepted it. Only committed structure enters the spec. Proposals stay dashed and are listed as do-not-build.",
+    q: "Is it free to start?",
+    a: "Yes. You can open a room and sketch without paying: the canvas works fully without AI, and typed blocks, connectors, notes and spec export cost nothing. The copilot is the only feature that uses credits. A monthly grant tops your balance back up to the free floor, and extra credits are bought in packs through Paystack.",
   },
   {
-    q: "What comes out of the compiler?",
-    a: "Markdown: SPEC.md, TASKS.md, agent instructions and one file per committed component. Same canvas, same bytes.",
+    q: "How does the copilot work?",
+    a: "You ask in plain language and the copilot proposes changes as dashed items: blocks, notes and connectors it thinks are missing. Nothing it suggests becomes real until a person accepts it. Dismissed proposals stay out of the canvas and out of the spec, and every other part of the canvas keeps working when the copilot is off or out of credits.",
   },
   {
-    q: "Can the AI change my canvas on its own?",
-    a: "No. It proposes dashed items. You accept or reject each one; nothing is committed for you.",
+    q: "Can my team edit at the same time?",
+    qShort: "Can my team edit together?",
+    a: "Yes. Rooms are live: everyone in a room sees edits and other people's cursors as they happen. Invite teammates as owners, editors or viewers, and change or remove their access at any time.",
   },
   {
-    q: "How do credits work?",
-    a: "Only AI runs spend credits, and the cost is shown first. The canvas, templates and compiler never cost credits.",
+    q: "Can I export my work?",
+    a: "Yes. The committed canvas compiles deterministically, with no AI involved, into an agent-ready Markdown pack: an instruction file, per-component files and a task list, plus a PNG or SVG of the canvas. Export works with zero credits.",
   },
 ];
 ---
 
-<section class="faq section" id="questions" aria-labelledby="faq-title">
-  <div class="wrap">
-    <div class="faq__head" data-reveal>
-      <h2 class="faq__title" id="faq-title">Frequently asked questions</h2>
-      <a class="faq__contact link-underline" href={APP.signIn}>
-        Contact support
-        <Icon name="arrowUpRight" size={14} />
-      </a>
-    </div>
-
-    <div class="faq__list" data-reveal style="--i: 1">
-      {questions.map((item) => (
-        <details class="faq__item" name="faq">
-          <summary class="faq__row">
-            <span class="faq__q">{item.q}</span>
-            <span class="faq__sign" aria-hidden="true"></span>
-          </summary>
-          <div class="faq__body">
-            <p>{item.a}</p>
-          </div>
-        </details>
-      ))}
+<section class="faq" id="questions" aria-labelledby="faq-title">
+  <div class="wrap faq__grid">
+    <h2 class="faq__title" id="faq-title">Questions</h2>
+    <div class="faq__list">
+      {
+        faqs.map((item) => (
+          <details class="faq__item">
+            <summary class="faq__q">
+              <span class="faq__q-text">
+                {item.qShort ? (
+                  <>
+                    <span class="faq__q-long">{item.q}</span>
+                    <span class="faq__q-short">{item.qShort}</span>
+                  </>
+                ) : (
+                  item.q
+                )}
+              </span>
+              <span class="faq__icon" aria-hidden="true">
+                +
+              </span>
+            </summary>
+            <p class="faq__a">{item.a}</p>
+          </details>
+        ))
+      }
     </div>
   </div>
 </section>

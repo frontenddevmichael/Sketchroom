@@ -1,0 +1,261 @@
+/* Live canvas: the product's real canvas sits in the body of the white card on
+   tablet and desktop. On phones the Figma frame shows a compact static card. */
+
+.live {
+  background: var(--site-paper);
+}
+
+@media (min-width: 64rem) {
+  .live {
+    height: var(--site-live-h);
+    padding-top: var(--sp-5);
+  }
+}
+
+.live__card {
+  display: none;
+}
+
+.live-mobile {
+  display: none;
+}
+
+@media (min-width: 48rem) {
+  .live__card {
+    display: block;
+    overflow: hidden;
+    border-radius: var(--site-r-16);
+    background: var(--site-surface);
+    box-shadow: var(--site-shadow);
+  }
+}
+
+.live__head {
+  display: flex;
+  align-items: center;
+  gap: var(--site-live-collab-gap);
+  height: var(--site-live-head-h);
+  padding-inline: var(--sp-6);
+}
+
+.live__room {
+  font-size: var(--site-fs-15);
+  font-weight: 500;
+  line-height: var(--site-lh-18);
+  color: var(--site-ink);
+}
+
+.live__collab {
+  font-size: var(--site-fs-14);
+  line-height: var(--site-lh-16);
+  color: var(--site-ink-2);
+}
+
+.live__tag {
+  margin-inline-start: auto;
+  font-size: var(--site-fs-14);
+  line-height: var(--site-lh-16);
+  color: var(--site-ink-2);
+}
+
+.live__body {
+  position: relative;
+  height: var(--site-live-body-h);
+  border-block: var(--site-hair) solid var(--site-line);
+  background-color: var(--site-surface);
+  background-image: radial-gradient(
+    circle,
+    var(--site-dot) var(--site-dot-r),
+    transparent var(--site-dot-r)
+  );
+  background-size: var(--site-dot-gap) var(--site-dot-gap);
+  background-position: var(--site-dot-offset) var(--site-dot-offset);
+}
+
+@media (max-width: 63.99rem) {
+  .live__body {
+    height: var(--site-live-body-sm);
+  }
+}
+
+.live__frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: transparent;
+}
+
+.live__shield {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.live__body[data-active] .live__shield {
+  display: none;
+}
+
+.live__hint {
+  position: absolute;
+  inset-inline-end: var(--sp-4);
+  inset-block-end: var(--sp-4);
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--site-r-pill);
+  background: var(--site-ink);
+  color: var(--site-on-dark);
+  font-size: var(--site-fs-12);
+  font-weight: 500;
+  line-height: var(--site-lh-16);
+  opacity: 0;
+  transition: opacity var(--t-fast) var(--ease-out);
+}
+
+.live__body:hover .live__hint,
+.live__shield:focus-visible .live__hint {
+  opacity: 1;
+}
+
+.live__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-6);
+  min-height: var(--site-live-foot-h);
+  padding: var(--sp-4) var(--sp-3-5) var(--sp-4) var(--sp-8);
+}
+
+@media (max-width: 63.99rem) {
+  .live__foot {
+    flex-wrap: wrap;
+    row-gap: var(--sp-3);
+    padding: var(--sp-5) var(--sp-6);
+  }
+}
+
+.live__note {
+  font-size: var(--site-fs-15);
+  line-height: var(--site-lh-18);
+  color: var(--site-ink);
+}
+
+.live__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  flex: none;
+}
+
+.live__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--site-btn-sm-h);
+  padding: var(--sp-2-5) var(--sp-4);
+  border: 0;
+  border-radius: var(--site-r-8);
+  font-size: var(--site-fs-14);
+  font-weight: 500;
+  line-height: var(--site-lh-16);
+  cursor: pointer;
+  transition: opacity var(--t-fast) var(--ease-out);
+}
+
+.live__btn:hover {
+  opacity: 0.86;
+}
+
+.live__btn--ghost {
+  background: var(--site-surface);
+  color: var(--site-ink);
+  box-shadow: var(--site-shadow);
+}
+
+.live__btn--ink {
+  background: var(--site-ink);
+  color: var(--site-surface);
+}
+
+/* Phone: compact static card from Landing / Mobile. */
+@media (max-width: 47.99rem) {
+  .live-mobile {
+    display: block;
+    padding: var(--sp-4);
+    border-radius: var(--site-r-24);
+    background: var(--site-surface);
+    box-shadow: var(--site-shadow-sm);
+  }
+}
+
+.live-mobile__room {
+  font-size: var(--site-fs-13);
+  line-height: var(--site-lh-20);
+  color: var(--site-ink-2);
+}
+
+.live-mobile__blocks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2-5);
+  margin-top: var(--sp-2-5);
+}
+
+.live-mobile__block {
+  padding: var(--sp-4);
+  border-radius: var(--site-r-16);
+  background: var(--site-paper);
+  box-shadow: var(--site-shadow-sm);
+}
+
+.live-mobile__tag {
+  display: block;
+  font-size: var(--site-fs-12);
+  line-height: var(--site-lh-18);
+  color: var(--site-ink-2);
+}
+
+.live-mobile__name {
+  display: block;
+  margin-top: var(--sp-1);
+  font-size: var(--site-fs-18);
+  font-weight: 500;
+  line-height: var(--site-lh-27);
+  color: var(--site-ink);
+}
+
+.live-mobile__suggest {
+  margin-top: var(--sp-2-5);
+  padding: var(--sp-4-5);
+  border-radius: var(--site-r-24);
+  background: var(--site-ink);
+  box-shadow: var(--site-shadow-sm);
+  color: var(--site-on-dark);
+}
+
+.live-mobile__suggest-copy {
+  font-size: var(--site-fs-15);
+  line-height: var(--site-lh-23);
+}
+
+.live-mobile__accept {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--site-thumb-cta-w);
+  margin-top: var(--sp-2-5);
+  padding: var(--sp-3-5) var(--sp-5-5);
+  border-radius: var(--site-r-pill);
+  background: var(--site-on-dark);
+  color: var(--site-ink);
+  font-size: var(--site-fs-15);
+  font-weight: 500;
+  line-height: var(--site-lh-23);
+  box-shadow: var(--site-shadow-sm);
+}

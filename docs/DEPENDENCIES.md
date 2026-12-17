@@ -35,13 +35,13 @@ Every addition needs one line here: name, pinned version (the lockfile is the pi
 | @fontsource-variable/geist | 5.2.8 | Self-hosted Geist, no third-party font request, OFL | 30–60 kB per subset used |
 | @fontsource-variable/geist-mono | 5.2.7 | Self-hosted Geist Mono for eyebrows, tags, counts | 20–40 kB |
 | @fontsource-variable/inter | 5.3.2 | Self-hosted Inter for the account sheet, matching the owner's landing reference; only `/signin` sets `--font-auth`, so other routes keep Geist | 40–60 kB per subset used |
+| @fontsource-variable/work-sans | 5.3.1 | Self-hosted Work Sans, the Figma landing page's typeface (variable weight axis; only `.site` sets `--site-font`, the app keeps Geist) | 30–50 kB latin subset used |
 
 ## Runtime: site
 
 | Package | Version | Why | Size (gzip, approx.) |
 | --- | --- | --- | --- |
-| astro | 7.5.2 | Static marketing site (`apps/site`): file-based pages, zero client framework, no Excalidraw in this bundle | build tool; no client runtime beyond small typed modules |
-| lenis | 1.3.11 | Smooth scrolling on the marketing site only; never initialised under reduced motion, and paused while the mobile menu dialog is open | ~4 kB |
+| astro | 7.5.2 | Static marketing site (`apps/site`): file-based pages, zero client framework; the live canvas is an iframe to the app's `/embed.html` entry, so Excalidraw never enters this bundle | build tool; no client runtime beyond small typed modules |
 | @astrojs/check | 0.9.12 | `astro check` for the site typecheck gate (dev only) | n/a |
 | typescript | 5.9.3 | Strict types, one version across the workspace (dev) | n/a |
 

@@ -1,77 +1,65 @@
 ---
 import { APP } from "../config";
-import Icon from "./Icon.astro";
-import Logo from "./Logo.astro";
 
 const links = [
-  { href: "#product", label: "Product" },
-  { href: "#how", label: "How it works" },
-  { href: "#compiler", label: "Compiler" },
-  { href: "#questions", label: "FAQ" },
+  { label: "Product", href: "/#features" },
+  { label: "Canvas", href: "/#canvas" },
 ];
 
-const number = (index: number) => String(index + 1).padStart(3, "0");
+const jumps = [
+  { label: "Sketch", sub: "Draw loose", href: "/#canvas" },
+  { label: "Structure", sub: "Typed blocks", href: "/#how" },
+  { label: "Copilot", sub: "Dashed ideas", href: "/#copilot" },
+];
 ---
 
-<header class="site-nav" data-nav>
-  <div class="site-nav__bar wrap">
-    <Logo />
+<header class="site-nav">
+  <div class="site-nav__mobile">
+    <a class="site-nav__mobile-logo" href="/" aria-label="Sketchroom home">
+      <img src="/art/mobile-logo.svg" width="26" height="30" alt="" />
+    </a>
+    <a class="site-nav__mobile-login" href={APP.signIn}>Log in</a>
+  </div>
 
-    <nav class="site-nav__links" aria-label="Primary">
-      {links.map((link) => (
-        <a href={link.href}>{link.label}</a>
-      ))}
-    </nav>
-
-    <div class="site-nav__actions">
-      <button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-pressed="false">
-        <Icon name="moon" size={18} class="theme-toggle__moon" />
-        <Icon name="sun" size={18} class="theme-toggle__sun" />
-      </button>
-      <a class="site-nav__login link-underline" href={APP.signIn}>Log in</a>
-      <a class="btn btn--ink site-nav__cta" href={APP.signUp}>Start free</a>
-      <button
-        class="icon-btn site-nav__menu"
-        type="button"
-        data-menu-open
-        aria-label="Open menu"
-        aria-expanded="false"
-        aria-controls="site-menu"
-      >
-        <Icon name="menu" size={20} />
-      </button>
+  <div class="site-nav__dock">
+    <div class="site-nav__island">
+      <a class="site-nav__mark" href="/" aria-label="Sketchroom home">
+        <img src="/art/nav-mark.svg" width="36" height="36" alt="" />
+      </a>
+      <nav class="site-nav__links" aria-label="Primary">
+        {links.map((link) => <a href={link.href}>{link.label}</a>)}
+      </nav>
+      <a class="site-nav__login" href={APP.signIn}>Log in</a>
+      <a class="site-nav__cta" href={APP.signUp}>Start sketching</a>
     </div>
+
+    <nav class="site-nav__open" aria-label="Jump to">
+      <div class="site-nav__open-head">
+        <img src="/art/nav-mark.svg" width="36" height="36" alt="" />
+        <span class="site-nav__open-label">Jump to</span>
+      </div>
+      <div class="site-nav__cards">
+        {
+          jumps.map((jump) => (
+            <a class="site-nav__card" href={jump.href}>
+              <span class="site-nav__card-mark">
+                <img src="/art/nav-mark.svg" width="56" height="56" alt="" />
+              </span>
+              <span class="site-nav__card-title">{jump.label}</span>
+              <span class="site-nav__card-sub">{jump.sub}</span>
+            </a>
+          ))
+        }
+      </div>
+    </nav>
   </div>
 </header>
 
-<dialog class="site-menu" id="site-menu" aria-label="Menu" data-site-menu>
-  <div class="site-menu__inner">
-    <div class="site-menu__head">
-      <Logo />
-      <button class="icon-btn" type="button" data-menu-close aria-label="Close menu">
-        <Icon name="close" size={22} />
-      </button>
-    </div>
-
-    <nav class="site-menu__links" aria-label="Menu">
-      {links.map((link, index) => (
-        <a href={link.href}>
-          <span>{link.label}</span>
-          <span class="site-menu__num">{number(index)}</span>
-        </a>
-      ))}
-    </nav>
-
-    <div class="site-menu__foot">
-      <div class="site-menu__row">
-        <span>Appearance</span>
-        <button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-pressed="false" aria-label="Switch theme">
-          <Icon name="moon" size={18} class="theme-toggle__moon" />
-          <Icon name="sun" size={18} class="theme-toggle__sun" />
-        </button>
-      </div>
-      <a class="btn btn--ghost btn--large btn--block" href={APP.signIn}>Log in</a>
-      <a class="btn btn--ink btn--large btn--block" href={APP.signUp}>Start free</a>
-    </div>
-  </div>
-</dialog>
+<nav class="thumb" aria-label="Quick links">
+  <a class="thumb__mark" href="/" aria-label="Sketchroom home">
+    <img src="/art/nav-mark.svg" width="36" height="36" alt="" />
+  </a>
+  <a class="thumb__link" href="/#features">Product</a>
+  <a class="thumb__link" href="/#canvas">Canvas</a>
+  <a class="thumb__cta" href={APP.signUp}>Sketch</a>
+</nav>

@@ -182,7 +182,7 @@ export function connectorSkeleton(
 }
 
 /** Applies arrow bindings after conversion, so the compiler sees real endpoints. */
-function bindConverted(
+export function bindConverted(
   elements: OrderedExcalidrawElement[],
   bindings: Record<string, { from: string; to: string }>,
 ): OrderedExcalidrawElement[] {

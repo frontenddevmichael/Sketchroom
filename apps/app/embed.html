@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.convex.cloud; font-src 'self'; connect-src 'self' ws: https://*.convex.cloud wss://*.convex.cloud; worker-src 'self' blob:; object-src 'none'; base-uri 'self'"
+    />
+    <script>
+      // Embed is always light: it sits in the landing's light-only card.
+      window.EXCALIDRAW_ASSET_PATH = "/excalidraw-assets/";
+      document.documentElement.dataset.theme = "light";
+      document.documentElement.style.colorScheme = "light";
+    </script>
+    <title>Sketchroom live canvas demo</title>
+    <meta name="description" content="Try the Sketchroom canvas: accept or dismiss the copilot's suggestion." />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/embed/main.tsx"></script>
+  </body>
+</html>

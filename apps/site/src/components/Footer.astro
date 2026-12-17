@@ -1,65 +1,74 @@
 ---
-import { APP } from "../config";
-import Icon from "./Icon.astro";
-import Logo from "./Logo.astro";
-import "../styles/footer.css";
-
-const year = 2026;
 const columns = [
   {
     title: "Product",
     links: [
-      { label: "Product", href: "#product" },
-      { label: "How it works", href: "#how" },
-      { label: "Compiler", href: "#compiler" },
-      { label: "FAQ", href: "#questions" },
+      { label: "Canvas", href: "/#canvas" },
+      { label: "Copilot", href: "/#copilot" },
+      { label: "Version history", href: "/#version-history" },
     ],
   },
   {
-    title: "Account",
+    title: "Company",
     links: [
-      { label: "Start free", href: APP.signUp },
-      { label: "Log in", href: APP.signIn },
-      { label: "Credits & pricing", href: APP.credits },
+      { label: "About", href: "/about" },
+      { label: "Changelog", href: "/changelog" },
+      { label: "Contact", href: "mailto:hello@sketchroom.app" },
+    ],
+  },
+  {
+    title: "Legal",
+    links: [
+      { label: "Privacy", href: "/privacy" },
+      { label: "Terms", href: "/terms" },
     ],
   },
 ];
 ---
 
-<footer class="site-footer" id="footer">
-  <div class="wrap">
+<footer class="site-footer">
+  <div class="wrap-wide">
     <div class="footer__top">
       <div class="footer__brand">
-        <Logo />
-        <p class="footer__tagline">A live planning canvas for people who build software.</p>
-        <a class="btn btn--ink" href={APP.signUp}>
-          Start free
-          <Icon name="arrowRight" size={15} />
-        </a>
+        <a class="footer__email" href="mailto:hello@sketchroom.app">hello@sketchroom.app</a>
+        <p class="footer__tagline">
+          Draw the plan before you build it.<br />© 2026 Sketchroom
+        </p>
       </div>
 
-      <div class="footer__cols">
-        {columns.map((column) => (
-          <nav class="footer__col" aria-label={column.title}>
+      {
+        columns.map((column) => (
+          <div class="footer__col">
             <h2 class="footer__col-title">{column.title}</h2>
-            {column.links.map((link) => (
-              <a class="footer__link" href={link.href}>{link.label}</a>
-            ))}
-          </nav>
-        ))}
-
-        <div class="footer__col">
-          <h2 class="footer__col-title">Studio</h2>
-          <p class="footer__meta">Built in Lagos</p>
-          <p class="footer__meta">Canvas engine: Excalidraw (MIT)</p>
-          <p class="footer__meta">Compiler: deterministic Markdown</p>
-        </div>
-      </div>
+            <ul class="footer__links">
+              {column.links.map((link) => (
+                <li>
+                  <a href={link.href}>{link.label}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
     </div>
 
-    <div class="footer__bottom">
-      <p>© {year} Sketchroom</p>
-      <button class="footer__top-link" type="button" data-to-top>Back to top</button>
+    <img
+      class="footer__wordmark"
+      src="/art/wordmark.svg"
+      width="1292"
+      height="251"
+      alt="Sketchroom"
+    />
+
+    <div class="footer__wordmark-mobile" aria-hidden="true">
+      <span class="footer__wm-line">sketch</span>
+      <span class="footer__wm-line">
+        <span>r</span>
+        <span class="footer__wm-mark">
+          <img src="/art/mobile-wordmark-mark.svg" width="64" height="74" alt="" />
+        </span>
+        <span>om</span>
+      </span>
     </div>
   </div>
 </footer>

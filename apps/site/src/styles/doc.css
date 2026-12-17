@@ -1,0 +1,90 @@
+/* Small legal and company pages that sit beside the landing. */
+
+.doc {
+  width: min(100% - 2 * var(--site-gutter), var(--site-doc-w));
+  margin-inline: auto;
+  padding-block: var(--sp-12) var(--sp-30);
+}
+
+@media (min-width: 64rem) {
+  .doc {
+    padding-block: var(--sp-24) var(--sp-40);
+  }
+}
+
+.doc__eyebrow {
+  font-size: var(--site-fs-13);
+  line-height: var(--site-lh-15);
+  color: var(--site-ink-2);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.doc__title {
+  margin-top: var(--sp-3);
+  font-size: var(--site-fs-44);
+  font-weight: 400;
+  line-height: var(--site-lh-48);
+  letter-spacing: var(--site-track-h);
+  color: var(--site-ink);
+}
+
+@media (min-width: 48rem) {
+  .doc__title {
+    font-size: var(--site-fs-56);
+    line-height: var(--site-lh-60);
+  }
+}
+
+.doc__updated {
+  margin-top: var(--sp-3);
+  font-size: var(--site-fs-14);
+  line-height: var(--site-lh-22);
+  color: var(--site-ink-2);
+}
+
+.doc__lead {
+  margin-top: var(--sp-6);
+  font-size: var(--site-fs-18);
+  line-height: var(--site-lh-28);
+  color: var(--site-ink-2-strong);
+}
+
+.doc__body {
+  margin-top: var(--sp-10);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-8);
+}
+
+.doc__section h2 {
+  font-size: var(--site-fs-24);
+  font-weight: 500;
+  line-height: var(--site-lh-30);
+  color: var(--site-ink);
+}
+
+.doc__section p {
+  margin-top: var(--sp-2);
+  font-size: var(--site-fs-17);
+  line-height: var(--site-lh-28);
+  color: var(--site-ink-2);
+}
+
+.doc__list {
+  margin-top: var(--sp-2);
+  padding-inline-start: var(--sp-5);
+  list-style: disc;
+  font-size: var(--site-fs-17);
+  line-height: var(--site-lh-28);
+  color: var(--site-ink-2);
+}
+
+.doc__back {
+  margin-top: var(--sp-12);
+  font-size: var(--site-fs-15);
+  line-height: var(--site-lh-22);
+  color: var(--site-ink);
+  text-decoration: underline;
+  text-underline-offset: var(--sp-1);
+}

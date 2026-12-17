@@ -11,13 +11,13 @@ type Props = {
 };
 
 const {
-  title = "Sketchroom — Plan the system before you build it",
-  description = "A live planning canvas. Sketch architecture as typed blocks, accept or reject AI proposals, and compile the committed canvas to a Markdown spec a coding agent can build from.",
+  title = "Sketchroom — Draw the plan before you build it",
+  description = "A live canvas where developers and designers sketch the system together, with an AI copilot. The AI suggests in dashed lines; you decide what becomes real.",
 } = Astro.props;
 ---
 
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -29,27 +29,8 @@ const {
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
+    <meta name="theme-color" content="#FAF9F6" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <script is:inline>
-      (() => {
-        try {
-          const requested = new URLSearchParams(location.search).get("theme");
-          const stored = localStorage.getItem("sr-theme");
-          const theme =
-            requested === "dark" || requested === "light"
-              ? requested
-              : stored === "dark"
-                ? "dark"
-                : "light";
-          const root = document.documentElement;
-          root.dataset.theme = theme;
-          root.style.colorScheme = theme;
-          if (!matchMedia("(prefers-reduced-motion: reduce)").matches) root.classList.add("has-motion");
-        } catch (error) {
-          document.documentElement.dataset.theme = "light";
-        }
-      })();
-    </script>
   </head>
   <body class="site">
     <a class="skip-link" href="#main">Skip to content</a>

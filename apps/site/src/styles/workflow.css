@@ -1,0 +1,169 @@
+/* Workflow: three steps from rough idea to decision. Desktop is a 3-up grid;
+   tablet and phone use the horizontally scrolling cards from Landing / Mobile. */
+
+.workflow {
+  background: var(--site-paper);
+  padding-block: var(--site-workflow-pad-top) var(--site-workflow-pad-bottom);
+}
+
+.workflow__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sp-6);
+}
+
+.workflow__title {
+  font-size: var(--site-fs-48);
+  font-weight: 400;
+  line-height: var(--site-lh-52);
+  letter-spacing: var(--site-track-h);
+  color: var(--site-ink);
+}
+
+.workflow__title-short {
+  display: none;
+}
+
+.workflow__lede {
+  width: var(--site-workflow-lede-w);
+  margin-top: var(--site-workflow-para-top);
+  font-size: var(--site-fs-18);
+  line-height: var(--site-lh-28);
+  color: var(--site-ink-2);
+}
+
+.workflow__list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sp-6);
+  margin-top: var(--site-workflow-cards-top);
+}
+
+.workflow__card {
+  min-height: var(--site-workflow-card-h);
+  padding: var(--site-workflow-card-pad-top) var(--sp-8) var(--site-workflow-card-pad-b);
+  border-radius: var(--site-r-20);
+  background: var(--site-surface);
+  box-shadow: var(--site-shadow);
+}
+
+.workflow__icon {
+  width: var(--sp-8);
+  height: var(--sp-8);
+}
+
+.workflow__name {
+  margin-top: var(--site-workflow-name-gap);
+  font-size: var(--site-fs-28);
+  font-weight: 400;
+  line-height: var(--site-lh-43);
+  color: var(--site-ink);
+}
+
+.workflow__num {
+  display: none;
+}
+
+.workflow__copy {
+  max-width: var(--site-workflow-copy-w);
+  margin-top: var(--site-workflow-copy-gap);
+  font-size: var(--site-fs-17);
+  line-height: var(--site-lh-26);
+  color: var(--site-ink-2);
+}
+
+.workflow__short {
+  display: none;
+}
+
+@media (max-width: 63.99rem) {
+  .workflow {
+    padding-block: 0;
+  }
+
+  .workflow__head {
+    display: block;
+  }
+
+  .workflow__title {
+    font-size: var(--site-fs-28);
+    font-weight: 500;
+    line-height: var(--site-lh-31);
+    letter-spacing: 0;
+  }
+
+  .workflow__title-long {
+    display: none;
+  }
+
+  .workflow__title-short {
+    display: inline;
+  }
+
+  .workflow__lede {
+    display: none;
+  }
+
+  .workflow__list {
+    display: flex;
+    gap: var(--sp-3);
+    margin-top: var(--sp-4);
+    margin-inline: calc(var(--site-gutter) * -1);
+    padding: 0 var(--site-gutter) var(--sp-6);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .workflow__list::-webkit-scrollbar {
+    display: none;
+  }
+
+  .workflow__card {
+    flex: none;
+    width: var(--site-step-card-w);
+    min-height: var(--site-step-card-h);
+    padding: var(--sp-5-5);
+    border-radius: var(--site-r-24);
+    box-shadow: var(--site-shadow-sm);
+    scroll-snap-align: start;
+  }
+
+  .workflow__icon,
+  .workflow__long {
+    display: none;
+  }
+
+  .workflow__num {
+    display: inline;
+    margin-inline-end: var(--sp-2);
+  }
+
+  .workflow__name {
+    margin-top: 0;
+    font-size: var(--site-fs-20);
+    font-weight: 500;
+    line-height: var(--site-lh-30);
+  }
+
+  .workflow__copy {
+    margin-top: var(--sp-10);
+    font-size: var(--site-fs-15);
+    line-height: var(--site-lh-23);
+  }
+
+  .workflow__short {
+    display: inline;
+  }
+}
+
+@media (min-width: 48rem) and (max-width: 63.99rem) {
+  .workflow__lede {
+    display: block;
+    width: var(--site-workflow-lede-w);
+    margin-top: var(--sp-4);
+    font-size: var(--site-fs-17);
+    line-height: var(--site-lh-26);
+  }
+}

@@ -1,0 +1,57 @@
+---
+const steps = [
+  {
+    num: "01",
+    name: "Sketch",
+    icon: "/art/icon-sketch.svg",
+    long: "Draw freely while the idea is still loose. Nobody has to be neat yet.",
+    short: "Draw loose while the idea is moving.",
+  },
+  {
+    num: "02",
+    name: "Structure",
+    icon: "/art/icon-structure.svg",
+    long: "Turn strokes into typed blocks and connect them into a system.",
+    short: "Turn strokes into typed blocks.",
+  },
+  {
+    num: "03",
+    name: "Decide",
+    icon: "/art/icon-decide.svg",
+    long: "Review with the copilot, record trade-offs and agree on the plan.",
+    short: "Record trade-offs and agree.",
+  },
+];
+---
+
+<section class="workflow" id="how" aria-labelledby="workflow-title">
+  <div class="wrap">
+    <div class="workflow__head">
+      <h2 class="workflow__title" id="workflow-title">
+        <span class="workflow__title-long">From rough idea<br />to a decision.</span>
+        <span class="workflow__title-short">From idea to decision. Swipe.</span>
+      </h2>
+      <p class="workflow__lede">
+        Product, design and engineering stay in one room until the plan is agreed.
+      </p>
+    </div>
+
+    <ol class="workflow__list" tabindex="0" aria-label="Three steps: Sketch, Structure, Decide">
+      {
+        steps.map((step) => (
+          <li class="workflow__card">
+            <img class="workflow__icon" src={step.icon} width="32" height="32" alt="" />
+            <h3 class="workflow__name">
+              <span class="workflow__num">{step.num}</span>
+              {step.name}
+            </h3>
+            <p class="workflow__copy">
+              <span class="workflow__long">{step.long}</span>
+              <span class="workflow__short">{step.short}</span>
+            </p>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>

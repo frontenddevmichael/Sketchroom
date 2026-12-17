@@ -1,0 +1,57 @@
+---
+import Base from "../layouts/Base.astro";
+---
+
+<Base
+  title="About — Sketchroom"
+  description="Sketchroom is a real-time planning canvas where teams sketch systems as typed blocks and compile the committed canvas into a spec coding agents can build from."
+>
+  <article class="doc">
+    <p class="doc__eyebrow">About</p>
+    <h1 class="doc__title">Plan before you build.</h1>
+    <p class="doc__lead">
+      Sketchroom is a real-time planning canvas for developers and designers.
+    </p>
+
+    <div class="doc__body">
+      <section class="doc__section">
+        <h2>What it is</h2>
+        <p>
+          Teams sketch architecture, wireframes and feature plans as typed blocks — service,
+          database, screen, API, queue, external — joined by typed connectors. Every element is
+          real data rather than a picture of a diagram.
+        </p>
+      </section>
+
+      <section class="doc__section">
+        <h2>How the copilot works</h2>
+        <p>
+          The AI collaborator proposes diagrams as dashed items. People accept them, which makes
+          them solid and committed, or reject them, which leaves them out of the plan. The canvas
+          is fully usable without any AI: blocks, connectors, notes, sharing, history and export
+          all work with the copilot off or out of credits.
+        </p>
+      </section>
+
+      <section class="doc__section">
+        <h2>From canvas to spec</h2>
+        <p>
+          The committed canvas compiles deterministically, without AI, into a Markdown spec that
+          coding agents can build from. AI use is paid with credits bought through Paystack; the
+          compiler and the export never cost credits.
+        </p>
+      </section>
+
+      <section class="doc__section">
+        <h2>Line weight is state</h2>
+        <p>
+          Dashed means proposed, solid means committed, a filled black box means decided, and
+          concentric arcs show who is here with you. The interface stays monochrome so the
+          drawing is the only thing that stands out.
+        </p>
+      </section>
+    </div>
+
+    <a class="doc__back" href="/">Back to the landing page</a>
+  </article>
+</Base>

@@ -1,84 +1,370 @@
-/* Hero: one statement, one ask, nothing else. near.com's page opens with the
-   product sentence at display scale and lets the space do the rest. */
+/* Hero — Desktop v2 absolute composition at 1440+, two columns below that. */
 
 .hero {
-  padding-block: clamp(var(--sp-16), 11vw, var(--sp-32)) clamp(var(--sp-12), 8vw, var(--sp-24));
-  border-block-end: var(--stroke-ghost) solid var(--hair);
-}
-
-.hero__inner {
-  display: grid;
-  justify-items: start;
-  gap: var(--sp-8);
+  position: relative;
+  background: var(--site-paper);
 }
 
 .hero__title {
-  max-width: 18ch;
-  font-size: var(--fs-hero);
-  font-weight: var(--fw-display);
-  letter-spacing: var(--track-hero);
-  line-height: 1.02;
-  text-wrap: balance;
+  font-size: var(--site-fs-72);
+  font-weight: 500;
+  line-height: var(--site-lh-78);
+  letter-spacing: var(--site-track-hero);
+  color: var(--site-ink);
 }
 
 .hero__lede {
-  max-width: 46ch;
-  font-size: var(--fs-lead);
-  line-height: 1.55;
-  color: var(--ink-2);
-  text-wrap: pretty;
+  font-size: var(--site-fs-18);
+  line-height: var(--site-lh-28);
+  color: var(--site-ink-2-strong);
 }
 
 .hero__actions {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--sp-6);
-  margin-block-start: var(--sp-2);
+  align-items: flex-start;
+  gap: var(--sp-3-5);
 }
 
-.hero__quiet {
+.hero__cta {
   display: inline-flex;
   align-items: center;
-  gap: var(--sp-2);
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-ui);
-  color: var(--ink-2);
-  text-decoration: none;
+  justify-content: center;
+  height: var(--sp-11);
+  padding-inline: var(--sp-7);
+  border-radius: var(--site-r-10);
+  background: var(--site-ink);
+  color: var(--site-surface);
+  font-size: var(--site-fs-15);
+  font-weight: 500;
+  line-height: var(--site-lh-20);
+  transition: opacity var(--t-fast) var(--ease-out);
 }
 
-.hero__quiet:hover {
-  color: var(--ink);
+.hero__cta:hover {
+  opacity: 0.86;
+}
+
+.hero__see {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sp-4) var(--sp-7);
+  border: var(--site-stroke) solid var(--site-ink);
+  border-radius: var(--site-r-10);
+  color: var(--site-ink);
+  font-size: var(--site-fs-15);
+  font-weight: 500;
+  line-height: var(--site-lh-20);
+  transition: background var(--t-fast) var(--ease-out);
+}
+
+.hero__see:hover {
+  background: var(--site-band);
 }
 
 .hero__note {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sp-3);
-  font-family: var(--font-mono);
-  font-size: var(--fs-tag);
-  letter-spacing: var(--track-eyebrow);
-  text-transform: uppercase;
-  color: var(--ink-2);
+  font-size: var(--site-fs-14);
+  line-height: var(--site-lh-22);
+  color: var(--site-ink-2);
 }
 
-.hero__live {
-  inline-size: var(--sp-2);
-  block-size: var(--sp-2);
-  border-radius: var(--r-pill);
-  background: var(--ink);
-  animation: hero-pulse 2.4s var(--ease-out) infinite;
+.hero__art {
+  pointer-events: none;
 }
 
-@keyframes hero-pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.35; }
+.hero__lede-short {
+  display: none;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .hero__live { animation: none; }
+.hero__art--mobile {
+  display: none;
 }
 
-@media (max-width: 48rem) {
-  .hero__inner { gap: var(--sp-6); }
+/* 5-block isometric cluster: percentages keep the stagger intact at any size. */
+.hero__art--desktop {
+  position: relative;
+  width: var(--site-hero-art-w);
+  height: var(--site-hero-art-h);
+}
+
+.iso {
+  position: absolute;
+  width: 40.23%;
+  height: auto;
+}
+
+.iso--1 {
+  left: 19.92%;
+  top: 0;
+}
+
+.iso--2 {
+  left: 39.85%;
+  top: 16.57%;
+}
+
+.iso--3 {
+  left: 0;
+  top: 16.57%;
+}
+
+.iso--4 {
+  left: 19.92%;
+  top: 33.15%;
+}
+
+.iso--5 {
+  left: 59.77%;
+  top: 33.15%;
+}
+
+/* Desktop 1440+: the Figma frame geometry, centred at any wider viewport. */
+@media (min-width: 90rem) {
+  .hero {
+    height: var(--site-hero-h);
+  }
+
+  .hero__inner {
+    position: relative;
+    width: min(100%, var(--site-frame-w));
+    height: var(--site-hero-h);
+    margin-inline: auto;
+    padding: var(--site-hero-pad-top) 0 0 var(--site-hero-pad-left);
+  }
+
+  .hero__copy {
+    position: relative;
+    z-index: 1;
+  }
+
+  .hero__title {
+    width: var(--site-hero-title-w);
+  }
+
+  .hero__lede {
+    width: var(--site-hero-lede-w);
+    margin-top: var(--site-hero-lede-gap);
+  }
+
+  .hero__actions {
+    margin-top: var(--site-hero-actions-gap);
+  }
+
+  .hero__cta {
+    height: var(--site-btn-h);
+    padding-inline: var(--sp-7);
+    font-size: var(--site-fs-17);
+  }
+
+  .hero__note {
+    margin-top: var(--sp-4-5);
+  }
+
+  .hero__art--desktop {
+    position: absolute;
+    left: var(--site-hero-art-x);
+    top: var(--site-hero-art-y);
+  }
+}
+
+/* Desktop 1024-1439: copy left, scaled cluster right. */
+@media (min-width: 64rem) and (max-width: 89.99rem) {
+  .hero__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-6);
+    width: 100%;
+    max-width: 90rem;
+    min-height: var(--site-hero-mid-h);
+    margin-inline: auto;
+    padding: var(--sp-20) var(--site-gutter);
+  }
+
+  .hero__copy {
+    max-width: var(--site-hero-title-w);
+  }
+
+  .hero__title {
+    font-size: var(--site-fs-64);
+    line-height: var(--site-lh-69);
+  }
+
+  .hero__lede {
+    max-width: var(--site-hero-lede-w);
+    margin-top: var(--sp-7);
+  }
+
+  .hero__actions {
+    margin-top: var(--sp-9);
+  }
+
+  .hero__cta {
+    height: var(--site-btn-h);
+    font-size: var(--site-fs-17);
+  }
+
+  .hero__note {
+    margin-top: var(--sp-3-5);
+  }
+
+  .hero__art--desktop {
+    flex: none;
+    width: clamp(var(--site-hero-art-sm), 36vw, var(--site-hero-art-w));
+    height: auto;
+    aspect-ratio: 522 / 362;
+  }
+}
+
+/* Tablet 768-1023: copy left, thick-line cube mark right (Landing / Tablet). */
+@media (max-width: 63.99rem) {
+  .hero__lede-long,
+  .hero__see {
+    display: none;
+  }
+
+  .hero__lede-short {
+    display: inline;
+  }
+}
+
+@media (min-width: 48rem) and (max-width: 63.99rem) {
+  .hero__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-6);
+    padding-inline: var(--site-gutter);
+  }
+
+  .hero__copy {
+    max-width: var(--site-hero-tablet-copy-w);
+  }
+
+  .hero__title {
+    font-size: var(--site-fs-56);
+    line-height: var(--site-lh-62);
+    letter-spacing: 0;
+  }
+
+  .hero__lede {
+    margin-top: var(--sp-5);
+    font-size: var(--site-fs-17);
+    line-height: var(--site-lh-26);
+    color: var(--site-ink-2);
+  }
+
+  .hero__actions {
+    margin-top: var(--sp-6);
+  }
+
+  .hero__cta {
+    height: auto;
+    padding: var(--sp-3-5) var(--sp-5-5);
+    border-radius: var(--site-r-pill);
+    font-size: var(--site-fs-15);
+    line-height: var(--site-lh-23);
+  }
+
+  .hero__see {
+    padding: var(--sp-3-5) var(--sp-5-5);
+    border-radius: var(--site-r-pill);
+    font-size: var(--site-fs-15);
+    line-height: var(--site-lh-23);
+  }
+
+  .hero__note {
+    display: none;
+  }
+
+  .hero__art--desktop {
+    display: none;
+  }
+
+  .hero__art--mobile {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: var(--site-hero-tablet-art-w);
+    height: var(--site-hero-tablet-art-h);
+  }
+
+  .hero__art--mobile img {
+    width: var(--site-hero-tablet-img-w);
+    height: auto;
+  }
+}
+
+/* Phone: stacked, per Landing / Mobile. */
+@media (max-width: 47.99rem) {
+  .hero__inner {
+    display: flex;
+    flex-direction: column;
+    padding-inline: var(--site-gutter);
+  }
+
+  .hero__title {
+    font-size: var(--site-fs-44);
+    line-height: var(--site-lh-48);
+    letter-spacing: 0;
+  }
+
+  .hero__lede {
+    margin-top: var(--sp-5);
+    font-size: var(--site-fs-17);
+    line-height: var(--site-lh-26);
+    color: var(--site-ink-2);
+  }
+
+  .hero__actions {
+    margin-top: var(--sp-5);
+  }
+
+  .hero__cta {
+    height: auto;
+    padding: var(--sp-3-5) var(--sp-5-5);
+    border-radius: var(--site-r-pill);
+    font-size: var(--site-fs-15);
+    line-height: var(--site-lh-23);
+  }
+
+  .hero__see {
+    padding: var(--sp-3-5) var(--sp-5-5);
+    border-radius: var(--site-r-pill);
+    font-size: var(--site-fs-15);
+    line-height: var(--site-lh-23);
+  }
+
+  .hero__note {
+    display: none;
+  }
+
+  .hero__art--desktop {
+    display: none;
+  }
+
+  .hero__art--mobile {
+    display: grid;
+    place-items: center;
+    height: var(--site-hero-mobile-art-h);
+    margin-top: var(--sp-6);
+  }
+
+  .hero__art--mobile img {
+    width: var(--site-hero-mobile-img-w);
+    height: var(--site-hero-mobile-img-h);
+    translate: 0 var(--site-hero-mobile-img-shift);
+  }
+}
+
+/* Phone and tablet: one CTA, shorter lede (Landing / Mobile copy). */
+@media (max-width: 63.99rem) {
+  .hero__lede-long,
+  .hero__see {
+    display: none;
+  }
+
+  .hero__lede-short {
+    display: inline;
+  }
 }
