@@ -110,22 +110,15 @@
 }
 
 .has-motion .workflow__rail-base {
-  background-color: transparent;
-  background-image: repeating-linear-gradient(
-    to bottom,
-    var(--site-ghost) 0 var(--site-tl2-rail-dash),
-    transparent var(--site-tl2-rail-dash) calc(var(--site-tl2-rail-dash) + var(--site-tl2-rail-gap))
-  );
+  background: transparent;
 }
 
 .has-motion .workflow__fill {
-  display: block;
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: calc(var(--tl-progress, 0) * 100%);
-  background: var(--site-ink);
+  display: none;
+}
+
+.workflow__train {
+  color: var(--site-ink);
 }
 
 .has-motion .workflow__train {
@@ -136,6 +129,7 @@
   width: var(--site-tl2-train-w);
   height: var(--site-tl2-train-h);
   translate: -50% -50%;
+  transform: translateX(calc(sin(var(--tl-progress, 0) * 6.283185307) * var(--site-tl2-wave-amp, 64px)));
   z-index: 3;
 }
 
@@ -205,15 +199,7 @@
 }
 
 .workflow__station {
-  grid-column: 1;
-  grid-row: 1;
-  position: relative;
-  z-index: 3;
-  display: grid;
-  place-items: center;
-  align-self: start;
-  width: var(--site-tl2-rail-col);
-  padding-top: var(--site-tl2-pad-top);
+  display: none;
 }
 
 .workflow__station-ring {

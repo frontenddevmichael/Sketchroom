@@ -345,8 +345,9 @@
   --site-tl2-rail-gap: 7px;
   --site-tl2-node: 28px;
   --site-tl2-node-dot: 10px;
-  --site-tl2-train-w: 26px;
-  --site-tl2-train-h: 30px;
+  --site-tl2-train-w: 44px;
+  --site-tl2-train-h: 44px;
+  --site-tl2-wave-amp: 72px;
   --site-tl2-pad-top: 10px;
   --site-tl2-row-gap: 104px;
   --site-tl2-content-gap: 56px;

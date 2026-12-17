@@ -108,7 +108,6 @@
 
 /* Closing scroll event: the top line arrives first, the cube tilts in, the
    answer line follows, then the button. */
-.has-motion .closing__line,
 .has-motion .closing__stage,
 .has-motion .closing__foot {
   --p: clamp(
@@ -136,12 +135,7 @@
   will-change: transform, opacity;
 }
 
-.has-motion .closing__line {
-  opacity: var(--p);
-  transform: translateY(calc((1 - var(--p)) * var(--sp-6)));
-  filter: blur(calc((1 - var(--p)) * var(--site-reveal-blur)));
-  will-change: transform, opacity;
-}
+/* Per-letter reveal handled by .lr-char in statement.css. */
 
 .has-motion .closing__foot {
   --a: 0.48;

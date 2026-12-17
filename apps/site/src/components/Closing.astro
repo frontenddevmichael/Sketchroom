@@ -3,11 +3,11 @@ import { APP } from "../config";
 import Cube from "./Cube.astro";
 ---
 
-<section class="closing" data-scrub aria-labelledby="closing-title">
+<section class="closing" data-scrub data-scrub-start="1" data-scrub-end="0.25" aria-labelledby="closing-title">
   <div class="closing__inner">
     <h2 class="closing__title" id="closing-title">
-      <span class="closing__line closing__line--top">The best time to find a missing box</span>
-      <span class="closing__line closing__line--bottom">is before anyone writes the code.</span>
+      <span class="closing__line closing__line--top" data-letter-reveal>The best time to find a missing box</span>
+      <span class="closing__line closing__line--bottom" data-letter-reveal>is before anyone writes the code.</span>
     </h2>
 
     <div class="closing__stage" aria-hidden="true">

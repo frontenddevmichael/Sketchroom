@@ -34,7 +34,6 @@
 }
 
 .has-motion .statement__eyebrow,
-.has-motion .statement__line,
 .has-motion .statement__sub {
   --p: clamp(
     0,
@@ -45,6 +44,22 @@
   transform: translateY(calc((1 - var(--p)) * var(--sp-6)));
   filter: blur(calc((1 - var(--p)) * var(--site-reveal-blur)));
   will-change: transform, opacity;
+}
+
+/* Per-letter blur reveal for statement lines. */
+.lr-char {
+  display: inline-block;
+  opacity: 1;
+}
+
+.has-motion .statement__line .lr-char,
+.has-motion .closing__line .lr-char {
+  --char-start: calc(var(--i, 0) / var(--n, 1) * 0.7);
+  --char-p: clamp(0, calc((var(--sp, 0) - var(--char-start)) / 0.18), 1);
+  opacity: var(--char-p);
+  filter: blur(calc((1 - var(--char-p)) * var(--site-reveal-blur)));
+  transform: translateY(calc((1 - var(--char-p)) * var(--sp-3)));
+  will-change: opacity, filter, transform;
 }
 
 .has-motion .statement__eyebrow {

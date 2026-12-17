@@ -67,13 +67,16 @@ const steps: Step[] = [
         <span class="workflow__rail-base"></span>
         <span class="workflow__fill"></span>
         <span class="workflow__pulse"></span>
-        <span class="workflow__train">
-          <svg class="workflow__train-icon" viewBox="0 0 26 30" fill="none" focusable="false">
-            <path class="workflow__train-body" d="M7 1 H19 L23 5 V22 H3 V5 Z"></path>
-            <rect class="workflow__train-window" x="7" y="6" width="12" height="7"></rect>
-            <circle class="workflow__train-light" cx="8" cy="17.5" r="1.6"></circle>
-            <circle class="workflow__train-light" cx="18" cy="17.5" r="1.6"></circle>
-            <path class="workflow__train-beam" d="M6 25 L3 29 M20 25 L23 29"></path>
+        <span class="workflow__train" aria-hidden="true">
+          <svg class="workflow__train-icon" viewBox="0 0 64 64" fill="none" focusable="false">
+            <g class="workflow__cube-edges" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M32 6 L49.32 16 L49.32 36 L32 46 L14.68 36" />
+              <path d="M32 6 L14.68 16" />
+              <path d="M14.68 16 L32 26 L49.32 16" />
+              <path d="M32 26 L32 46" />
+              <path d="M14.68 16 L14.68 36" stroke-dasharray="1 5.2" />
+            </g>
+            <circle class="workflow__cube-dot" cx="14.68" cy="36" r="3.1" fill="currentColor" />
           </svg>
         </span>
       </div>

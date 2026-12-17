@@ -317,7 +317,34 @@ function setupFooter() {
   });
 }
 
+/**
+ * Split text of [data-letter-reveal] elements into per-character spans so the
+ * statement and closing titles can blur in letter by letter on scroll.
+ */
+function setupLetterReveal() {
+  const targets = Array.from(
+    document.querySelectorAll<HTMLElement>("[data-letter-reveal]"),
+  );
+  for (const el of targets) {
+    if (el.dataset.letterReady === "true") continue;
+    const text = el.textContent ?? "";
+    const chars = Array.from(text);
+    const count = chars.filter((c) => c.trim().length > 0).length;
+    let index = 0;
+    el.innerHTML = chars
+      .map((c) => {
+        if (c.trim().length === 0) return c === "\n" ? "<br/>" : " ";
+        const span = `<span class="lr-char" style="--i:${index};--n:${count}">${c}</span>`;
+        index += 1;
+        return span;
+      })
+      .join("");
+    el.dataset.letterReady = "true";
+  }
+}
+
 export function init() {
+  setupLetterReveal();
   setupNav();
   setupFooterReveal();
   setupFooter();

@@ -88,16 +88,10 @@
   align-self: flex-end;
 }
 
-.features__card--dark {
-  background: var(--site-ink);
-}
-
-.features__card--band {
-  background: var(--site-band);
-}
-
+.features__card--dark,
+.features__card--band,
 .features__card--white {
-  background: var(--site-surface);
+  background: transparent;
 }
 
 .features__art {
@@ -147,12 +141,16 @@
   color: var(--site-ink-2);
 }
 
-.features__card--dark .features__name {
-  color: var(--site-on-dark);
+.features__card--dark .features__name,
+.features__card--band .features__name,
+.features__card--white .features__name {
+  color: var(--site-ink);
 }
 
-.features__card--dark .features__copy {
-  color: var(--site-on-dark-2);
+.features__card--dark .features__copy,
+.features__card--band .features__copy,
+.features__card--white .features__copy {
+  color: var(--site-ink-2);
 }
 
 .features__chips {
@@ -250,13 +248,10 @@
   }
 
 
+  .features__card--dark .features__copy,
   .features__card--band .features__copy,
   .features__card--white .features__copy {
     color: var(--site-ink);
-  }
-
-  .features__card--dark .features__copy {
-    color: var(--site-on-dark);
   }
 }
 
