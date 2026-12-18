@@ -106,18 +106,80 @@ const CONNECTIONS: DemoConnection[] = [
 ];
 
 /** The committed and proposed state the canvas starts in. */
-export function buildFixture(): OrderedExcalidrawElement[] {
+const PHONE_BLOCKS: DemoBlock[] = [
+  {
+    id: "demo-block-screen",
+    type: "screen",
+    x: 0,
+    y: 0,
+    name: "Checkout screen",
+    responsibility: "Collects payment details.",
+  },
+  {
+    id: "demo-block-api",
+    type: "service",
+    x: 44,
+    y: 160,
+    name: "API Gateway",
+    responsibility: "Routes requests to services.",
+  },
+  {
+    id: "demo-block-db",
+    type: "database",
+    x: 88,
+    y: 326,
+    name: "Orders Ledger",
+    responsibility: "Records each order once.",
+  },
+  {
+    id: "demo-block-queue",
+    type: "queue",
+    x: 88,
+    y: 496,
+    name: "Idempotency Queue",
+    responsibility: "Dedupes order retries.",
+    proposed: true,
+  },
+];
+
+/** Below 40rem the desktop scene would shrink to unreadable type, so the demo
+ *  is seeded in a phone composition instead. */
+export const PHONE_LAYOUT_MAX_WIDTH = 640;
+
+/**
+ * In the phone stack the Ledger sits between the Gateway and the Queue, so the
+ * Gateway -> Queue connector would cross it. Route that one arrow down the left
+ * clear lane instead.
+ */
+function bypassLeft(skeleton: ExcalidrawElementSkeleton, from: ConnectorBox, to: ConnectorBox) {
+  if (skeleton.type !== "arrow") return skeleton;
+  const gap = Number.parseFloat(readToken("--sp-2"));
+  const start = { x: from.x - gap, y: from.y + from.height / 2 };
+  const end = { x: to.x - gap, y: to.y + to.height / 2 };
+  return {
+    ...skeleton,
+    x: start.x,
+    y: start.y,
+    points: [
+      [0, 0],
+      [0, end.y - start.y],
+      [end.x - start.x, end.y - start.y],
+    ],
+  };
+}
+
+function buildFrom(blocks: DemoBlock[], phone = false): OrderedExcalidrawElement[] {
   const blockW = Number.parseFloat(readToken("--block-w"));
   const blockH = Number.parseFloat(readToken("--block-h"));
   const boxes = Object.fromEntries(
-    BLOCKS.map((block) => [
+    blocks.map((block) => [
       block.id,
       { id: block.id, x: block.x, y: block.y, width: blockW, height: blockH },
     ]),
   ) as Record<string, ConnectorBox>;
 
   const skeletons: ExcalidrawElementSkeleton[] = [
-    ...BLOCKS.map((block) =>
+    ...blocks.map((block) =>
       blockSkeleton({
         id: block.id,
         type: block.type,
@@ -133,11 +195,14 @@ export function buildFixture(): OrderedExcalidrawElement[] {
       const from = boxes[connection.from];
       const to = boxes[connection.to];
       if (!from || !to) throw new Error(`Unknown demo connection: ${connection.id}`);
-      return connectorSkeleton(from, to, connection.rel, {
+      const skeleton = connectorSkeleton(from, to, connection.rel, {
         id: connection.id,
         proposed: connection.proposed,
         proposalId: connection.proposed ? DEMO_PROPOSAL_ID : undefined,
       });
+      return phone && connection.id === "demo-conn-api-queue"
+        ? bypassLeft(skeleton, from, to)
+        : skeleton;
     }),
   ];
 
@@ -146,6 +211,14 @@ export function buildFixture(): OrderedExcalidrawElement[] {
     CONNECTIONS.map((connection) => [connection.id, { from: connection.from, to: connection.to }]),
   );
   return bindConverted(converted, bindings);
+}
+
+export function buildFixture(): OrderedExcalidrawElement[] {
+  return buildFrom(BLOCKS);
+}
+
+export function buildPhoneFixture(): OrderedExcalidrawElement[] {
+  return buildFrom(PHONE_BLOCKS, true);
 }
 
 function isDemoProposal(element: OrderedExcalidrawElement) {

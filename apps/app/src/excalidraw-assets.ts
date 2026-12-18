@@ -15,7 +15,7 @@ declare global {
   }
 }
 
-export const ASSET_PATH = "/excalidraw-assets/";
+export const ASSET_PATH = `${import.meta.env.BASE_URL}excalidraw-assets/`;
 const CDN_FONT_PREFIX = /https:\/\/esm\.sh\/@excalidraw\/[^/]+\/dist\/prod\//g;
 
 window.EXCALIDRAW_ASSET_PATH = ASSET_PATH;

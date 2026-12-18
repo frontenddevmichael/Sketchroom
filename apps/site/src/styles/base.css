@@ -3,6 +3,26 @@
 html {
   scroll-behavior: smooth;
   scroll-padding-top: var(--sp-24);
+  scrollbar-gutter: stable;
+}
+
+/* Lenis smooth scrolling (smooth-scroll.ts): let Lenis own the scroll while it
+   is active, and keep the page locked while the mobile jump-to panel is open. */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
+
+.lenis [data-lenis-prevent] {
+  overscroll-behavior: contain;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -75,6 +95,9 @@ body.site {
   inset-block-start: var(--sp-2);
   inset-inline-start: var(--sp-2);
   z-index: calc(var(--z-panel) + 1);
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target, 2.75rem);
   padding: var(--sp-2) var(--sp-4);
   border-radius: var(--site-r-8);
   background: var(--site-ink);
@@ -89,20 +112,18 @@ body.site {
   translate: 0 0;
 }
 
-/* Phone and tablet rhythm: every section stacks with a 64px gap. */
+/* Phone and tablet rhythm: every section stacks with clean breathing room. */
 @media (max-width: 63.99rem) {
   body.site main {
     display: flex;
     flex-direction: column;
-    gap: var(--sp-16);
-    padding-top: var(--sp-16);
+    gap: var(--sp-14);
   }
 }
 
 @media (min-width: 48rem) and (max-width: 63.99rem) {
   body.site main {
-    gap: var(--sp-24);
-    padding-top: var(--sp-18);
+    gap: var(--sp-20);
   }
 }
 
@@ -135,7 +156,7 @@ body.site--footer-reveal .site-footer {
 }
 
 /* Buttons and text links: blur-fade on hover, small lift on press. */
-.site :is(.hero__cta, .hero__see, .site-nav__cta, .live__btn, .thumb__cta, .closing__cta, .footer__submit) {
+.site :is(.hero__cta, .hero__see, .site-nav__cta, .hero__btn, .thumb__cta, .closing__cta, .footer__submit) {
   transition:
     opacity var(--t-fast) var(--ease-out),
     filter var(--t-fast) var(--ease-out),
@@ -143,12 +164,12 @@ body.site--footer-reveal .site-footer {
     background var(--t-fast) var(--ease-out);
 }
 
-.site :is(.hero__cta, .hero__see, .site-nav__cta, .live__btn, .thumb__cta, .closing__cta, .footer__submit):hover {
+.site :is(.hero__cta, .hero__see, .site-nav__cta, .hero__btn, .thumb__cta, .closing__cta, .footer__submit):hover {
   filter: blur(var(--site-blur-hover));
   transform: translateY(calc(var(--sp-1) * -0.5));
 }
 
-.site :is(.hero__cta, .hero__see, .site-nav__cta, .live__btn, .thumb__cta, .closing__cta, .footer__submit):active {
+.site :is(.hero__cta, .hero__see, .site-nav__cta, .hero__btn, .thumb__cta, .closing__cta, .footer__submit):active {
   transform: translateY(0);
 }
 
@@ -206,7 +227,7 @@ body.site--footer-reveal .site-footer {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .site :is(.hero__cta, .hero__see, .site-nav__cta, .live__btn, .thumb__cta, .closing__cta, .footer__submit):hover {
+  .site :is(.hero__cta, .hero__see, .site-nav__cta, .hero__btn, .thumb__cta, .closing__cta, .footer__submit):hover {
     filter: none;
     transform: none;
   }

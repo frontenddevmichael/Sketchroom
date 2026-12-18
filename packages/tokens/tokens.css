@@ -176,7 +176,9 @@
   --site-col: 1200px;
   --site-col-wide: 1320px;
   --site-gutter: var(--sp-5);
-  --site-nav-h: 96px;
+  --site-nav-h: 68px;
+  --site-nav-brand-w: 118px;
+  --site-nav-brand-sm-w: 104px;
   --site-nav-dock-w: 720px;
 
   /* Figma layout facts (Desktop v2 frame, 1440) that are not on the spacing scale. */
@@ -186,20 +188,27 @@
   --site-jump-card-h: 166px;
   --site-jump-mark: 56px;
   --site-thumb-cta-w: 95px;
-  --site-hero-h: 600px;
-  --site-hero-pad-top: 150px;
-  --site-hero-pad-left: 120px;
-  --site-hero-title-w: 643px;
-  --site-hero-lede-w: 480px;
-  --site-hero-art-x: 900px;
-  --site-hero-art-y: 165px;
-  --site-hero-art-w: 522px;
-  --site-hero-art-h: 362px;
-  --site-live-h: 760px;
-  --site-live-card-h: 700px;
-  --site-live-head-h: 56px;
-  --site-live-body-h: 564px;
-  --site-live-foot-h: 80px;
+  /* Hero: copy on paper; under it the product's real canvas (embed) at its
+     own viewport height, running down into the proposal controls. */
+  --site-hero-pad-top: 72px;
+  --site-hero-pad-top-sm: 56px;
+  --site-hero-fs: 84px;
+  --site-hero-fs-sm: 56px;
+  --site-hero-fs-xs: 42px;
+  --site-hero-lh: 0.98;
+  --site-hero-lede-w: 360px;
+  --site-hero-lede-w-md: 300px;
+  --site-hero-rule-w: 24px;
+  --site-hero-stage-gap: 56px;
+  --site-hero-stage-gap-sm: 40px;
+  --site-hero-canvas-h: 760px;
+  --site-hero-canvas-h-sm: 640px;
+  --site-hero-foot-h: 80px;
+  --site-island-blur: 8px;
+  --site-island-nudge: -6px;
+  --site-island-shadow:
+    0 14px 32px -6px color-mix(in srgb, var(--site-ink) 28%, transparent),
+    0 2px 6px color-mix(in srgb, var(--site-ink) 14%, transparent);
   --site-statement-pad-top: 170px;
   --site-statement-pad-bottom: 219px;
   --site-statement-title-gap: 25px;
@@ -246,8 +255,6 @@
   --site-hero-mobile-img-w: 163px;
   --site-hero-mobile-img-h: 186px;
   --site-hero-mobile-img-shift: -26px;
-  --site-live-body-sm: 420px;
-  --site-live-collab-gap: 21px;
   --site-card-title-w: 400px;
   --site-card-body-w: 380px;
   --site-card-pad-x: 56px;

@@ -1,7 +1,7 @@
 import { execSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import react from "@vitejs/plugin-react";
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
 
 /* The short commit this bundle was built from, exposed as a build-time fact. */
 function buildRevision() {
@@ -16,8 +16,32 @@ function buildRevision() {
   }
 }
 
+/**
+ * In production the landing page is served at `/` and the product app lives
+ * under `/app/` on the same origin (scripts/build-deploy.mjs + vercel.json).
+ * In dev, send the app's bare root to its base so nobody lands on a Vite 404.
+ */
+function devBaseRedirect(): Plugin {
+  return {
+    name: "sketchroom-dev-base-redirect",
+    apply: "serve",
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        if (req.url === "/" || req.url === "") {
+          res.statusCode = 302;
+          res.setHeader("Location", "/app/");
+          res.end();
+          return;
+        }
+        next();
+      });
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react()],
+  base: "/app/",
+  plugins: [react(), devBaseRedirect()],
   define: {
     __BUILD_REV__: JSON.stringify(buildRevision()),
   },

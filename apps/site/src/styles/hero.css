@@ -1,395 +1,378 @@
-/* Hero — Desktop v2 absolute composition at 1440+, two columns below that. */
+/*
+ * Hero: the copy on paper, then one card that is the product's real canvas
+ * (apps/app/embed.html) at its own viewport height with the proposal controls
+ * underneath. Nothing here redraws the canvas; the iframe is the product
+ * itself, at native scale, from the first viewport down to the demo controls.
+ */
 
 .hero {
   position: relative;
-  background: var(--site-paper);
+  isolation: isolate;
+  padding-top: var(--site-hero-pad-top);
+}
+
+.hero__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-3);
+  margin: 0 0 var(--sp-6);
+  font-family: var(--font-mono);
+  font-size: var(--site-fs-12);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--site-ink-2);
+}
+
+.hero__rule {
+  width: var(--site-hero-rule-w);
+  border-top: var(--stroke-ghost) solid var(--site-ink);
+}
+
+.hero__top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--site-hero-lede-w);
+  column-gap: var(--sp-10);
+  align-items: end;
 }
 
 .hero__title {
-  font-size: var(--site-fs-72);
-  font-weight: 500;
-  line-height: var(--site-lh-78);
-  letter-spacing: var(--site-track-hero);
+  margin: 0;
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: var(--site-hero-fs);
+  line-height: var(--site-hero-lh);
+  letter-spacing: -0.04em;
   color: var(--site-ink);
 }
 
+.hero__title span {
+  display: block;
+}
+
+.hero__side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-6);
+  padding-bottom: var(--sp-2);
+}
+
 .hero__lede {
-  font-size: var(--site-fs-18);
-  line-height: var(--site-lh-28);
+  margin: 0;
+  font-size: var(--site-fs-17);
+  line-height: 1.55;
   color: var(--site-ink-2-strong);
+  text-wrap: pretty;
 }
 
 .hero__actions {
   display: flex;
-  align-items: flex-start;
-  gap: var(--sp-3-5);
+  align-items: center;
+  gap: var(--sp-6);
+  flex-wrap: wrap;
 }
 
 .hero__cta {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  height: var(--sp-11);
-  padding-inline: var(--sp-7);
-  border-radius: var(--site-r-10);
+  min-height: var(--sp-11);
+  padding: 0 var(--sp-6);
+  border-radius: var(--r-pill);
   background: var(--site-ink);
-  color: var(--site-surface);
+  color: var(--site-paper);
   font-size: var(--site-fs-15);
   font-weight: 500;
-  line-height: var(--site-lh-20);
-  transition: opacity var(--t-fast) var(--ease-out);
+  text-decoration: none;
+  transition:
+    opacity var(--t-fast) var(--ease-out),
+    transform var(--t-fast) var(--ease-out);
 }
 
 .hero__cta:hover {
-  opacity: 0.86;
+  opacity: 0.88;
+}
+
+.hero__cta:active {
+  transform: scale(0.985);
 }
 
 .hero__see {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  padding: var(--sp-4) var(--sp-7);
-  border: var(--site-stroke) solid var(--site-ink);
-  border-radius: var(--site-r-10);
-  color: var(--site-ink);
+  min-height: var(--sp-11);
   font-size: var(--site-fs-15);
-  font-weight: 500;
-  line-height: var(--site-lh-20);
-  transition: background var(--t-fast) var(--ease-out);
+  color: var(--site-ink);
+  text-decoration: underline;
+  text-underline-offset: 0.34em;
+  text-decoration-thickness: var(--stroke-ghost);
+  text-decoration-color: var(--hair-strong);
+  transition: text-decoration-color var(--t-fast) var(--ease-out);
 }
 
 .hero__see:hover {
-  background: var(--site-band);
+  text-decoration-color: var(--site-ink);
 }
 
-.hero__note {
-  font-size: var(--site-fs-14);
-  line-height: var(--site-lh-22);
-  color: var(--site-ink-2);
+.hero__cta:focus-visible,
+.hero__see:focus-visible,
+.hero__shield:focus-visible,
+.hero__btn:focus-visible {
+  outline: var(--site-ring) solid var(--site-ink);
+  outline-offset: var(--site-ring);
 }
 
-.hero__art {
+/* ---------- The real canvas, from the first viewport to the controls ---------- */
+
+.hero__stage {
+  position: relative;
+  isolation: isolate;
+  margin-top: var(--site-hero-stage-gap);
+}
+
+/* Dot mat behind the canvas card: echoes the canvas ground without touching
+   the product frame. Fades out at top and bottom so it reads as paper, not a box. */
+.hero__stage::before {
+  content: "";
+  position: absolute;
+  inset-block: calc(-1 * var(--sp-6));
+  inset-inline: calc(-1 * var(--site-gutter));
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(
+    var(--site-dot) var(--site-dot-r),
+    transparent var(--site-dot-r)
+  );
+  background-size: var(--site-dot-gap) var(--site-dot-gap);
+  background-position: var(--site-dot-offset) var(--site-dot-offset);
+  background-repeat: round;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    var(--site-ink) 10%,
+    var(--site-ink) 90%,
+    transparent
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    var(--site-ink) 10%,
+    var(--site-ink) 90%,
+    transparent
+  );
+}
+
+.hero__card {
+  position: relative;
+  border: var(--site-hair) solid var(--site-line);
+  background: var(--site-paper);
+  box-shadow: var(--site-shadow);
+}
+
+.hero__window {
+  position: relative;
+  height: var(--site-hero-canvas-h);
+  overflow: hidden;
+  background: var(--site-paper);
+}
+
+.hero__frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: var(--site-paper);
   pointer-events: none;
 }
 
-.hero__lede-short {
+.hero__card[data-active] .hero__frame {
+  pointer-events: auto;
+}
+
+.hero__shield {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.hero__card[data-active] .hero__shield {
   display: none;
 }
 
-.hero__art--mobile {
-  display: none;
-  --cube-period: var(--site-cube-spin);
+.hero__hint {
+  position: absolute;
+  inset-inline-end: var(--sp-4);
+  inset-block-end: var(--sp-4);
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--site-r-pill);
+  background: var(--site-ink);
+  color: var(--site-on-dark);
+  font-size: var(--site-fs-12);
+  font-weight: 500;
+  line-height: var(--site-lh-16);
+  opacity: 0;
+  transition: opacity var(--t-fast) var(--ease-out);
 }
 
-/* The cube logo mark as a 3D wireframe, turning on its vertical axis (site.ts). */
-.hero__art--desktop {
-  --cube-s: var(--site-hero-cube-w);
-  --cube-period: var(--site-cube-spin);
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: var(--cube-s);
-  height: var(--cube-s);
+.hero__window:hover .hero__hint,
+.hero__shield:focus-visible .hero__hint {
+  opacity: 1;
 }
 
-.hero__cube {
-  transform-origin: center;
+/* Touch screens have no hover, so the affordance is always visible until the
+   visitor taps the card. */
+@media (hover: none) {
+  .hero__hint {
+    opacity: 1;
+  }
 }
 
-/* Hero scroll event: the copy lifts and fades as the hero leaves the top,
-   while the cube lags behind. */
-.has-motion .hero .hero__copy {
-  opacity: clamp(0.12, calc(1 - var(--out, 0) * 0.88), 1);
-  transform: translateY(calc(var(--out, 0) * var(--site-hero-exit-shift) * -1));
-  will-change: transform, opacity;
+/* ---------- Proposal controls ---------- */
+
+.hero__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-6);
+  min-height: var(--site-hero-foot-h);
+  padding: var(--sp-4) var(--sp-6) var(--sp-4) var(--sp-8);
+  border-top: var(--site-hair) solid var(--site-line);
+  background: var(--site-paper);
 }
 
-.has-motion .hero__art--desktop,
-.has-motion .hero__art--mobile {
-  opacity: clamp(0.2, calc(1 - var(--out, 0) * 0.7), 1);
-  transform: translateY(calc(var(--out, 0) * var(--site-hero-cube-exit-shift)));
+.hero__note {
+  font-size: var(--site-fs-15);
+  line-height: var(--site-lh-18);
+  color: var(--site-ink);
 }
 
-/* Intro: each copy block blur-fades in on load, then the scroll event takes over. */
-.has-motion .hero__copy > * {
-  animation: hero-in var(--t-reveal) var(--ease-out) both;
+.hero__actions-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  flex: none;
 }
 
-.has-motion .hero__copy > :nth-child(1) {
-  animation-delay: 40ms;
+.hero__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--sp-11);
+  padding: 0 var(--sp-4);
+  border: 0;
+  border-radius: var(--site-r-pill);
+  font-size: var(--site-fs-14);
+  font-weight: 500;
+  line-height: var(--site-lh-16);
+  cursor: pointer;
+  transition:
+    opacity var(--t-fast) var(--ease-out),
+    transform var(--t-fast) var(--ease-out);
 }
 
-.has-motion .hero__copy > :nth-child(2) {
-  animation-delay: 130ms;
+.hero__btn:hover {
+  opacity: 0.86;
 }
 
-.has-motion .hero__copy > :nth-child(3) {
-  animation-delay: 210ms;
+.hero__btn:active {
+  transform: scale(0.985);
 }
 
-.has-motion .hero__copy > :nth-child(4) {
-  animation-delay: 280ms;
+.hero__btn--ghost {
+  background: var(--site-paper);
+  color: var(--site-ink);
+  box-shadow: inset 0 0 0 var(--site-hair) var(--site-line);
 }
 
-@keyframes hero-in {
+.hero__btn--ink {
+  background: var(--site-ink);
+  color: var(--site-paper);
+}
+
+/* ---------- Entrance ---------- */
+
+@keyframes hero-rise {
   from {
     opacity: 0;
-    transform: translateY(var(--sp-5));
-    filter: blur(var(--site-reveal-blur));
+    transform: translateY(var(--sp-3));
   }
   to {
     opacity: 1;
     transform: none;
-    filter: blur(0);
   }
 }
 
-/* Desktop 1440+: the Figma frame geometry, centred at any wider viewport. */
-@media (min-width: 90rem) {
+.has-motion .hero__eyebrow,
+.has-motion .hero__title span,
+.has-motion .hero__side {
+  animation: hero-rise 700ms var(--ease-out) both;
+}
+
+.has-motion .hero__title span:nth-child(1) {
+  animation-delay: 60ms;
+}
+
+.has-motion .hero__title span:nth-child(2) {
+  animation-delay: 130ms;
+}
+
+.has-motion .hero__side {
+  animation-delay: 220ms;
+}
+
+/* ---------- Narrower viewports ---------- */
+
+@media (max-width: 79.99rem) {
+  .hero__top {
+    grid-template-columns: minmax(0, 1fr) var(--site-hero-lede-w-md);
+    column-gap: var(--sp-8);
+  }
+
+  .hero__title {
+    font-size: clamp(var(--site-hero-fs-sm), 6.4vw, var(--site-hero-fs));
+  }
+}
+
+@media (max-width: 63.99rem) {
   .hero {
-    height: var(--site-hero-h);
+    padding-top: var(--site-hero-pad-top-sm);
   }
 
-  .hero__inner {
-    position: relative;
-    width: min(100%, var(--site-frame-w));
-    height: var(--site-hero-h);
-    margin-inline: auto;
-    padding: var(--site-hero-pad-top) 0 0 var(--site-hero-pad-left);
-  }
-
-  .hero__copy {
-    position: relative;
-    z-index: 1;
+  .hero__top {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--sp-6);
   }
 
   .hero__title {
-    width: var(--site-hero-title-w);
+    font-size: var(--site-hero-fs-sm);
   }
 
-  .hero__lede {
-    width: var(--site-hero-lede-w);
-    margin-top: var(--site-hero-lede-gap);
+  .hero__side {
+    gap: var(--sp-5);
+    padding-bottom: 0;
   }
 
-  .hero__actions {
-    margin-top: var(--site-hero-actions-gap);
+  .hero__stage {
+    margin-top: var(--site-hero-stage-gap-sm);
   }
 
-  .hero__cta {
-    height: var(--site-btn-h);
-    padding-inline: var(--sp-7);
-    font-size: var(--site-fs-17);
+  .hero__window {
+    height: var(--site-hero-canvas-h-sm);
   }
 
-  .hero__note {
-    margin-top: var(--sp-4-5);
-  }
-
-  .hero__art--desktop {
-    position: absolute;
-    left: var(--site-hero-art-x);
-    top: var(--site-hero-art-y);
+  .hero__foot {
+    flex-wrap: wrap;
+    row-gap: var(--sp-3);
+    padding: var(--sp-5) var(--sp-6);
   }
 }
 
-/* Desktop 1024-1439: copy left, scaled cluster right. */
-@media (min-width: 64rem) and (max-width: 89.99rem) {
-  .hero__inner {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--sp-6);
-    width: 100%;
-    max-width: 90rem;
-    min-height: var(--site-hero-mid-h);
-    margin-inline: auto;
-    padding: var(--sp-20) var(--site-gutter);
-  }
-
-  .hero__copy {
-    max-width: var(--site-hero-title-w);
-  }
-
+@media (max-width: 28rem) {
   .hero__title {
-    font-size: var(--site-fs-64);
-    line-height: var(--site-lh-69);
-  }
-
-  .hero__lede {
-    max-width: var(--site-hero-lede-w);
-    margin-top: var(--sp-7);
-  }
-
-  .hero__actions {
-    margin-top: var(--sp-9);
-  }
-
-  .hero__cta {
-    height: var(--site-btn-h);
-    font-size: var(--site-fs-17);
-  }
-
-  .hero__note {
-    margin-top: var(--sp-3-5);
-  }
-
-  .hero__art--desktop {
-    --cube-s: clamp(var(--site-hero-cube-w-sm), 26vw, var(--site-hero-cube-w));
-    flex: none;
-    width: var(--cube-s);
-    height: var(--cube-s);
-  }
-}
-
-/* Tablet 768-1023: copy left, thick-line cube mark right (Landing / Tablet). */
-@media (max-width: 63.99rem) {
-  .hero__lede-long,
-  .hero__see {
-    display: none;
-  }
-
-  .hero__lede-short {
-    display: inline;
-  }
-}
-
-@media (min-width: 48rem) and (max-width: 63.99rem) {
-  .hero__inner {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--sp-6);
-    padding-inline: var(--site-gutter);
-  }
-
-  .hero__copy {
-    max-width: var(--site-hero-tablet-copy-w);
-  }
-
-  .hero__title {
-    font-size: var(--site-fs-56);
-    line-height: var(--site-lh-62);
-    letter-spacing: 0;
-  }
-
-  .hero__lede {
-    margin-top: var(--sp-5);
-    font-size: var(--site-fs-17);
-    line-height: var(--site-lh-26);
-    color: var(--site-ink-2);
-  }
-
-  .hero__actions {
-    margin-top: var(--sp-6);
-  }
-
-  .hero__cta {
-    height: auto;
-    padding: var(--sp-3-5) var(--sp-5-5);
-    border-radius: var(--site-r-pill);
-    font-size: var(--site-fs-15);
-    line-height: var(--site-lh-23);
-  }
-
-  .hero__see {
-    padding: var(--sp-3-5) var(--sp-5-5);
-    border-radius: var(--site-r-pill);
-    font-size: var(--site-fs-15);
-    line-height: var(--site-lh-23);
-  }
-
-  .hero__note {
-    display: none;
-  }
-
-  .hero__art--desktop {
-    display: none;
-  }
-
-  .hero__art--mobile {
-    --cube-s: var(--site-hero-tablet-img-w);
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: var(--site-hero-tablet-art-w);
-    height: var(--site-hero-tablet-art-h);
-  }
-
-  .hero__art--mobile {
-    --site-cube-stroke: var(--site-cube-stroke-sm);
-  }
-}
-
-/* Phone: stacked, per Landing / Mobile. */
-@media (max-width: 47.99rem) {
-  .hero__inner {
-    display: flex;
-    flex-direction: column;
-    padding-inline: var(--site-gutter);
-  }
-
-  .hero__title {
-    font-size: var(--site-fs-44);
-    line-height: var(--site-lh-48);
-    letter-spacing: 0;
-  }
-
-  .hero__lede {
-    margin-top: var(--sp-5);
-    font-size: var(--site-fs-17);
-    line-height: var(--site-lh-26);
-    color: var(--site-ink-2);
-  }
-
-  .hero__actions {
-    margin-top: var(--sp-5);
-  }
-
-  .hero__cta {
-    height: auto;
-    padding: var(--sp-3-5) var(--sp-5-5);
-    border-radius: var(--site-r-pill);
-    font-size: var(--site-fs-15);
-    line-height: var(--site-lh-23);
-  }
-
-  .hero__see {
-    padding: var(--sp-3-5) var(--sp-5-5);
-    border-radius: var(--site-r-pill);
-    font-size: var(--site-fs-15);
-    line-height: var(--site-lh-23);
-  }
-
-  .hero__note {
-    display: none;
-  }
-
-  .hero__art--desktop {
-    display: none;
-  }
-
-  .hero__art--mobile {
-    --cube-s: var(--site-hero-mobile-img-w);
-    display: grid;
-    place-items: center;
-    height: var(--site-hero-mobile-art-h);
-    margin-top: var(--sp-6);
-  }
-
-  .hero__art--mobile {
-    --site-cube-stroke: var(--site-cube-stroke-sm);
-  }
-}
-
-/* Phone and tablet: one CTA, shorter lede (Landing / Mobile copy). */
-@media (max-width: 63.99rem) {
-  .hero__lede-long,
-  .hero__see {
-    display: none;
-  }
-
-  .hero__lede-short {
-    display: inline;
+    font-size: var(--site-hero-fs-xs);
   }
 }

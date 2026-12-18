@@ -2,64 +2,72 @@
 import { APP } from "../config";
 
 const links = [
-  { label: "Product", href: "/#features" },
   { label: "Canvas", href: "/#canvas" },
-];
-
-const jumps = [
-  { label: "Sketch", sub: "Draw loose", href: "/#canvas" },
-  { label: "Structure", sub: "Typed blocks", href: "/#how" },
-  { label: "Copilot", sub: "Dashed ideas", href: "/#copilot" },
+  { label: "How it works", href: "/#how" },
+  { label: "Features", href: "/#features" },
+  { label: "Questions", href: "/#questions" },
 ];
 ---
 
-<header class="site-nav">
-  <div class="site-nav__mobile">
-    <a class="site-nav__mobile-logo" href="/" aria-label="Sketchroom home">
-      <img src="/art/mobile-logo.svg" width="26" height="30" alt="" />
-    </a>
-    <a class="site-nav__mobile-login" href={APP.signIn}>Log in</a>
-  </div>
+<header class="site-nav" data-nav>
+  <div class="site-nav__dock" data-nav-dock>
+    <div class="site-nav__bar">
+      <button
+        class="site-nav__mark"
+        type="button"
+        aria-expanded="false"
+        aria-controls="site-nav-panel"
+        aria-label="Open jump-to menu"
+      >
+        <svg viewBox="0 0 64 64" fill="none" aria-hidden="true" focusable="false">
+          <g stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M32 12 L49.32 22 L49.32 42 L32 52 L14.68 42" />
+            <path d="M32 12 L14.68 22" />
+            <path d="M14.68 22 L32 32 L49.32 22" />
+            <path d="M32 32 L32 52" />
+          </g>
+          <circle cx="14.68" cy="42" r="3.6" fill="currentColor" />
+        </svg>
+      </button>
 
-  <div class="site-nav__dock">
-    <div class="site-nav__island">
-      <a class="site-nav__mark" href="/" aria-label="Sketchroom home">
-        <img src="/art/nav-mark.svg" width="36" height="36" alt="" />
-      </a>
       <nav class="site-nav__links" aria-label="Primary">
-        {links.map((link) => <a href={link.href}>{link.label}</a>)}
-      </nav>
-      <a class="site-nav__login" href={APP.signIn}>Log in</a>
-      <a class="site-nav__cta" href={APP.signUp}>Start sketching</a>
-    </div>
-
-    <nav class="site-nav__open" aria-label="Jump to">
-      <a class="site-nav__open-head" href="/" aria-label="Sketchroom home">
-        <img src="/art/nav-mark.svg" width="36" height="36" alt="" />
-        <span class="site-nav__open-label">Jump to</span>
-      </a>
-      <div class="site-nav__cards">
         {
-          jumps.map((jump) => (
-            <a class="site-nav__card" href={jump.href}>
-              <span class="site-nav__card-mark">
-                <img src="/art/nav-mark.svg" width="56" height="56" alt="" />
-              </span>
-              <span class="site-nav__card-title">{jump.label}</span>
-              <span class="site-nav__card-sub">{jump.sub}</span>
+          links.map((link) => (
+            <a class="site-nav__link" href={link.href}>
+              {link.label}
             </a>
           ))
         }
+      </nav>
+
+      <div class="site-nav__actions">
+        <a class="site-nav__login" href={APP.signIn}>Log in</a>
+        <a class="site-nav__cta" href={APP.signUp}>Start sketching</a>
+      </div>
+    </div>
+
+    <nav class="site-nav__open" id="site-nav-panel" aria-label="Jump to">
+      <div class="site-nav__open-clip">
+        <div class="site-nav__open-body">
+          <p class="site-nav__eyebrow">Jump to</p>
+          <ul class="site-nav__list">
+            {
+              links.map((link, idx) => (
+                <li>
+                  <a class="site-nav__item" href={link.href}>
+                    <span class="site-nav__num">{`0${idx + 1}`}</span>
+                    <span>{link.label}</span>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+          <div class="site-nav__panel-actions">
+            <a class="site-nav__panel-login" href={APP.signIn}>Log in</a>
+            <a class="site-nav__panel-cta" href={APP.signUp}>Start sketching</a>
+          </div>
+        </div>
       </div>
     </nav>
   </div>
 </header>
-
-<nav class="thumb" aria-label="Quick links">
-  <a class="thumb__mark" href="/" aria-label="Sketchroom home">
-    <img src="/art/nav-mark.svg" width="36" height="36" alt="" />
-  </a>
-  <a class="thumb__link" href="/#features">Product</a>
-  <a class="thumb__link" href="/#canvas">Canvas</a>
-  <a class="thumb__cta" href={APP.signUp}>Sketch</a>
-</nav>

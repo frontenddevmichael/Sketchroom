@@ -1,0 +1,126 @@
+{
+  "runs": [
+    {
+      "width": 375,
+      "heroHeight": 1217,
+      "iframeWidth": 318,
+      "iframeHeight": 640,
+      "windowHeight": 640,
+      "frames": 1,
+      "overflowX": false,
+      "interaction": {
+        "before": "none",
+        "active": {
+          "active": true,
+          "pointerEvents": "auto"
+        },
+        "focusInFrame": {
+          "tag": "BODY",
+          "cls": ""
+        },
+        "released": true
+      },
+      "axe": {
+        "page": [],
+        "frame": []
+      }
+    },
+    {
+      "width": 768,
+      "heroHeight": 1156,
+      "iframeWidth": 655,
+      "iframeHeight": 640,
+      "windowHeight": 640,
+      "frames": 1,
+      "overflowX": false,
+      "interaction": {
+        "before": "none",
+        "active": {
+          "active": true,
+          "pointerEvents": "auto"
+        },
+        "focusInFrame": {
+          "tag": "BODY",
+          "cls": ""
+        },
+        "released": true
+      },
+      "axe": {
+        "page": [],
+        "frame": []
+      }
+    },
+    {
+      "width": 1280,
+      "heroHeight": 1204,
+      "iframeWidth": 1167,
+      "iframeHeight": 760,
+      "windowHeight": 760,
+      "frames": 1,
+      "overflowX": false,
+      "interaction": {
+        "before": "none",
+        "active": {
+          "active": true,
+          "pointerEvents": "auto"
+        },
+        "focusInFrame": {
+          "tag": "BODY",
+          "cls": ""
+        },
+        "released": true
+      },
+      "axe": {
+        "page": [],
+        "frame": []
+      }
+    },
+    {
+      "width": 1920,
+      "heroHeight": 1204,
+      "iframeWidth": 1318,
+      "iframeHeight": 760,
+      "windowHeight": 760,
+      "frames": 1,
+      "overflowX": false,
+      "interaction": {
+        "before": "none",
+        "active": {
+          "active": true,
+          "pointerEvents": "auto"
+        },
+        "focusInFrame": {
+          "tag": "BODY",
+          "cls": ""
+        },
+        "released": true
+      },
+      "axe": {
+        "page": [],
+        "frame": []
+      }
+    }
+  ],
+  "pixelDiff": {
+    "hero": [
+      1167,
+      761
+    ],
+    "embed": [
+      1167,
+      760
+    ],
+    "compared": [
+      1167,
+      760
+    ],
+    "pixels": 879228,
+    "alignment": [
+      0,
+      -1
+    ],
+    "differing": 141,
+    "maxDelta": 78
+  },
+  "errors": []
+}

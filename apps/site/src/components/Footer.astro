@@ -35,25 +35,32 @@ const groups = [
   <div class="footer__scene footer__fx" style="--fa:.02;--fb:.46" aria-hidden="true">
     <svg class="footer__plan-art" viewBox="0 0 800 224" preserveAspectRatio="xMidYMax meet">
       <g class="footer__draft">
-        <path pathLength="1" style="--i:0" d="M180 220H620" />
-        <path pathLength="1" style="--i:1" d="M270 232V88" />
-        <path pathLength="1" style="--i:2" d="M530 232V88" />
-        <path pathLength="1" style="--i:3" d="M254 100H546" />
-        <path pathLength="1" style="--i:4" d="M310 220V140H352V220" />
-        <path pathLength="1" style="--i:5" d="M420 132H484V180H420Z" />
-        <path pathLength="1" style="--i:6" d="M452 132V180" />
-        <path pathLength="1" style="--i:7" d="M420 156H484" />
-        <path pathLength="1" style="--i:8" d="M150 220V168" />
+        {/* Hand-drawn horizon line */}
+        <path pathLength="1" style="--i:0" d="M132 220 C 280 218, 520 222, 668 219" />
+        {/* Left & right hand-drawn studio walls */}
+        <path pathLength="1" style="--i:1" d="M270 226 C 268 180, 271 130, 269 90" />
+        <path pathLength="1" style="--i:2" d="M530 226 C 532 178, 528 128, 531 88" />
+        {/* Hand-drawn eaves & gable */}
+        <path pathLength="1" style="--i:3" d="M252 101 C 340 97, 462 102, 548 99" />
+        {/* Hand-drawn doorway */}
+        <path pathLength="1" style="--i:4" d="M310 220 C 308 192, 310 164, 311 141 C 325 138, 339 140, 352 141 C 353 166, 351 194, 352 220" />
+        {/* Hand-drawn four-pane window */}
+        <path pathLength="1" style="--i:5" d="M419 133 C 440 130, 464 132, 485 133 C 487 148, 486 165, 484 180 C 462 182, 440 180, 420 181 C 418 165, 419 148, 419 133 Z" />
+        <path pathLength="1" style="--i:6" d="M452 132 C 451 148, 453 164, 452 181" />
+        <path pathLength="1" style="--i:7" d="M419 156 C 442 154, 464 157, 485 156" />
+        {/* Hand-drawn tree trunk, canopy & grass tufts */}
+        <path pathLength="1" style="--i:8" d="M150 220 C 148 202, 152 184, 150 167" />
         <path
           pathLength="1"
           style="--i:9"
-          d="M150 168C112 170 112 112 148 114C154 86 202 100 188 128C212 148 184 174 150 168"
+          d="M150 167 C 114 170, 112 114, 148 114 C 154 88, 200 100, 188 128 C 212 146, 186 174, 150 167"
         />
+        <path pathLength="1" style="--i:10" d="M116 220 Q 112 212, 108 219 M121 220 Q 124 210, 128 219 M584 219 Q 581 212, 577 218 M590 219 Q 593 211, 597 219" />
       </g>
       <g class="footer__guides">
-        <path d="M262 106L400 30L538 106" />
-        <path d="M270 62H530M270 56V68M530 56V68" />
-        <circle cx="400" cy="30" r="5" />
+        <path d="M260 106 C 306 80, 354 54, 400 30 C 446 54, 494 80, 540 106" />
+        <path d="M270 62 C 356 60, 444 64, 530 61 M270 55 C 269 60, 271 64, 270 69 M530 55 C 531 60, 529 64, 530 69" />
+        <path d="M395 30 C 395 24, 405 24, 405 30 C 405 36, 395 36, 395 30 Z" />
       </g>
     </svg>
   </div>
@@ -67,35 +74,37 @@ const groups = [
       aria-hidden="true"
     >
       <g transform="matrix(1 0 0 -1 0 220)">
-        <path class="footer__solid" d="M270 220V101H254L400 30L546 101H530V220Z" />
         <path
           class="footer__solid"
-          d="M146 220V168C112 170 112 112 148 114C154 86 202 100 188 128C212 148 184 174 154 168V220Z"
+          d="M270 220 C 268 180, 271 132, 269 101 L 252 101 C 300 76, 350 52, 400 30 C 450 52, 500 76, 548 101 L 530 101 C 532 132, 528 180, 530 220 Z"
         />
-        <rect class="footer__hole" x="310" y="140" width="42" height="80" />
-        <rect class="footer__window" x="404" y="120" width="96" height="66" />
+        <path
+          class="footer__solid"
+          d="M146 220 C 145 202, 147 184, 146 168 C 112 170, 112 114, 148 114 C 154 88, 200 100, 188 128 C 212 146, 186 174, 154 168 C 155 184, 153 202, 154 220 Z"
+        />
+        <path class="footer__hole" d="M310 220 C 308 192, 310 164, 311 141 C 325 138, 339 140, 352 141 C 353 166, 351 194, 352 220 Z" />
+        <path class="footer__window" d="M405 121 C 436 119, 468 120, 499 121 C 501 142, 500 166, 499 186 C 468 188, 436 186, 405 186 C 403 165, 404 142, 405 121 Z" />
         <g class="footer__hole">
           <circle cx="436" cy="145" r="12" />
           <path
-            d="M412 186C412 152 460 152 460 186ZM476 186V183H482V156L468 148L472 141L490 151L486 156V183H492V186Z"
+            d="M412 186 C 412 152, 460 152, 460 186 Z M476 186 V183 H482 V156 L468 148 L472 141 L490 151 L486 156 V183 H492 V186 Z"
           />
         </g>
       </g>
       <g class="footer__ripples">
-        <rect x="0" y="14" width="800" height="1.0" />
-        <rect x="0" y="24" width="800" height="1.6" />
-        <rect x="0" y="34" width="800" height="2.1" />
-        <rect x="0" y="46" width="800" height="2.7" />
-        <rect x="0" y="60" width="800" height="3.2" />
-        <rect x="0" y="74" width="800" height="3.8" />
-        <rect x="0" y="90" width="800" height="4.3" />
-        <rect x="0" y="106" width="800" height="4.9" />
-        <rect x="0" y="124" width="800" height="5.4" />
-        <rect x="0" y="144" width="800" height="6.0" />
-        <rect x="0" y="164" width="800" height="6.5" />
-        <rect x="0" y="186" width="800" height="7.1" />
-        <rect x="0" y="208" width="800" height="7.6" />
-        <rect x="0" y="232" width="800" height="8.2" />
+        <path d="M0 14 Q 200 13, 400 14.5 T 800 14 V15.4 Q 600 16, 400 15.5 T 0 15.2 Z" />
+        <path d="M0 24 Q 220 23, 420 24.6 T 800 24 V26 Q 580 26.8, 380 25.8 T 0 25.8 Z" />
+        <path d="M0 34 Q 180 35.5, 400 34 T 800 34.5 V36.8 Q 600 37.5, 400 36.2 T 0 36.5 Z" />
+        <path d="M0 46 Q 210 45, 420 46.8 T 800 46 V49 Q 590 49.8, 390 48.6 T 0 49 Z" />
+        <path d="M0 60 Q 190 61.5, 400 60 T 800 60.5 V63.8 Q 600 64.5, 400 63.2 T 0 63.5 Z" />
+        <path d="M0 74 Q 220 73, 410 74.8 T 800 74 V78 Q 580 79, 390 77.8 T 0 78.2 Z" />
+        <path d="M0 90 Q 200 91.5, 400 90 T 800 90.5 V94.8 Q 600 95.5, 400 94.2 T 0 94.5 Z" />
+        <path d="M0 106 Q 210 105, 420 106.8 T 800 106 V111 Q 590 112, 390 110.8 T 0 111.2 Z" />
+        <path d="M0 124 Q 190 125.8, 400 124 T 800 124.8 V129.8 Q 600 130.5, 400 129.2 T 0 129.6 Z" />
+        <path d="M0 144 Q 220 143, 410 144.8 T 800 144 V150.2 Q 580 151.2, 390 150 T 0 150.4 Z" />
+        <path d="M0 164 Q 200 165.8, 400 164 T 800 164.8 V170.8 Q 600 171.6, 400 170.4 T 0 170.8 Z" />
+        <path d="M0 186 Q 210 185, 420 186.8 T 800 186 V193.2 Q 590 194.2, 390 193 T 0 193.4 Z" />
+        <path d="M0 208 Q 190 209.8, 400 208 T 800 208.8 V216.2 Q 600 217.2, 400 216 T 0 216.4 Z" />
       </g>
     </svg>
 

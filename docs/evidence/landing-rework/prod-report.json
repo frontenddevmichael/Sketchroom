@@ -1,0 +1,74 @@
+{
+  "landing": {
+    "url": "http://127.0.0.1:4400/",
+    "iframe": "/app/embed.html",
+    "cta": "/app/signin?mode=create&next=%2F",
+    "login": "/app/signin?next=%2F",
+    "note": "Copilot suggests an Idempotency Queue between the gateway and the ledger.",
+    "title": "Draw the plan,before you build it.",
+    "frameUrl": "http://127.0.0.1:4400/app/embed.html"
+  },
+  "signin": {
+    "url": "http://127.0.0.1:4400/app/signin?mode=create&next=%2F",
+    "heading": "Create an account",
+    "imgs": [
+      {
+        "src": "/app/auth/proposed.webp",
+        "ok": true
+      },
+      {
+        "src": "/app/auth/committed.webp",
+        "ok": true
+      },
+      {
+        "src": "/app/auth/presence.webp",
+        "ok": true
+      }
+    ],
+    "submit": "Create account"
+  },
+  "about": {
+    "url": "http://127.0.0.1:4400/about",
+    "h1": "Plan before you build.",
+    "title": "About — Sketchroom"
+  },
+  "guarded": {
+    "url": "http://127.0.0.1:4400/app/signin?next=%2Froom%2Fdoes-not-exist",
+    "h1": "Welcome back"
+  },
+  "appRoot": {
+    "url": "http://127.0.0.1:4400/",
+    "title": "Sketchroom — Draw the plan before you build it",
+    "hasHero": true
+  },
+  "appRequests": [
+    "/app/",
+    "/app/assets/CanvasSurface-Cd2z6oam.js",
+    "/app/assets/CanvasSurface-DgGWB8o7.css",
+    "/app/assets/Spike-BKozDYOv.css",
+    "/app/assets/Spike-CQHVPfg_.js",
+    "/app/assets/api-Coy2Xu_8.css",
+    "/app/assets/api-DITVgOfz.js",
+    "/app/assets/directory-open-01563666-DWU9wJ6I.js",
+    "/app/assets/embed-B96yx9o2.js",
+    "/app/assets/file-open-7c801643-684qeFg4.js",
+    "/app/assets/file-save-3189631c-C1wFhQhH.js",
+    "/app/assets/geist-latin-wght-normal-Dm3htQBi.woff2",
+    "/app/assets/geist-mono-latin-wght-normal-Cjtb1TV-.woff2",
+    "/app/assets/index-_kgKXdDX.js",
+    "/app/assets/inter-latin-wght-normal-B-_oQOMI.woff2",
+    "/app/assets/main-BaqWocxC.css",
+    "/app/assets/main-Be4aAhKA.js",
+    "/app/assets/percentages-BXMCSKIN-o6VtMNmm.js",
+    "/app/assets/roundRect-mAH3dD0p.js",
+    "/app/auth/committed.webp",
+    "/app/auth/presence.webp",
+    "/app/auth/proposed.webp",
+    "/app/embed.html",
+    "/app/favicon.svg",
+    "/app/room/does-not-exist",
+    "/app/signin"
+  ],
+  "errors": [],
+  "bad": []
+}

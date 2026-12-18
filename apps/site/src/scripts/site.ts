@@ -6,27 +6,10 @@
  * and sticky footer underlay reveal.
  */
 import { mountCube } from "./cube";
-
-type DemoStatus = "open" | "accepted" | "dismissed";
-type DemoAction = "accept" | "dismiss" | "reset";
+import { mountHero } from "./hero";
+import { initSmoothScroll } from "./smooth-scroll";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
-
-const COPY: Record<DemoStatus, string> = {
-  open: "Copilot suggests an Idempotency Queue between the gateway and the ledger.",
-  accepted: "Suggestion accepted. Idempotency Queue is now committed, solid on the canvas.",
-  dismissed: "Suggestion dismissed. The canvas is unchanged.",
-};
-
-type EmbedMessage =
-  | { source: "sketchroom-embed"; type: "status"; status: DemoStatus }
-  | { source: "sketchroom-embed"; type: "release" };
-
-function isEmbedMessage(value: unknown): value is EmbedMessage {
-  if (typeof value !== "object" || value === null) return false;
-  const message = value as Record<string, unknown>;
-  return message.source === "sketchroom-embed" && typeof message.type === "string";
-}
 
 function clamp01(value: number): number {
   return Math.max(0, Math.min(1, value));
@@ -51,127 +34,46 @@ function svgEl<K extends keyof SVGElementTagNameMap>(
   return node;
 }
 
-function makeButton(label: string, action: DemoAction, tone: "ghost" | "ink"): HTMLButtonElement {
-  const button = document.createElement("button");
-  button.type = "button";
-  button.className = `live__btn live__btn--${tone}`;
-  button.dataset.liveAction = action;
-  button.textContent = label;
-  return button;
-}
-
-function actionsFor(status: DemoStatus): HTMLButtonElement[] {
-  if (status === "open") {
-    return [
-      makeButton("Dismiss", "dismiss", "ghost"),
-      makeButton("Accept suggestion", "accept", "ink"),
-    ];
-  }
-  return [makeButton("Reset demo", "reset", "ghost")];
-}
-
-function setupLiveDemo(root: HTMLElement) {
-  const frame = root.querySelector<HTMLIFrameElement>("[data-live-frame]");
-  const card = root.closest<HTMLElement>(".live__card");
-  const note = card?.querySelector<HTMLElement>("[data-live-note]");
-  const actions = card?.querySelector<HTMLElement>("[data-live-actions]");
-  const shield = root.querySelector<HTMLButtonElement>("[data-live-activate]");
-  if (!frame || !note || !actions) return;
-
-  let targetOrigin = "";
-  try {
-    targetOrigin = new URL(frame.src, window.location.href).origin;
-  } catch {
-    return;
-  }
-
-  let status: DemoStatus = "open";
-
-  const render = (next: DemoStatus) => {
-    status = next;
-    note.textContent = COPY[status];
-    actions.replaceChildren(...actionsFor(status));
-  };
-
-  const send = (action: DemoAction) => {
-    frame.contentWindow?.postMessage(
-      { source: "sketchroom-site", type: "proposal", action },
-      targetOrigin,
-    );
-  };
-
-  actions.addEventListener("click", (event) => {
-    const button = (event.target as HTMLElement | null)?.closest<HTMLButtonElement>(
-      "[data-live-action]",
-    );
-    if (!button) return;
-    const action = button.dataset.liveAction as DemoAction | undefined;
-    if (!action) return;
-    if (status !== "open" && action !== "reset") return;
-    send(action);
-  });
-
-  window.addEventListener("message", (event) => {
-    if (event.origin !== targetOrigin) return;
-    if (event.source !== frame.contentWindow) return;
-    if (!isEmbedMessage(event.data)) return;
-    if (event.data.type === "status") {
-      render(event.data.status);
-    } else if (event.data.type === "release") {
-      delete root.dataset.active;
-    }
-  });
-
-  shield?.addEventListener("click", () => {
-    root.dataset.active = "true";
-    frame.focus();
-  });
-
-  // Once the pointer leaves the canvas, the shield comes back so the page can
-  // scroll again without the wheel getting trapped in the iframe.
-  root.addEventListener("pointerleave", () => {
-    if (!root.dataset.active) return;
-    delete root.dataset.active;
-    frame.contentWindow?.postMessage(
-      { source: "sketchroom-site", type: "release" },
-      targetOrigin,
-    );
-  });
-}
-
 /**
- * The nav mark toggles the "Jump to" panel. Hovering the notch never swaps
- * it out, so Product, Canvas, Log in and Start sketching keep working with a
- * pointer. Click, tap, Enter or Space on the mark opens the panel; a click
- * outside or Escape closes it.
+ * The nav mark toggles the "Jump to" panel. Click, tap, Enter or Space on the
+ * mark opens the panel; a click outside, Escape or taking focus elsewhere
+ * closes it. The panel pauses Lenis while it is open (see smooth-scroll.ts).
  */
 function setupNav() {
-  const dock = document.querySelector<HTMLElement>(".site-nav__dock");
-  const mark = dock?.querySelector<HTMLElement>(".site-nav__mark");
+  const dock = document.querySelector<HTMLElement>("[data-nav-dock]");
+  const mark = dock?.querySelector<HTMLButtonElement>(".site-nav__mark");
   if (!dock || !mark) return;
+  const panel = dock.querySelector<HTMLElement>(".site-nav__open");
+  let open = false;
 
-  const close = () => delete dock.dataset.open;
+  const setOpen = (next: boolean) => {
+    if (next === open) return;
+    open = next;
+    if (open) dock.dataset.open = "true";
+    else delete dock.dataset.open;
+    mark.setAttribute("aria-expanded", String(open));
+    mark.setAttribute("aria-label", open ? "Close jump-to menu" : "Open jump-to menu");
+    document.dispatchEvent(new CustomEvent<boolean>("site:menu", { detail: open }));
+  };
 
   mark.addEventListener("click", (event) => {
     event.preventDefault();
-    if (dock.dataset.open) close();
-    else dock.dataset.open = "true";
+    setOpen(!open);
+  });
+  panel?.addEventListener("click", (event) => {
+    if (event.target instanceof Element && event.target.closest("a")) setOpen(false);
   });
   document.addEventListener("pointerdown", (event) => {
-    if (!dock.contains(event.target as Node | null)) close();
+    if (!dock.contains(event.target as Node | null)) setOpen(false);
   });
   document.addEventListener("keydown", (event) => {
-    if (event.key !== "Escape") return;
-    const active = document.activeElement;
-    const focusInPanel = active instanceof HTMLElement && active.closest(".site-nav__open") !== null;
-    if (!dock.dataset.open && !focusInPanel) return;
-    close();
-    if (active instanceof HTMLElement && dock.contains(active)) active.blur();
+    if (event.key !== "Escape" || !open) return;
+    setOpen(false);
     mark.focus();
   });
   dock.addEventListener("focusout", (event) => {
     const next = event.relatedTarget as Node | null;
-    if (next && !dock.contains(next)) close();
+    if (next && !dock.contains(next)) setOpen(false);
   });
 }
 
@@ -214,9 +116,11 @@ function setupScrub() {
       const enter = clamp01((vh * 0.72 - rect.top) / (vh * 0.62));
       section.style.setProperty("--enter", enter.toFixed(4));
       const runway = section.offsetHeight - vh;
+      // Reveal starts as the section enters the viewport, continues while the
+      // pin is held, and reaches 1 exactly as the section releases.
       const sp =
         runway > 16
-          ? clamp01(-rect.top / runway)
+          ? clamp01((vh - rect.top) / Math.max(section.offsetHeight, 1))
           : clamp01((vh * 0.85 - rect.top) / (vh * 0.55));
       section.style.setProperty("--sp", sp.toFixed(4));
     }
@@ -788,14 +692,13 @@ function setupLetterReveal() {
 }
 
 export function init() {
+  initSmoothScroll();
   setupLetterReveal();
   setupNav();
   setupTimeline();
   setupFooterReveal();
   setupFooter();
-  document
-    .querySelectorAll<HTMLElement>("[data-live-demo]")
-    .forEach((root) => setupLiveDemo(root));
+  mountHero();
 
   if (document.documentElement.classList.contains("has-motion")) {
     setupCubes();

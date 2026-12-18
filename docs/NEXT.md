@@ -2,6 +2,88 @@
 
 State of the build after the first session. Nothing here is a claim of completeness.
 
+## Landing rework: one live canvas, Lenis, intentional responsive, single-origin entry (2026-12-18)
+
+- **Entry/routing:** production landing at `/` and app under `/app/` (Vite
+  `base`, Router `basename`, `vercel.json` rewrites); root `pnpm build` emits
+  assembled `dist/` and `pnpm dev` runs Astro 4321 + Vite 5173. Site links are
+  root-relative; dev-only absolute fallback remains; hardcoded freebuff URL is
+  gone. Signed-out `/app/` redirects to same-origin `/` (or `VITE_SITE_URL`).
+- **Hero/demo merge:** deleted `LiveCanvas.astro` + `live.css`; `Hero.astro`
+  embeds the real `/app/embed.html` iframe in `#canvas`. Footer controls drive
+  the proposal over `postMessage` (Dismiss/Accept suggestion/Reset);
+  click-to-interact shield, touch persistence, outside tap/Escape release, and
+  `(hover: none)` hint. `buildPhoneFixture` in `embed/fixture.ts` gives the
+  embed a readable vertical composition below 640px iframe width (left bypass
+  connector); desktop composition stays horizontal. `narrow` is fixed on
+  mount (`useState`) so resize does not reseed mid-session.
+- **Smooth scroll/nav:** `lenis` 1.3.31 initialised only when motion is allowed,
+  torn down if preference flips, paused while the jump-to panel is open.
+  Anchors use `lenis.scrollTo` + CSS `scroll-padding-top`; targets land 96px
+  down. Mobile nav panel is an absolute popover with no layout shift;
+  `scrollbar-gutter: stable` prevents width jumps.
+- **Responsive/a11y:** 320–1920 width sweep has 0 horizontal overflow; all
+  interactive targets ≥44px (nav, skip link, footer controls); focus ring 2px
+  ink/2px offset; `<main id="main" tabindex="-1">`; statement pinned scrub
+  starts on section entry; features/FAQ/footer use compact mobile compositions.
+- **Verified locally:** `pnpm verify` passes (tokens clean, typecheck 0 errors,
+  lint 0 errors / 4 pre-existing script warnings, 113 tests); `pnpm build`
+  succeeds. Production preview on `127.0.0.1:4400` (Vercel rewrite emulation):
+  landing `/` loads same-origin `/app/embed.html`, CTA → `/app/signin?mode=create&next=%2F`
+  renders `Create an account` with all `/app/auth/*.webp` loaded, `/about`
+  renders, guarded `/app/room/*` falls to `/app/signin?next=...`, `/app/` lands
+  back on `/`, zero 4xx/console errors. Dist HTML/JS has no freebuff or
+  localhost:4321 fallback strings.
+- **Evidence:** `docs/evidence/landing-rework/` (375/768/1280/1920 section
+  shots, `report.json`, `prod-report.json`, `prod-landing.png`,
+  `prod-signin.png`): 0 axe violations on landing + live embed, 0 overflow,
+  0 <44px targets, 0 console errors; menu pause/no-shift, anchor 96px,
+  proposal accept/reset/dismiss, touch hint/active, reduced-motion static;
+  `docs/evidence/hero-rebuild/` (refreshed hero shots, `report.json`; pixel
+  compare 141/879,228 differing after 1px element-screenshot rounding, max
+  delta 78). Rerun `node scripts/landing-evidence.mjs` and
+  `node scripts/hero-evidence.mjs` with `pnpm dev` running.
+- **Open/risks:** landing remains light-only (no dark landing theme); the
+  production check uses local rewrite emulation, not a live Vercel project;
+  dev embed still logs no errors in the final runs.
+
+## Hero rebuilt again: copy over the real canvas peeking from the bottom (2026-12-17, superseded by landing rework above)
+
+- Owner-directed replacement of the ink field and mock fragments/card: the
+  hero is now the Sphere composition (eyebrow, two-line Geist 400 headline,
+  lede + CTAs right) with the **product's real canvas** at the bottom.
+  `Hero.astro` embeds `APP.embed` (`apps/app/embed.html`) in an iframe at
+  native viewport size (`760px` tall) inside a square, hairline window of
+  `400px` (`300px` below 64rem) clipped at the section's bottom edge — no
+  scaling, no redraw, no matrix/field, no fragments, wires, cursor or status
+  card. `hero-field.ts`, `hero-proposal.ts` and its tests are deleted; tokens
+  for them are gone.
+- Working: `scripts/hero.ts` shields the iframe until clicked; clicking hands
+  pointer events to the canvas and focuses it, leaving the window posts
+  `release` and drops activation. Verified: click focuses `.excalidraw`, a
+  drag pans the canvas, leaving releases.
+- Pixel check vs actual canvas: standalone embed rendered at the exact iframe
+  viewport (`1182×760`) vs the hero's visible canvas region gives 157/470,436
+  differing pixels (0.03%, max delta 79), all on glyph edges (subpixel text
+  antialiasing inside the iframe vs top-level); geometry identical.
+  Evidence in `docs/evidence/hero-rebuild/` (`hero-{375,768,1280,1920}.png`,
+  `hero-1280-canvas.png`, `embed-1182x760-top.png`), re-captured by
+  `node scripts/hero-evidence.mjs`.
+- Gates: axe 0 violations on `.hero` and inside the canvas iframe at all four
+  widths; 0 horizontal overflow; `pnpm verify` passes (tokens clean,
+  typecheck 0 errors, lint 0 errors / 4 pre-existing warnings, 113 tests).
+- Open: the embed app logs one pre-existing dev-only console error
+  (`setState` on unmounted `_App`, StrictMode) — also present standalone;
+  also the pre-existing landing WIP items below.
+
+## Hero rebuilt to the Sphere composition — superseded (2026-12-17)
+
+- First pass (ink field + mock fragments + interactive proposal card) was
+  scrapped the same day by owner direction for the real-canvas hero above.
+  Kept from it: paper ground, eyebrow rule + "Live canvas", Geist 400
+  headline, right-column lede/CTAs, and the `nav.css` token fixes and
+  `.live { overflow-x: clip }`.
+
 ## Landing site: `apps/site` rebuilt from the refs (2026-12)
 
 - Owner-directed, from six refs (hero/nav, overall feel, how it works,

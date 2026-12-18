@@ -71,7 +71,7 @@ export function ShareDialog({
         ...(cleaned ? { email: cleaned } : {}),
         role,
       });
-      const value = `${window.location.origin}/invite/${token}`;
+      const value = `${window.location.origin}${import.meta.env.BASE_URL}invite/${token}`;
       setLink(value);
       const didCopy = await copyLink(value);
       toast(didCopy ? "Invite link copied" : "Invite link created");

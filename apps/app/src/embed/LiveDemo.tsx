@@ -1,8 +1,14 @@
 import { CaptureUpdateAction } from "@excalidraw/excalidraw";
 import type { ExcalidrawImperativeAPI } from "@excalidraw/excalidraw/types";
-import { useCallback, useEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Spike } from "../spike/Spike";
-import { acceptProposal, buildFixture, dismissProposal } from "./fixture";
+import {
+  acceptProposal,
+  buildFixture,
+  buildPhoneFixture,
+  dismissProposal,
+  PHONE_LAYOUT_MAX_WIDTH,
+} from "./fixture";
 import {
   parseSiteMessage,
   reduceProposal,
@@ -17,12 +23,49 @@ import {
  * fixture. The landing drives the copilot proposal through postMessage; the
  * tool applies it and reports the resulting status back.
  */
+
+type CanvasOffsets = { top: number; right: number; bottom: number; left: number };
+
+/** Insets of the product chrome floating over the canvas, so fitted content
+ *  lands in the clear area beside the inspector, header, dock and zoom rail. */
+function chromeOffsets(): CanvasOffsets {
+  const width = window.innerWidth;
+  const height = window.innerHeight;
+  const box = (selector: string): DOMRect | null => {
+    const el = document.querySelector<HTMLElement>(selector);
+    if (!el) return null;
+    const rect = el.getBoundingClientRect();
+    return rect.width > 0 && rect.height > 0 ? rect : null;
+  };
+  const head = box("main > header");
+  const rail = box('aside[aria-label="Element properties"]');
+  const dock = box('nav[aria-label="Tools"]');
+  const zoom = box('div[aria-label="Zoom"]');
+  const gap = 16;
+  return {
+    top: Math.round((head?.bottom ?? 0) + gap),
+    right: Math.round(rail ? width - rail.left + gap : gap),
+    bottom: Math.round(dock ? height - dock.top + gap : 72),
+    left: Math.round(zoom ? zoom.right + gap : gap),
+  };
+}
+
+function fitScene(api: ExcalidrawImperativeAPI, animate: boolean): boolean {
+  const elements = api.getSceneElements();
+  if (elements.length === 0) return false;
+  api.scrollToContent(elements, {
+    fitToContent: true,
+    animate,
+    canvasOffsets: chromeOffsets(),
+  });
+  return true;
+}
 export function LiveDemo() {
-  const seed = useMemo(buildFixture, []);
+  const [narrow] = useState(() => window.innerWidth < PHONE_LAYOUT_MAX_WIDTH);
+  const seed = useMemo(() => (narrow ? buildPhoneFixture() : buildFixture()), [narrow]);
   const apiRef = useRef<ExcalidrawImperativeAPI | null>(null);
   const statusRef = useRef<DemoStatus>("open");
   const replyOrigin = useRef<string | null>(null);
-  const fitted = useRef(false);
 
   const post = useCallback((message: unknown) => {
     if (window.parent === window) return;
@@ -45,29 +88,44 @@ export function LiveDemo() {
           ? acceptProposal(scene)
           : action === "dismiss"
             ? dismissProposal(scene)
-            : buildFixture();
+            : narrow
+              ? buildPhoneFixture()
+              : buildFixture();
       statusRef.current = nextStatus;
       api.updateScene({ elements: next, captureUpdate: CaptureUpdateAction.NEVER });
       if (action === "reset") {
         window.requestAnimationFrame(() => {
-          api.scrollToContent(next, { fitToContent: true });
+          fitScene(api, true);
         });
       }
       post(statusMessage(nextStatus));
     },
-    [post],
+    [post, narrow],
   );
 
   const handleApi = useCallback(
     (api: ExcalidrawImperativeAPI | null) => {
       apiRef.current = api;
-      if (!api || fitted.current) return;
-      fitted.current = true;
-      // Frame the seeded graph once the engine has painted it.
-      window.setTimeout(() => {
-        api.scrollToContent(api.getSceneElements(), { fitToContent: true });
-        post(statusMessage(statusRef.current));
-      }, 300);
+      if (!api) return;
+      // Excalidraw applies `initialData` after onMount, so the scene is still
+      // empty here. Frame the seeded graph as soon as its elements land on
+      // this API instance (StrictMode mounts one that is then discarded),
+      // then report status to the site.
+      let attempts = 0;
+      const frame = () => {
+        if (apiRef.current !== api) return;
+        if (fitScene(api, false)) {
+          post(statusMessage(statusRef.current));
+          return;
+        }
+        attempts += 1;
+        if (attempts > 120) {
+          post(statusMessage(statusRef.current));
+          return;
+        }
+        window.requestAnimationFrame(frame);
+      };
+      window.requestAnimationFrame(frame);
     },
     [post],
   );

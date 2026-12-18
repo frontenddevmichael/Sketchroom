@@ -1,309 +1,294 @@
-/* Nav: dark floating island (desktop/tablet) and the compact phone header.
-   The mark toggles the "Jump to" panel from the Figma Nav island states
-   frame; keyboard focus on a card opens it too. The island links stay usable
-   with a pointer and the island keeps the only radius on the site. */
+/* Nav: dynamic island. A solid ink capsule floats at the top center. The cube
+   mark opens a "Jump to" panel that grows out of the same capsule (site.ts
+   toggles data-open on .site-nav__dock). Hovering never swaps the island, so
+   every link and button keeps working with a pointer. */
 
 .site-nav {
-  position: relative;
+  position: sticky;
+  top: 0;
   z-index: var(--z-panel);
-  background: var(--site-paper);
-}
-
-@media (min-width: 48rem) {
-  .site-nav {
-    height: var(--site-nav-h);
-  }
-}
-
-/* Phone header: ink mark left, Log in right. */
-.site-nav__mobile {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: var(--sp-5) var(--site-gutter) 0;
-  height: var(--sp-16);
-}
-
-.site-nav__mobile-logo {
-  display: inline-flex;
-  align-items: center;
   justify-content: center;
-  width: var(--sp-11);
-  height: var(--sp-11);
-  margin-inline-start: calc(var(--sp-1) * -1);
+  padding: var(--sp-4) var(--sp-4) 0;
+  pointer-events: none;
 }
 
-.site-nav__mobile-logo img {
-  width: auto;
-  height: auto;
-}
-
-.site-nav__mobile-login {
-  padding-block: var(--sp-2);
-  font-size: var(--site-fs-15);
-  font-weight: 500;
-  line-height: var(--site-lh-23);
-}
-
-@media (min-width: 48rem) {
-  .site-nav__mobile {
-    display: none;
-  }
-}
-
-/* Island dock (desktop + tablet). Fixed over the page so anchors stay reachable. */
 .site-nav__dock {
-  position: fixed;
-  inset-block-start: var(--sp-5);
-  inset-inline-start: 50%;
-  translate: -50% 0;
-  z-index: var(--z-panel);
-  width: min(var(--site-nav-dock-w), calc(100vw - 2 * var(--sp-5)));
-  height: var(--sp-14);
+  --island-bg: var(--site-ink);
+  --island-fg: var(--site-on-dark);
+  --island-muted: color-mix(in srgb, var(--island-fg) 68%, transparent);
+  --island-line: color-mix(in srgb, var(--island-fg) 12%, transparent);
+  --island-hover: color-mix(in srgb, var(--island-fg) 14%, transparent);
+
+  position: relative;
+  pointer-events: auto;
+  width: min(100%, 50rem);
+  background: var(--island-bg);
+  color: var(--island-fg);
+  border: var(--site-hair) solid var(--island-line);
+  border-radius: 1.75rem;
+  box-shadow: var(--site-island-shadow);
 }
 
-@media (max-width: 47.99rem) {
-  .site-nav__dock {
-    display: none;
-  }
-}
+/* ---------- Capsule row ---------- */
 
-.site-nav__island {
-  position: absolute;
-  inset: 0;
+.site-nav__bar {
   display: flex;
   align-items: center;
-  height: var(--sp-14);
-  padding-inline: var(--sp-3-5) var(--sp-2);
-  border-radius: var(--site-r-28);
-  background: var(--site-ink);
-  box-shadow: var(--site-shadow);
-  color: var(--site-on-dark);
-  transition:
-    opacity var(--t-fast) var(--ease-out),
-    visibility var(--t-fast) var(--ease-out);
+  gap: var(--sp-3);
+  min-height: 3.5rem;
+  padding: var(--sp-2);
 }
 
 .site-nav__mark {
   flex: none;
-  display: inline-flex;
-  width: var(--sp-9);
-  height: var(--sp-9);
-}
-
-.site-nav__mark img {
-  width: var(--sp-9);
-  height: var(--sp-9);
-}
-
-.site-nav__links {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-9);
-  margin-inline-start: var(--sp-20);
-}
-
-.site-nav__links a,
-.site-nav__login {
-  padding-block: var(--sp-3);
-  font-size: var(--site-fs-15);
-  font-weight: 400;
-  line-height: var(--site-lh-18);
-  color: var(--site-on-dark);
-  transition: opacity var(--t-fast) var(--ease-out);
-}
-
-.site-nav__links a:hover,
-.site-nav__login:hover {
-  opacity: 0.72;
-}
-
-.site-nav__login {
-  margin-inline-start: auto;
-  margin-inline-end: var(--sp-7);
-  opacity: 0.65;
-}
-
-.site-nav__cta {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--site-nav-cta-w);
-  height: var(--site-nav-cta-h);
-  border-radius: var(--site-r-notch);
-  background: var(--site-on-dark);
-  color: var(--site-ink);
-  font-size: var(--site-fs-14);
-  font-weight: 500;
-  line-height: var(--site-lh-16);
-  transition: opacity var(--t-fast) var(--ease-out);
-}
-
-.site-nav__cta:hover {
-  opacity: 0.88;
-}
-
-/* "Jump to" panel: 600x250 dark sheet with three destination cards. */
-.site-nav__open {
-  position: absolute;
-  inset-block-start: 0;
-  inset-inline-start: 50%;
-  translate: -50% 0;
-  width: var(--site-jump-w);
-  max-width: 100%;
-  padding: var(--sp-2-5) var(--sp-4) var(--sp-4);
-  border-radius: var(--site-r-32);
-  background: var(--site-ink);
-  box-shadow: var(--site-shadow);
-  color: var(--site-on-dark);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity var(--t-fast) var(--ease-out);
-}
-
-/* The mark toggles the panel (data-open comes from site.ts). The panel stays
-   in the tab order: its cards can take focus while it is transparent, and
-   focus opens it in place of the island. */
-.site-nav__dock[data-open] .site-nav__open,
-.site-nav__dock:has(.site-nav__open :focus-visible) .site-nav__open {
-  opacity: 1;
-  pointer-events: auto;
-}
-
-.site-nav__dock[data-open] .site-nav__island,
-.site-nav__dock:has(.site-nav__open :focus-visible) .site-nav__island {
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-}
-
-.site-nav__open-head {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-2-5);
-  width: fit-content;
-  border-radius: var(--site-r-8);
-}
-
-.site-nav__open-head:hover .site-nav__open-label {
-  color: var(--site-on-dark);
-}
-
-.site-nav__open-head img {
-  width: var(--sp-9);
-  height: var(--sp-9);
-}
-
-.site-nav__open-label {
-  font-size: var(--site-fs-14);
-  line-height: var(--site-lh-16);
-  color: var(--site-on-dark-3);
-}
-
-.site-nav__cards {
-  margin-top: var(--sp-5-5);
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--sp-2);
-}
-
-.site-nav__card {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  min-height: var(--site-jump-card-h);
-  padding: var(--sp-3-5) var(--sp-3-5) var(--sp-5);
-  border-radius: var(--site-r-20);
-  background: var(--site-dark-2);
-  color: var(--site-on-dark);
+  place-items: center;
+  width: var(--target, 2.75rem);
+  height: var(--target, 2.75rem);
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--island-fg);
+  cursor: pointer;
   transition: background var(--t-fast) var(--ease-out);
 }
 
-.site-nav__card:hover {
-  background: var(--site-ink-2);
+.site-nav__mark svg {
+  width: 1.375rem;
+  height: 1.375rem;
+  transition: transform var(--t-fast) var(--ease-out);
 }
 
-.site-nav__card-mark {
+.site-nav__mark:hover,
+.site-nav__dock[data-open] .site-nav__mark {
+  background: var(--island-hover);
+}
+
+.site-nav__dock[data-open] .site-nav__mark svg {
+  transform: scale(0.9);
+}
+
+.site-nav__brand {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+}
+
+.site-nav__brand img {
+  display: block;
+  width: var(--site-nav-brand-sm-w, 6.5rem);
+  height: auto;
+  /* The wordmark file is dark ink; flip it for the dark island. */
+  filter: invert(1);
+}
+
+.site-nav__links {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.125rem;
+}
+
+.site-nav__link,
+.site-nav__login {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target, 2.75rem);
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--r-pill);
+  font-size: var(--site-fs-14);
+  font-weight: 400;
+  line-height: var(--site-lh-18);
+  color: var(--island-muted);
+  white-space: nowrap;
+  transition:
+    color var(--t-fast) var(--ease-out),
+    background var(--t-fast) var(--ease-out);
+}
+
+.site-nav__link:hover,
+.site-nav__link:focus-visible,
+.site-nav__login:hover,
+.site-nav__login:focus-visible {
+  color: var(--island-fg);
+  background: var(--island-hover);
+}
+
+.site-nav__actions {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1-5);
+}
+
+.site-nav__cta,
+.site-nav__panel-cta {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: var(--site-jump-mark);
-  height: var(--site-jump-mark);
-}
-
-.site-nav__card-mark img {
-  width: var(--site-jump-mark);
-  height: var(--site-jump-mark);
-}
-
-.site-nav__card-title {
-  margin-top: var(--sp-8);
-  font-size: var(--site-fs-18);
+  min-height: var(--target, 2.75rem);
+  padding: 0 1.125rem;
+  border-radius: var(--r-pill);
+  background: var(--island-fg);
+  color: var(--island-bg);
+  font-size: var(--site-fs-14);
   font-weight: 500;
-  line-height: var(--site-lh-21);
+  line-height: var(--site-lh-18);
+  white-space: nowrap;
 }
 
-.site-nav__card-sub {
-  margin-top: var(--sp-1-5);
-  font-size: var(--site-fs-13);
-  line-height: var(--site-lh-15);
-  color: var(--site-on-dark-3);
+/* ---------- Jump-to panel: grows out of the capsule ---------- */
+
+/* The panel floats over the page from the capsule's bottom edge, so opening
+   the menu never pushes the page down or invalidates scroll offsets. */
+.site-nav__open {
+  position: absolute;
+  top: calc(100% + var(--sp-2));
+  left: 0;
+  right: 0;
+  overflow: hidden;
+  background: var(--island-bg);
+  color: var(--island-fg);
+  border: var(--site-hair) solid var(--island-line);
+  border-radius: 1.75rem;
+  box-shadow: var(--site-shadow);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(calc(-1 * var(--sp-2)));
+  transform-origin: top center;
+  pointer-events: none;
+  transition:
+    opacity 0.22s var(--ease-out),
+    transform 0.32s var(--ease-out),
+    visibility 0s linear 0.32s;
 }
 
-/* Phone thumb island: a compact floating bar with the two destinations left
-   after Pricing was removed. */
-.thumb {
-  position: fixed;
-  inset-inline: 0;
-  inset-block-end: var(--sp-4);
-  z-index: var(--z-panel);
-  display: none;
-  width: max-content;
-  margin-inline: auto;
+.site-nav__dock[data-open] .site-nav__open {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  pointer-events: auto;
+  transition-delay: 0s;
+}
+
+.site-nav__open-body {
+  padding: var(--sp-4) var(--sp-5) var(--sp-5);
+  border-top: var(--site-hair) solid var(--island-line);
+  opacity: 0;
+  filter: blur(var(--site-island-blur));
+  transform: translateY(var(--site-island-nudge));
+  transition:
+    opacity 0.3s var(--ease-out),
+    filter 0.3s var(--ease-out),
+    transform 0.4s var(--ease-out);
+}
+
+.site-nav__dock[data-open] .site-nav__open-body {
+  opacity: 1;
+  filter: blur(0);
+  transform: none;
+  transition-delay: 0.08s;
+}
+
+.site-nav__eyebrow {
+  font-family: var(--font-mono);
+  font-size: var(--site-fs-12);
+  letter-spacing: var(--site-track-eyebrow);
+  text-transform: uppercase;
+  color: var(--island-muted);
+}
+
+.site-nav__list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--sp-6);
+  margin-top: var(--sp-2);
+}
+
+.site-nav__item {
+  display: flex;
   align-items: center;
-  gap: var(--sp-5-5);
-  padding: var(--sp-2-5);
-  border-radius: var(--site-r-pill);
-  background: var(--site-ink);
-  box-shadow: var(--site-shadow-sm);
-  color: var(--site-on-dark);
+  gap: var(--sp-4);
+  min-height: var(--target, 2.75rem);
+  padding-inline: var(--sp-2);
+  border-bottom: var(--site-hair) solid var(--island-line);
+  border-radius: 0.5rem;
+  font-size: var(--site-fs-17);
+  line-height: var(--site-lh-24);
+  color: var(--island-fg);
+  transition: background var(--t-fast) var(--ease-out);
 }
 
-@media (max-width: 47.99rem) {
-  .thumb {
-    display: flex;
+.site-nav__item:hover,
+.site-nav__item:focus-visible {
+  background: var(--island-hover);
+}
+
+.site-nav__num {
+  font-family: var(--font-mono);
+  font-size: var(--site-fs-12);
+  letter-spacing: var(--site-track-eyebrow);
+  color: var(--island-muted);
+}
+
+.site-nav__panel-actions {
+  display: none;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-3);
+  margin-top: var(--sp-5);
+}
+
+.site-nav__panel-login {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  border: var(--site-hair) solid color-mix(in srgb, var(--island-fg) 40%, transparent);
+  border-radius: var(--r-pill);
+  font-size: var(--site-fs-15);
+  font-weight: 500;
+  color: var(--island-fg);
+}
+
+.site-nav__panel-cta {
+  min-height: 2.75rem;
+  font-size: var(--site-fs-15);
+}
+
+/* ---------- Tablet and phone: compact capsule, links live in the panel ---------- */
+
+@media (max-width: 63.99rem) {
+  .site-nav__dock {
+    width: min(100%, 28rem);
+  }
+
+  .site-nav__links,
+  .site-nav__login {
+    display: none;
+  }
+
+  .site-nav__actions {
+    margin-inline-start: auto;
+  }
+
+  .site-nav__panel-actions {
+    display: grid;
   }
 }
 
-.thumb__mark {
-  display: inline-flex;
-  width: var(--sp-9);
-  height: var(--sp-9);
-}
+@media (max-width: 47.99rem) {
+  .site-nav {
+    padding-inline: var(--sp-3);
+  }
 
-.thumb__mark img {
-  width: var(--sp-9);
-  height: var(--sp-9);
-}
+  .site-nav__list {
+    grid-template-columns: minmax(0, 1fr);
+  }
 
-.thumb__link {
-  padding-block: var(--sp-2);
-  font-size: var(--site-fs-14);
-  line-height: var(--site-lh-21);
-  color: var(--site-on-dark);
-}
-
-.thumb__cta {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: var(--site-thumb-cta-w);
-  padding: var(--sp-3-5) var(--sp-5-5);
-  border-radius: var(--site-r-pill);
-  background: var(--site-on-dark);
-  color: var(--site-ink);
-  font-size: var(--site-fs-15);
-  font-weight: 500;
-  line-height: var(--site-lh-23);
+  .site-nav__cta {
+    padding-inline: var(--sp-4);
+  }
 }

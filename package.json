@@ -6,15 +6,19 @@
     "node": ">=22"
   },
   "scripts": {
-    "dev": "pnpm --filter @sketchroom/app dev",
-    "build": "pnpm --filter @sketchroom/app build",
+    "dev": "node scripts/dev.mjs",
+    "build": "node scripts/build-deploy.mjs",
     "typecheck": "pnpm -r --parallel typecheck && tsc -p convex/tsconfig.json",
     "lint": "eslint .",
     "test": "vitest run",
     "check:tokens": "node scripts/check-tokens.mjs",
     "a11y": "node scripts/a11y.mjs",
     "screenshots": "node scripts/screenshots.mjs",
-    "verify": "pnpm check:tokens && pnpm typecheck && pnpm lint && pnpm test"
+    "verify": "pnpm check:tokens && pnpm typecheck && pnpm lint && pnpm test",
+    "dev:app": "pnpm --filter @sketchroom/app dev",
+    "dev:site": "pnpm --filter @sketchroom/site dev",
+    "build:app": "pnpm --filter @sketchroom/app build",
+    "build:site": "pnpm --filter @sketchroom/site build"
   },
   "devDependencies": {
     "@types/node": "24.10.1",

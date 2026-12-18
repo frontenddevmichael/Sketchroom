@@ -1,0 +1,331 @@
+{
+  "runs": [
+    {
+      "width": 375,
+      "height": 812,
+      "axe": {
+        "page": [],
+        "frame": []
+      },
+      "overflow": {
+        "scrollWidth": 360,
+        "clientWidth": 375,
+        "innerWidth": 375,
+        "horizontal": false
+      },
+      "targetsUnder44": [],
+      "heroTitleSize": "42px",
+      "frame": {
+        "width": 318,
+        "height": 640
+      },
+      "htmlClass": "has-motion lenis",
+      "errors": []
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "axe": {
+        "page": [],
+        "frame": []
+      },
+      "overflow": {
+        "scrollWidth": 753,
+        "clientWidth": 768,
+        "innerWidth": 768,
+        "horizontal": false
+      },
+      "targetsUnder44": [],
+      "heroTitleSize": "56px",
+      "frame": {
+        "width": 655,
+        "height": 640
+      },
+      "htmlClass": "has-motion lenis",
+      "errors": []
+    },
+    {
+      "width": 1280,
+      "height": 900,
+      "axe": {
+        "page": [],
+        "frame": []
+      },
+      "overflow": {
+        "scrollWidth": 1265,
+        "clientWidth": 1280,
+        "innerWidth": 1280,
+        "horizontal": false
+      },
+      "targetsUnder44": [],
+      "heroTitleSize": "84px",
+      "frame": {
+        "width": 1167,
+        "height": 760
+      },
+      "htmlClass": "has-motion lenis",
+      "errors": []
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "axe": {
+        "page": [],
+        "frame": []
+      },
+      "overflow": {
+        "scrollWidth": 1905,
+        "clientWidth": 1920,
+        "innerWidth": 1920,
+        "horizontal": false
+      },
+      "targetsUnder44": [],
+      "heroTitleSize": "84px",
+      "frame": {
+        "width": 1318,
+        "height": 760
+      },
+      "htmlClass": "has-motion lenis",
+      "errors": []
+    }
+  ],
+  "sweep": [
+    {
+      "width": 320,
+      "overflow": {
+        "scrollWidth": 305,
+        "clientWidth": 320,
+        "innerWidth": 320,
+        "horizontal": false
+      },
+      "targetsUnder44": [],
+      "heroTitleSize": "42px",
+      "frame": {
+        "width": 263,
+        "height": 640
+      },
+      "errors": []
+    },
+    {
+      "width": 360,
+      "overflow": {
+        "scrollWidth": 345,
+        "clientWidth": 360,
+        "innerWidth": 360,
+        "horizontal": false
+      },
+      "targetsUnder44": [],
+      "heroTitleSize": "42px",
+      "frame": {
+        "width": 303,
+        "height": 640
+      },
+      "errors": []
+    },
+    {
+      "width": 390,
+      "overflow": {
+        "scrollWidth": 375,
+        "clientWidth": 390,
+        "innerWidth": 390,
+        "horizontal": false
+      },
+      "targetsUnder44": [],
+      "heroTitleSize": "42px",
+      "frame": {
+        "width": 333,
+        "height": 640
+      },
+      "errors": []
+    },
+    {
+      "width": 414,
+      "overflow": {
+        "scrollWidth": 399,
+        "clientWidth": 414,
+        "innerWidth": 414,
+        "horizontal": false
+      },
+      "targetsUnder44": [],
+      "heroTitleSize": "42px",
+      "frame": {
+        "width": 357,
+        "height": 640
+      },
+      "errors": []
+    },
+    {
+      "width": 600,
+      "overflow": {
+        "scrollWidth": 585,
+        "clientWidth": 600,
+        "innerWidth": 600,
+        "horizontal": false
+      },
+      "targetsUnder44": [],
+      "heroTitleSize": "56px",
+      "frame": {
+        "width": 543,
+        "height": 640
+      },
+      "errors": []
+    },
+    {
+      "width": 640,
+      "overflow": {
+        "scrollWidth": 625,
+        "clientWidth": 640,
+        "innerWidth": 640,
+        "horizontal": false
+      },
+      "targetsUnder44": [],
+      "heroTitleSize": "56px",
+      "frame": {
+        "width": 583,
+        "height": 640
+      },
+      "errors": []
+    },
+    {
+      "width": 680,
+      "overflow": {
+        "scrollWidth": 665,
+        "clientWidth": 680,
+        "innerWidth": 680,
+        "horizontal": false
+      },
+      "targetsUnder44": [],
+      "heroTitleSize": "56px",
+      "frame": {
+        "width": 623,
+        "height": 640
+      },
+      "errors": []
+    },
+    {
+      "width": 820,
+      "overflow": {
+        "scrollWidth": 805,
+        "clientWidth": 820,
+        "innerWidth": 820,
+        "horizontal": false
+      },
+      "targetsUnder44": [],
+      "heroTitleSize": "56px",
+      "frame": {
+        "width": 707,
+        "height": 640
+      },
+      "errors": []
+    },
+    {
+      "width": 1024,
+      "overflow": {
+        "scrollWidth": 1009,
+        "clientWidth": 1024,
+        "innerWidth": 1024,
+        "horizontal": false
+      },
+      "targetsUnder44": [],
+      "heroTitleSize": "65.536px",
+      "frame": {
+        "width": 911,
+        "height": 760
+      },
+      "errors": []
+    },
+    {
+      "width": 1440,
+      "overflow": {
+        "scrollWidth": 1425,
+        "clientWidth": 1440,
+        "innerWidth": 1440,
+        "horizontal": false
+      },
+      "targetsUnder44": [],
+      "heroTitleSize": "84px",
+      "frame": {
+        "width": 1318,
+        "height": 760
+      },
+      "errors": []
+    }
+  ],
+  "interactions": {
+    "mobile": {
+      "before": {
+        "y": 0,
+        "featuresTop": 4612,
+        "bodyHeight": 7365
+      },
+      "opened": {
+        "open": "true",
+        "expanded": "true",
+        "panelVisibility": "visible",
+        "htmlClass": "has-motion lenis lenis-stopped",
+        "featuresTop": 4612,
+        "bodyHeight": 7365,
+        "shifted": false
+      },
+      "menuAxe": [],
+      "jumped": {
+        "hash": "#features",
+        "open": null,
+        "expanded": "false",
+        "htmlClass": "has-motion lenis",
+        "targetTop": 96,
+        "scrollY": 4516
+      },
+      "handoff": {
+        "active": {
+          "active": "true",
+          "pointerEvents": "auto"
+        },
+        "released": true
+      },
+      "proposal": {
+        "accepted": {
+          "note": "Suggestion accepted. Idempotency Queue is now committed, solid on the canvas.",
+          "actions": [
+            "reset"
+          ]
+        },
+        "reset": {
+          "note": "Copilot suggests an Idempotency Queue between the gateway and the ledger.",
+          "actions": [
+            "dismiss",
+            "accept"
+          ]
+        },
+        "dismissed": {
+          "note": "Suggestion dismissed. The canvas is unchanged.",
+          "actions": [
+            "reset"
+          ]
+        }
+      },
+      "errors": []
+    }
+  },
+  "touch": {
+    "hintOpacity": "1",
+    "afterTap": {
+      "active": "true",
+      "pointerEvents": "auto"
+    },
+    "afterAccept": {
+      "note": "Suggestion accepted. Idempotency Queue is now committed, solid on the canvas.",
+      "active": "true"
+    },
+    "errors": []
+  },
+  "reducedMotion": {
+    "htmlClass": "",
+    "lenis": false,
+    "statementHeight": 640,
+    "titleOpacity": "1",
+    "scrollBehavior": "auto",
+    "axe": [],
+    "errors": []
+  }
+}

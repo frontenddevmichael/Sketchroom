@@ -47,7 +47,9 @@
 .footer__guides {
   fill: none;
   stroke: var(--site-ink);
-  stroke-width: var(--site-stroke);
+  stroke-width: var(--site-tl2-sketch-stroke);
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .footer__draft path {
@@ -154,7 +156,7 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: var(--sp-1-5);
+  gap: 0;
   margin-top: var(--sp-3);
 }
 
@@ -162,8 +164,10 @@
 .footer__select {
   --h: linear-gradient(var(--site-ink), var(--site-ink));
   position: relative;
-  display: inline-block;
-  padding: var(--sp-1) var(--sp-1-5);
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target, 2.75rem);
+  padding: 0 var(--sp-1-5);
   margin-inline: calc(-1 * var(--sp-1-5));
   font-size: var(--site-foot-link-fs);
   line-height: var(--site-foot-link-lh);
@@ -201,14 +205,15 @@
   align-items: center;
   gap: var(--sp-2);
   border-bottom: var(--site-hair) solid var(--site-ink);
-  padding-bottom: var(--sp-1);
+  padding-bottom: 0;
 }
 
 .footer__input {
   flex: 1;
   min-width: 0;
   width: 100%;
-  padding: var(--sp-1) 0;
+  min-height: var(--target, 2.75rem);
+  padding: 0;
   border: 0;
   border-radius: 0;
   background: transparent;
@@ -229,7 +234,7 @@
 }
 
 .footer__submit {
-  min-height: var(--site-btn-sm-h);
+  min-height: var(--target, 2.75rem);
   padding-inline: var(--sp-4);
   border: 0;
   border-radius: 0;
@@ -262,6 +267,9 @@
 }
 
 .footer__block > * {
+  display: flex;
+  align-items: center;
+  min-height: var(--target, 2.75rem);
   padding: var(--sp-3-5) var(--sp-3);
   font-size: var(--site-foot-small-fs);
   line-height: var(--site-lh-18);
@@ -301,7 +309,7 @@
 
 @media (max-width: 47.99rem) {
   .footer__water {
-    padding-bottom: var(--site-footer-mobile-pb);
+    padding-bottom: var(--sp-4);
   }
 
   .footer__top {

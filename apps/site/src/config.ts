@@ -1,16 +1,21 @@
 /**
- * Where the landing sends people. The site is a separate static bundle, so the
- * app origin is a build-time env value. Local dev points at the Vite app.
+ * Where the landing sends people. In production the product app is served
+ * same-origin under `/app/` (see scripts/build-deploy.mjs and vercel.json), so
+ * links are root-relative. In local dev the app runs on its own Vite server
+ * (http://localhost:5173) and PUBLIC_APP_ORIGIN can point anywhere else.
  */
-const raw = import.meta.env.PUBLIC_APP_ORIGIN ?? "http://localhost:5173";
+const configured = import.meta.env.PUBLIC_APP_ORIGIN;
+const raw =
+  configured !== undefined ? configured : import.meta.env.DEV ? "http://localhost:5173" : "";
 const origin = raw.replace(/\/+$/, "");
+const base = `${origin}/app`;
 
 export const APP = {
   origin,
-  home: origin,
-  signIn: `${origin}/signin?next=%2F`,
-  signUp: `${origin}/signin?mode=create&next=%2F`,
-  credits: `${origin}/credits`,
+  base,
+  signIn: `${base}/signin?next=%2F`,
+  signUp: `${base}/signin?mode=create&next=%2F`,
+  credits: `${base}/credits`,
   /** The product's real canvas, chromeless, mounted as a static embed entry. */
-  embed: `${origin}/embed.html`,
+  embed: `${base}/embed.html`,
 } as const;

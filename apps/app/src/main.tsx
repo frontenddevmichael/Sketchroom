@@ -11,6 +11,9 @@ import "@sketchroom/tokens/base.css";
 const root = document.getElementById("root");
 if (!root) throw new Error("Root element missing");
 
+/** Router paths live under the Vite base (`/app/` in every environment). */
+const basename = import.meta.env.BASE_URL.replace(/\/+$/, "") || "/";
+
 const convexUrl = import.meta.env.VITE_CONVEX_URL as string | undefined;
 if (!convexUrl) throw new Error("VITE_CONVEX_URL is not set; auth and sync need the Convex deployment URL");
 
@@ -19,7 +22,7 @@ const convex = new ConvexReactClient(convexUrl);
 createRoot(root).render(
   <StrictMode>
     <ConvexAuthProvider client={convex}>
-      <BrowserRouter>
+      <BrowserRouter basename={basename}>
         <App />
       </BrowserRouter>
     </ConvexAuthProvider>

@@ -9,18 +9,18 @@ const SLIDES = [
   {
     id: "proposed",
     statement: "Dashed is a proposal. Nothing counts on the sheet until a person commits it.",
-    image: "/auth/proposed.webp",
+    image: `${import.meta.env.BASE_URL}auth/proposed.webp`,
   },
   {
     id: "committed",
     statement:
       "Solid ink is a decision. The committed sheet compiles, with no AI call, into a spec agents can build from.",
-    image: "/auth/committed.webp",
+    image: `${import.meta.env.BASE_URL}auth/committed.webp`,
   },
   {
     id: "presence",
     statement: "Concentric arcs are the people in the room. Every mark lands on the sheet as it is drawn.",
-    image: "/auth/presence.webp",
+    image: `${import.meta.env.BASE_URL}auth/presence.webp`,
   },
 ] as const;
 
