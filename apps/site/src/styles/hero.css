@@ -11,23 +11,6 @@
   padding-top: var(--site-hero-pad-top);
 }
 
-.hero__eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sp-3);
-  margin: 0 0 var(--sp-6);
-  font-family: var(--font-mono);
-  font-size: var(--site-fs-12);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--site-ink-2);
-}
-
-.hero__rule {
-  width: var(--site-hero-rule-w);
-  border-top: var(--stroke-ghost) solid var(--site-ink);
-}
-
 .hero__top {
   display: grid;
   grid-template-columns: minmax(0, 1fr) var(--site-hero-lede-w);
@@ -306,7 +289,6 @@
   }
 }
 
-.has-motion .hero__eyebrow,
 .has-motion .hero__title span,
 .has-motion .hero__side {
   animation: hero-rise 700ms var(--ease-out) both;

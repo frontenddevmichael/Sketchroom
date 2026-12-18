@@ -255,16 +255,16 @@
     "mobile": {
       "before": {
         "y": 0,
-        "featuresTop": 4612,
-        "bodyHeight": 7365
+        "featuresTop": 4560,
+        "bodyHeight": 7312
       },
       "opened": {
         "open": "true",
         "expanded": "true",
         "panelVisibility": "visible",
         "htmlClass": "has-motion lenis lenis-stopped",
-        "featuresTop": 4612,
-        "bodyHeight": 7365,
+        "featuresTop": 4560,
+        "bodyHeight": 7312,
         "shifted": false
       },
       "menuAxe": [],
@@ -274,7 +274,7 @@
         "expanded": "false",
         "htmlClass": "has-motion lenis",
         "targetTop": 96,
-        "scrollY": 4516
+        "scrollY": 4464
       },
       "handoff": {
         "active": {

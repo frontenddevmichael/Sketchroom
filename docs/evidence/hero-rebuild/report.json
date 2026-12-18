@@ -2,7 +2,7 @@
   "runs": [
     {
       "width": 375,
-      "heroHeight": 1217,
+      "heroHeight": 1165,
       "iframeWidth": 318,
       "iframeHeight": 640,
       "windowHeight": 640,
@@ -27,7 +27,7 @@
     },
     {
       "width": 768,
-      "heroHeight": 1156,
+      "heroHeight": 1103,
       "iframeWidth": 655,
       "iframeHeight": 640,
       "windowHeight": 640,
@@ -52,7 +52,7 @@
     },
     {
       "width": 1280,
-      "heroHeight": 1204,
+      "heroHeight": 1151,
       "iframeWidth": 1167,
       "iframeHeight": 760,
       "windowHeight": 760,
@@ -77,7 +77,7 @@
     },
     {
       "width": 1920,
-      "heroHeight": 1204,
+      "heroHeight": 1151,
       "iframeWidth": 1318,
       "iframeHeight": 760,
       "windowHeight": 760,
@@ -117,10 +117,10 @@
     "pixels": 879228,
     "alignment": [
       0,
-      -1
+      0
     ],
-    "differing": 141,
-    "maxDelta": 78
+    "differing": 153,
+    "maxDelta": 63
   },
   "errors": []
 }
